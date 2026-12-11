@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VerbSphere Control Panel</title>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+<!-- ═══════════════ LOGIN OVERLAY ═══════════════ -->
+<div id="loginOverlay" class="login-overlay" style="display:flex">
+  <div class="login-box">
+    <h2 data-i18n="login.title">VerbSphere Control Panel</h2>
+    <p data-i18n="login.prompt">Enter access token to continue</p>
+    <div class="input-row">
+      <input type="password" id="loginToken" data-i18n-placeholder="login.placeholder" placeholder="Paste access token...">
+      <button id="btnLogin" class="btn btn-primary" data-i18n="login.btn">Verify</button>
+    </div>
+    <p id="loginError" class="error-msg" style="display:none" data-i18n="login.error"></p>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN LAYOUT ═══════════════ -->
+<div id="mainLayout" style="display:none">
+
+  <!-- ── Header ── -->
+  <header class="header">
+    <div class="header-left">
+      <h1>🌐 VerbSphere</h1>
+      <span class="badge">v4.1</span>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-btn active" data-page="profiles" data-i18n="nav.profiles">Profiles</button>
+      <button class="nav-btn" data-page="generate" data-i18n="nav.generate">Generate</button>
+    </nav>
+    <div class="header-right">
+      <button id="btnLang" class="btn btn-sm lang-btn" data-i18n="nav.lang">中文</button>
+      <span id="statusDot" class="status-dot idle"></span>
+      <span id="statusText" data-i18n="status.ready">Ready</span>
+    </div>
+  </header>
+
+  <!-- ════════════ PROFILES PAGE ════════════ -->
+  <main id="pageProfiles" class="page active">
+    <div class="page-header">
+      <h2 data-i18n="profiles.title">Profiles</h2>
+      <div class="btn-row">
+        <div class="dropdown" id="presetDropdown">
+          <button class="btn btn-primary" data-i18n="profiles.new_preset">+ New from preset</button>
+          <div class="dropdown-menu" id="presetMenu"></div>
+        </div>
+        <button id="btnNewProfile" class="btn" data-i18n="profiles.new_custom">+ Custom profile</button>
+      </div>
+    </div>
+    <div id="profilesList" class="profiles-grid">
+      <p class="empty-hint" data-i18n="profiles.empty">No profiles yet. Create one to get started.</p>
+    </div>
+  </main>
+
+  <!-- ════════════ GENERATE PAGE ════════════ -->
+  <main id="pageGenerate" class="page">
+    <div class="generate-layout">
+      <!-- Left: Settings -->
+      <aside class="gen-sidebar">
+        <div class="field">
+          <label data-i18n="generate.word_id">Word ID</label>
+          <input type="text" id="genWordId" placeholder="spirit_2">
+          <div class="hint" data-i18n="generate.word_id_hint">e.g. spirit_2 (always numbered)</div>
+        </div>
+        <div class="field">
+          <label data-i18n="generate.spelling">Spelling (optional)</label>
+          <input type="text" id="genSpelling" placeholder="spirit">
+        </div>
+        <div class="field">
+          <label data-i18n="generate.disamb">Disambiguation (optional)</label>
+          <input type="text" id="genDisamb" placeholder="">
+        </div>
+        <div class="field">
+          <label data-i18n="generate.select_root">Select Root</label>
+          <select id="genRoot"></select>
+          <div id="genRootInfo" class="hint" data-i18n="generate.root_info">Select a root to view details</div>
+        </div>
+        <div class="field">
+          <label data-i18n="generate.select_profile">Select Profile</label>
+          <select id="genProfile"></select>
+        </div>
+        <div class="field">
+          <label data-i18n="generate.max_tokens">Max Tokens</label>
+          <input type="number" id="genMaxTokens" value="16384" min="256" max="131072" step="256">
+        </div>
+        <div class="btn-row">
+          <button id="btnDryRun" class="btn" data-i18n="generate.dry_run">Preview Prompt</button>
+          <button id="btnGenerate" class="btn btn-primary" data-i18n="generate.run">Generate</button>
+        </div>
+        <div id="genProgress" class="progress-bar" style="display:none">
+          <div class="progress-fill"></div>
+        </div>
+      </aside>
+      <!-- Right: Result -->
+      <section class="gen-result">
+        <div id="genEmpty" class="empty-state">
+          <p data-i18n="generate.no_profile_hint">Create a profile first in the Profiles tab.</p>
+        </div>
+        <div id="genResult" class="result-card" style="display:none">
+          <div class="result-header">
+            <h3 data-i18n="result.title">Result</h3>
+            <div class="result-actions">
+              <button id="btnCopyResult" class="btn btn-sm" data-i18n="result.copy">Copy</button>
+              <button id="btnDownloadResult" class="btn btn-sm" data-i18n="result.download">Download</button>
+            </div>
+          </div>
+          <div id="resultSummary" class="result-summary"></div>
+          <details>
+            <summary data-i18n="result.raw">Raw JSON</summary>
+            <pre id="resultRaw" class="result-raw"></pre>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+
+</div>
+
+<!-- ════════════ PROFILE EDIT OVERLAY ════════════ -->
+<div id="editOverlay" class="overlay" style="display:none">
+  <div class="overlay-box">
+    <div class="overlay-header">
+      <h3 id="editTitle" data-i18n="profile.edit_title">Edit Profile</h3>
+      <button id="btnEditClose" class="btn-icon">✕</button>
+    </div>
+    <div class="overlay-body">
+      <!-- Name -->
+      <div class="field">
+        <label data-i18n="profile.name">Name</label>
+        <input type="text" id="editName" placeholder="My Profile">
+      </div>
+      <!-- Model ID -->
+      <div class="field">
+        <label data-i18n="profile.model_id">Model ID</label>
+        <input type="text" id="editModelId" placeholder="deepseek-v4-pro">
+      </div>
+      <!-- Base URL -->
+      <div class="field">
+        <label data-i18n="profile.base_url">Base URL</label>
+        <input type="text" id="editBaseUrl" placeholder="https://api.deepseek.com/v1">
+      </div>
+      <!-- Thinking -->
+      <div class="field">
+        <label data-i18n="profile.thinking">Thinking</label>
+        <select id="editThinking">
+          <option value="off">off</option>
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+        </select>
+      </div>
+      <!-- Temperature -->
+      <div class="field">
+        <label><span data-i18n="profile.temperature">Temperature</span>: <span id="editTempVal">0.3</span></label>
+        <input type="range" id="editTemperature" min="0" max="2" step="0.05" value="0.3">
+      </div>
+
+      <!-- Model Discovery -->
+      <div class="field-section">
+        <label data-i18n="profile.models_url">Models URL</label>
+        <div class="input-row">
+          <input type="text" id="editModelsUrl" placeholder="https://api.deepseek.com/v1/models">
+          <button id="btnFetchModels" class="btn btn-sm" data-i18n="profile.fetch">Fetch</button>
+        </div>
+        <small data-i18n="profile.models_url_hint">Optional. Auto-detect available models.</small>
+        <div id="fetchedModels" class="fetched-models" style="display:none"></div>
+      </div>
+
+      <!-- API Key -->
+      <div class="field-section key-section">
+        <label data-i18n="profile.api_key_section">API Key</label>
+        <div class="key-status">
+          <span data-i18n="profile.current_key">Current:</span>
+          <code id="editKeyStatus">••••••••</code>
+        </div>
+        <div class="input-row">
+          <input type="password" id="editNewKey" placeholder="sk-..." autocomplete="off">
+          <button id="btnUpdateKey" class="btn btn-sm" data-i18n="profile.update_key">Update Key</button>
+        </div>
+        <small data-i18n="profile.key_hint">Enter new key. Clears immediately after save. Never displayed.</small>
+      </div>
+    </div>
+    <div class="overlay-footer">
+      <button id="btnEditDelete" class="btn btn-danger" data-i18n="profiles.delete">Del</button>
+      <div class="footer-right">
+        <button id="btnEditCancel" class="btn" data-i18n="profile.cancel">Cancel</button>
+        <button id="btnEditSave" class="btn btn-primary" data-i18n="profile.save">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ SCRIPTS ════════════ -->
+<script src="https://unpkg.com/i18next@21/i18next.min.js"></script>
+<script src="static/i18n/en.js"></script>
+<script src="static/i18n/zh.js"></script>
+<script src="static/app.js" data-base="/verbsphere"></script>
+
+</body>
+</html>

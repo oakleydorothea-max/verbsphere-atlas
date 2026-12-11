@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VerbSphere — 词的传记</title>
+<style>
+:root {
+  --bg: #faf9f6; --card-bg: #fff;
+  --text: #2c2c2c; --muted: #888;
+  --accent: #8b5cf6; --accent-light: #ede9fe;
+  --border: #e8e4e0;
+  --a: #d4a017; --b: #5b9bd5; --c: #aaa;
+  --radius: 12px;
+  font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); line-height: 1.7; }
+
+/* Header */
+header { padding: 2rem 2rem 1rem; max-width: 900px; margin: 0 auto; }
+header h1 { font-size: 1.8rem; font-weight: 700; }
+header h1 span { color: var(--accent); }
+header p { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+
+/* Layout */
+main { max-width: 900px; margin: 0 auto; padding: 0 2rem 3rem; display: none; }
+main.loaded { display: block; }
+
+/* Word list */
+.word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.word-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.2rem; cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.15s;
+}
+.word-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); transform: translateY(-2px); }
+.word-card .root-id { font-size: 0.8rem; color: var(--muted); font-family: monospace; }
+.word-card .title { font-size: 1.2rem; font-weight: 600; margin: 0.3rem 0; }
+.word-card .pos { color: var(--muted); font-weight: 400; font-size: 0.9rem; }
+.word-card .sub { font-size: 0.85rem; color: #555; margin: 0.2rem 0; }
+.word-card .meta { font-size: 0.8rem; color: var(--muted); display: flex; gap: 0.75rem; }
+.badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; color: #fff; }
+.badge-a { background: var(--a); }
+.badge-b { background: var(--b); }
+.badge-c { background: var(--c); }
+
+/* Detail view */
+.detail { display: none; }
+.detail.open { display: block; }
+.back-btn {
+  display: inline-block; margin-bottom: 1.5rem; color: var(--accent);
+  cursor: pointer; font-size: 0.9rem; border: none; background: none;
+}
+
+.word-hero {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 2rem; margin-bottom: 1.5rem;
+}
+.word-hero h2 { font-size: 1.7rem; margin-bottom: 0.25rem; }
+.word-hero .ipa { font-family: serif; color: var(--accent); font-size: 1rem; margin-bottom: 0.5rem; }
+.word-hero .subtitle { font-size: 1rem; color: var(--muted); margin-bottom: 1rem; }
+.info-row { display: flex; gap: 2rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.info-item { font-size: 0.85rem; }
+.info-item strong { color: var(--muted); font-weight: 500; }
+
+/* Core meaning */
+.core-meaning {
+  background: var(--card-bg); border-left: 4px solid var(--accent);
+  padding: 0.9rem 1rem; border-radius: 0 var(--radius) var(--radius) 0; margin: 1rem 0;
+}
+.core-def { font-size: 1.05rem; font-weight: 600; }
+.core-pos { color: var(--muted); font-size: 0.85rem; }
+
+/* Cards */
+.cards { display: grid; gap: 1rem; }
+.card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+.card-type {
+  font-size: 0.75rem; text-transform: uppercase; font-weight: 600;
+  color: var(--accent); margin-bottom: 0.5rem; background: var(--accent-light);
+  display: inline-block; padding: 0.15rem 0.6rem; border-radius: 4px;
+}
+.card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+.card-text { font-size: 0.95rem; color: #555; }
+
+/* Section */
+.section-title {
+  font-size: 1.1rem; font-weight: 600; margin: 2rem 0 1rem;
+  padding-bottom: 0.5rem; border-bottom: 2px solid var(--accent-light);
+}
+
+/* Evolution */
+.evo-steps { list-style: none; }
+.evo-step {
+  display: flex; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem;
+}
+.evo-step .lang { min-width: 80px; font-weight: 600; color: var(--accent); font-size: 0.8rem; }
+.evo-step .word { font-family: serif; font-style: italic; min-width: 120px; }
+.evo-step .meaning { color: var(--muted); }
+.evo-note { font-size: 0.82rem; color: #777; margin: 0.2rem 0 0.5rem 92px; }
+
+/* Senses */
+.sense-item {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 0.85rem 1rem; margin-bottom: 0.7rem;
+}
+.sense-gloss { font-weight: 600; }
+.sense-note { color: #555; font-size: 0.88rem; margin-top: 0.2rem; }
+.sense-examples { margin-top: 0.3rem; }
+.sense-examples .ex {
+  display: inline-block; background: var(--accent-light); padding: 0.1rem 0.5rem;
+  border-radius: 6px; font-size: 0.82rem; margin: 0.15rem 0.3rem 0 0; font-style: italic;
+}
+.sense-tags { margin-top: 0.35rem; font-size: 0.75rem; color: var(--muted); }
+.tag { display: inline-block; background: #f0eef5; padding: 0.05rem 0.5rem; border-radius: 4px; margin-right: 0.35rem; }
+
+/* Semantic shifts */
+.shift-item { padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+.shift-arrow { color: var(--accent); font-weight: 700; margin: 0 0.4rem; }
+.mechanism-tag { background: #fef3cd; color: #8a6d3b; padding: 0.05rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+.shift-why { width: 100%; color: var(--muted); font-size: 0.82rem; margin-top: 0.15rem; }
+
+/* Sound changes */
+.sound-item { font-size: 0.9rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+.sound-rule { color: #555; font-size: 0.85rem; }
+.ling-term { color: var(--accent); font-size: 0.8rem; font-weight: 600; margin-left: 0.5rem; }
+
+/* Cognates */
+.cog-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cog-tag {
+  background: var(--card-bg); border: 1px solid var(--border);
+  padding: 0.35rem 0.75rem; border-radius: 20px; font-size: 0.85rem;
+}
+
+/* Divergent */
+.div-item { background: var(--accent-light); border-radius: var(--radius); padding: 1rem; margin-bottom: 0.75rem; }
+.div-item .div-word { font-weight: 700; font-size: 1rem; }
+.div-item .div-contrast { font-size: 0.9rem; color: #555; margin-top: 0.3rem; }
+
+/* Root drawer */
+.root-section { background: var(--accent-light); border-radius: var(--radius); padding: 1rem; }
+.root-chip {
+  display: inline-block; background: var(--card-bg); border: 1px solid var(--accent);
+  color: var(--accent); padding: 0.2rem 0.7rem; border-radius: 20px;
+  font-size: 0.85rem; cursor: pointer; margin-right: 0.4rem; font-family: monospace;
+}
+
+/* Loading */
+.loading { text-align: center; padding: 3rem; color: var(--muted); }
+footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>VerbSphere <span>词的传记</span></h1>
+  <p id="stats">加载中...</p>
+</header>
+<main id="main">
+  <div id="list-view">
+    <div class="word-grid" id="word-grid"></div>
+  </div>
+  <div id="detail-view" class="detail"></div>
+</main>
+<footer>VerbSphere · Nexa-M1 · v6.2</footer>
+
+<script>
+let words = [];
+let rootsInfo = {};
+let currentWord = null;
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+async function init() {
+  try {
+    const [respM, respR] = await Promise.all([
+      fetch('manifest.json'),
+      fetch('data/_roots.json'),
+    ]);
+    words = await respM.json();
+    rootsInfo = await respR.json();
+    document.getElementById('stats').textContent =
+      `${words.length} 个词 · ${Object.keys(rootsInfo).length} 个词根`;
+    document.getElementById('main').classList.add('loaded');
+    renderList();
+  } catch (e) {
+    document.getElementById('stats').textContent = '无法加载数据';
+    console.error(e);
+  }
+}
+
+function renderList() {
+  const grid = document.getElementById('word-grid');
+  grid.innerHTML = words.map(w => `
+    <div class="word-card" onclick="openWord('${esc(w.word_id)}')">
+      <div class="root-id">${esc(w.word_id)}</div>
+      <div class="title">${esc(w.spelling)} <span class="pos">${esc(w.pos)}</span></div>
+      <div class="sub">${esc(w.label)}</div>
+      <div class="meta">
+        <span class="badge badge-${(w.word_level || 'c').toLowerCase()}">${esc(w.word_level || '?')}级</span>
+        <span>${w.card_count} 卡片</span>
+      </div>
+    </div>`).join('');
+}
+
+async function openWord(wordId) {
+  currentWord = words.find(w => w.word_id === wordId);
+  if (!currentWord) return;
+  document.getElementById('list-view').style.display = 'none';
+  const dv = document.getElementById('detail-view');
+  dv.classList.add('open');
+  dv.innerHTML = '<div class="loading">加载中...</div>';
+  try {
+    const resp = await fetch(`data/${currentWord.file}`);
+    const d = await resp.json();
+    renderDetail(d);
+  } catch (e) {
+    dv.innerHTML = `<div class="loading">加载失败: ${esc(e.message)}</div>`;
+  }
+}
+
+function renderDetail(d) {
+  const word = d.word || {};
+  const story = d.story || {};
+  const evidence = d.evidence || {};
+  const data = d.data || {};
+  const meta = d.meta || {};
+  const label = story.label || {};
+  const cards = story.narrative?.cards || [];
+  const core = story.core_meaning || {};
+  const senses = word.senses || [];
+  const pron = word.pronunciation || {};
+
+  const evo = evidence.evolution_snapshot || [];
+  const shifts = evidence.semantic_shifts || [];
+  const divergent = evidence.divergent_relatives || [];
+  const cultural = evidence.cultural_notes || [];
+  const morph = evidence.morphology_insight || {};
+  const chain = data.local_chain || [];
+  const sounds = data.sound_changes || [];
+  const cognates = data.all_cognates || [];
+  const family = data.word_family || [];
+  const roots = d.roots || [];
+
+  let html = `
+    <button class="back-btn" onclick="goBack()">← 返回列表</button>
+    <div class="word-hero">
+      <h2>${esc(word.spelling)}</h2>
+      <div class="ipa">${esc(pron.ipa || '')} · ${esc(word.pos || '')}${word.plural_form ? ' · 复数 ' + esc(word.plural_form) : ''}</div>
+      <div class="subtitle">${esc(label.sub || '')}</div>
+      <div class="info-row">
+        <div class="info-item"><strong>词义</strong> ${esc(word.gloss || '')}</div>
+        <div class="info-item"><strong>等级</strong> <span class="badge badge-${(meta.word_level || 'c').toLowerCase()}">${esc(meta.word_level || '?')}级</span></div>
+        <div class="info-item"><strong>发布</strong> ${esc(meta.publishing_level || '?')}</div>
+      </div>
+    </div>`;
+
+  // Core meaning
+  if (core.short_def) {
+    html += `<div class="core-meaning"><div class="core-def">${esc(core.short_def)}</div><div class="core-pos">${esc(core.pos || '')}</div></div>`;
+  }
+
+  // Cards
+  if (cards.length > 0) {
+    html += `<div class="section-title">📖 词的故事</div><div class="cards">`;
+    const types = { 'hook': '🎣 钩子', 'origin': '🏛️ 起源', 'turning_point': '🔄 转折', 'present': '💡 现在', 'sketch': '📝 速写' };
+    for (const c of cards) {
+      html += `<div class="card">
+        <div class="card-type">${types[c.card_type] || esc(c.card_type)}</div>
+        <div class="card-text">${esc(c.text || '')}</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  // Senses
+  if (senses.length > 0) {
+    html += `<div class="section-title">🔍 义项（按使用频率）</div>`;
+    for (const s of senses) {
+      html += `<div class="sense-item">
+        <div class="sense-gloss">${esc(s.gloss || '')}</div>
+        <div class="sense-note">${esc(s.note || '')}</div>
+        ${(s.examples || []).length ? `<div class="sense-examples">${s.examples.map(e => `<span class="ex">${esc(e)}</span>`).join('')}</div>` : ''}
+        <div class="sense-tags"><span class="tag">${esc(s.layer || '')}</span><span class="tag">频次 ${esc(s.frequency || '')}</span>${s.number ? `<span class="tag">数 ${esc(s.number)}</span>` : ''}</div>
+      </div>`;
+    }
+  }
+
+  // Evolution snapshot
+  if (evo.length > 0) {
+    html += `<div class="section-title">🔗 演化快照</div>`;
+    for (const e of evo) {
+      html += `<div class="evo-step">
+        <span class="lang">${esc(e.language || '')}</span>
+        <span class="word">${esc(e.form || '')}</span>
+        <span class="meaning">${esc(e.meaning || '')} ${e.era ? '[' + esc(e.era) + ']' : ''}</span>
+      </div>
+      <div class="evo-note">${esc(e.what_changed || '')} — ${esc(e.why || '')}</div>`;
+    }
+  }
+
+  // Semantic shifts
+  if (shifts.length > 0) {
+    html += `<div class="section-title">🔄 语义转折</div>`;
+    for (const s of shifts) {
+      html += `<div class="shift-item">
+        <span>${esc(s.from_meaning || '')}</span>
+        <span class="shift-arrow">→</span>
+        <span>${esc(s.to_meaning || '')}</span>
+        ${s.mechanism ? `<span class="mechanism-tag">${esc(s.mechanism)}</span>` : ''}
+        <div class="shift-why">${esc(s.why || '')} ${s.era ? '· ' + esc(s.era) : ''}</div>
+      </div>`;
+    }
+  }
+
+  // Morphology insight
+  if (morph && morph.applies) {
+    html += `<div class="section-title">🔬 词法洞察</div><div class="sense-item">`;
+    for (const b of (morph.breakdown || [])) {
+      html += `<span class="tag">${esc(b.morpheme || '')} = ${esc(b.gloss || '')}</span>`;
+    }
+    if (morph.question) html += `<div class="sense-note">${esc(morph.question)}</div>`;
+    if (morph.revelation) html += `<div class="sense-note"><strong>${esc(morph.revelation)}</strong></div>`;
+    html += `</div>`;
+  }
+
+  // Divergent relatives (rebels)
+  if (divergent.length > 0) {
+    html += `<div class="section-title">🔀 叛变者同源词</div>`;
+    for (const dd of divergent) {
+      html += `<div class="div-item">
+        <div class="div-word">${esc(dd.language || '')} · ${esc(dd.word || '')} — ${esc(dd.meaning || '')}</div>
+        <div class="div-contrast">${esc(dd.contrast || '')}</div>
+      </div>`;
+    }
+  }
+
+  // Cultural notes
+  if (cultural.length > 0) {
+    html += `<div class="section-title">🏛️ 文化笔记</div>`;
+    for (const c of cultural) html += `<div class="sense-note" style="margin-bottom:0.4rem">· ${esc(c)}</div>`;
+  }
+
+  // Local chain
+  if (chain.length > 0) {
+    html += `<div class="section-title">🧬 本地演化链</div><ul class="evo-steps">`;
+    for (const e of chain) {
+      html += `<li class="evo-step">
+        <span class="lang">${esc(e.language || '')}</span>
+        <span class="word">${esc(e.word_form || '')}</span>
+        <span class="meaning">${esc(e.meaning || '')} ${e.time_period ? '[' + esc(e.time_period) + ']' : ''}</span>
+      </li>`;
+    }
+    html += `</ul>`;
+  }
+
+  // Sound changes
+  if (sounds.length > 0) {
+    html += `<div class="section-title">🎵 音变</div>`;
+    for (const s of sounds) {
+      html += `<div class="sound-item">
+        <span class="word" style="font-style:italic">${esc(s.from_form || '')} → ${esc(s.to_form || '')}</span>
+        ${s.linguistic_term ? `<span class="ling-term">${esc(s.linguistic_term)}</span>` : ''}
+        <div class="sound-rule">${esc(s.rule || '')}</div>
+      </div>`;
+    }
+  }
+
+  // Cognates
+  if (cognates.length > 0) {
+    html += `<div class="section-title">👥 同源词</div><div class="cog-list">`;
+    for (const c of cognates) {
+      html += `<span class="cog-tag">${esc(c.language || '')} <strong>${esc(c.word || '')}</strong> ${esc(c.meaning || '')}</span>`;
+    }
+    html += `</div>`;
+  }
+
+  // Word family
+  if (family.length > 0) {
+    html += `<div class="section-title">👨‍👩‍👧 词族</div><div class="cog-list">`;
+    for (const f of family) {
+      html += `<span class="cog-tag"><strong>${esc(f.word || '')}</strong> ${esc(f.pos || '')} ${esc(f.meaning || '')}</span>`;
+    }
+    html += `</div>`;
+  }
+
+  // Roots (root drawer — inline, with upstream JOIN)
+  if (roots.length > 0) {
+    html += `<div class="section-title">🌱 词根</div><div class="root-section">`;
+    for (const r of roots) {
+      const info = rootsInfo[r.root_id] || {};
+      const upstream = info.shared_upstream || [];
+      html += `<div style="margin-bottom:0.8rem">
+        <span class="root-chip">${esc(r.root_id)}</span>
+        <span class="tag">${esc(info.root_language || '')} · ${esc(info.root_form || '')}</span>
+        <div class="sense-note">${esc(info.root_gloss || '')}${info.root_pie ? ' ← PIE ' + esc(info.root_pie) + ' (' + esc(info.root_pie_gloss) + ')' : '（无可靠 PIE 祖先）'}</div>
+        ${upstream.length ? `<div class="sound-rule" style="margin-top:0.35rem">上游：${upstream.map(u => esc(u.language) + ' ' + esc(u.word_form) + '（' + esc(u.meaning) + '）').join(' ← ')}</div>` : ''}
+        ${info.notes ? `<div class="sound-rule">${esc(info.notes)}</div>` : ''}
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  document.getElementById('detail-view').innerHTML = html;
+}
+
+function goBack() {
+  document.getElementById('list-view').style.display = 'block';
+  document.getElementById('detail-view').classList.remove('open');
+  currentWord = null;
+}
+
+init();
+</script>
+</body>
+</html>

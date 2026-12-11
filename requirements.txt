@@ -1,0 +1,5 @@
+markdown
+requests
+cryptography
+fastapi
+uvicorn

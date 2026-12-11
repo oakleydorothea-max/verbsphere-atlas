@@ -1,0 +1,269 @@
+{
+  "schema_version": "6.2",
+  "word_id": "salient_2",
+  "disambiguation": null,
+  "meta": {
+    "schema_version": "6.2",
+    "word_id": "salient_2",
+    "language": "zh",
+    "word_level": "A",
+    "publishing_level": "FULL",
+    "level_reason": "salient 从“跳跃”到“显著”的语义转折清晰且令人惊讶，具备完整的叙事弧线。",
+    "generated_by": "deepseek-v4-pro",
+    "generated_at": "2026-08-15T06:50:00Z",
+    "source": "Training data (manual semantic-layering sample)"
+  },
+  "word": {
+    "spelling": "salient",
+    "variant_spellings": [],
+    "pronunciation": {
+      "ipa": "/ˈseɪliənt/",
+      "uk_ipa": "/ˈseɪ.li.ənt/",
+      "us_ipa": "/ˈseɪ.li.ənt/",
+      "variants": []
+    },
+    "pos": "adj.",
+    "gloss": "most noticeable or important; projecting outward",
+    "register": "common",
+    "plural_form": null,
+    "senses": [
+      {
+        "gloss": "most noticeable, prominent, or most important",
+        "layer": "modern",
+        "frequency": "high",
+        "number": null,
+        "note": "现代最高频义：最显著、最重要、最值得注意，多用于抽象事物。",
+        "examples": [
+          "a salient point",
+          "salient features",
+          "the salient facts",
+          "salient differences"
+        ]
+      },
+      {
+        "gloss": "projecting or jutting outward",
+        "layer": "etymological",
+        "frequency": "medium",
+        "number": null,
+        "note": "空间义，存活于专业术语：凸角、战线突出部。",
+        "examples": [
+          "a salient angle",
+          "the Ypres Salient"
+        ]
+      },
+      {
+        "gloss": "leaping or springing (heraldry)",
+        "layer": "etymological",
+        "frequency": "low",
+        "number": null,
+        "note": "最古老的字面义「跳跃的」，现仅存于纹章学（跃立的狮子），日常已不用。",
+        "examples": [
+          "a lion salient"
+        ]
+      }
+    ]
+  },
+  "roots": [
+    {
+      "root_id": "lat-salire",
+      "role": "primary",
+      "attach_node": "lat-salire"
+    }
+  ],
+  "story": {
+    "label": {
+      "main": "从跳跃到显著：一个会跳的词",
+      "sub": "salient 脱胎于拉丁语 salire（跳），曾指“向前跃出”，最终变成今天“最醒目、最重要”的意思。"
+    },
+    "narrative": {
+      "cards": [
+        {
+          "card_type": "hook",
+          "text": "今天说 a salient point，是指“最值得注意的一点”。但 salient 的祖先其实是拉丁语的“跳”——这个词曾经真的在“跳”。"
+        },
+        {
+          "card_type": "origin",
+          "text": "英语 salient 借自拉丁语 saliēns（salire 的现在分词），字面意思就是“跳跃的”。16 世纪它进入英语时，还是一个纹章学用词，描述动物摆出跃起的姿态。"
+        },
+        {
+          "card_type": "turning_point",
+          "text": "17 世纪，几何学借用 salient 指“向外突出的角”，军事上用 salient 指战线中突入敌方的一段。“跳出来”这个动作被空间化为“凸出来、伸出来”。到了 19 世纪，这个“突出”进一步抽象，变成了“显眼、突出、值得注意”——什么东西跳到眼前，什么就 salient。"
+        },
+        {
+          "card_type": "present",
+          "text": "如今 salient 最常见的用法是“最重要、最显著”，比如 salient features、salient points。古老的“跳跃”义已基本退场，只留在纹章学里；“突出”义则活在几何和军事术语中。一个“跳”的词，最终成了我们描述“跳入眼帘”的标准说法。"
+        }
+      ],
+      "story_engine_tag": "HIDDEN_LINK",
+      "narrative_type": "ACCRETION",
+      "narrative_type_explanation": "词义像地层一样叠加：古老的“跳跃”义成为古语；几何与军事的“突出”义保留在专业语境；19 世纪后抽象的“显著”义成为最常见的用法，各层并存。"
+    },
+    "core_meaning": {
+      "short_def": "most noticeable or important; originally 'leaping'.",
+      "pos": "adj."
+    },
+    "quiet_word_note": null
+  },
+  "evidence": {
+    "evolution_snapshot": [
+      {
+        "language": "Latin",
+        "form": "saliēns",
+        "meaning": "leaping, jumping",
+        "era": "~1st century CE",
+        "what_changed": "拉丁语动词 salire 的现在分词，表示正在跳的动作。",
+        "why": "英语直接借用了它的词干作为形容词。"
+      },
+      {
+        "language": "English",
+        "form": "salient",
+        "meaning": "leaping, jumping",
+        "era": "16th century",
+        "what_changed": "进入英语时保留了字面的“跳跃”义，主要用作纹章学术语。",
+        "why": "纹章学需要描述动物跃起的姿态，拉丁语分词提供了现成词汇。"
+      },
+      {
+        "language": "English",
+        "form": "salient",
+        "meaning": "projecting outward",
+        "era": "17th century",
+        "what_changed": "从“跳”转为空间上的“向外突出”，用于几何与军事。",
+        "why": "跳跃的动作被隐喻为线条或地形向外凸出的样子。"
+      },
+      {
+        "language": "English",
+        "form": "salient",
+        "meaning": "prominent, noticeable",
+        "era": "19th century",
+        "what_changed": "空间突出的意义抽象为“显著、引人注意”。",
+        "why": "由“突出的东西更容易被看见”推导出“最重要的因素”。"
+      }
+    ],
+    "semantic_shifts": [
+      {
+        "from_meaning": "leaping, jumping",
+        "to_meaning": "projecting outward",
+        "mechanism": "METAPHOR",
+        "why": "跳跃时身体向前、向外突出的动态被借用为描述几何线条或军事地形的“凸出”。",
+        "era": "17th century"
+      },
+      {
+        "from_meaning": "projecting outward",
+        "to_meaning": "prominent, noticeable",
+        "mechanism": "METAPHOR",
+        "why": "从空间中突出的物体容易被视线捕捉，引申为在众多事物中“跳入眼帘”、显得重要。",
+        "era": "19th century"
+      }
+    ],
+    "morphology_insight": {
+      "applies": true,
+      "breakdown": [
+        {
+          "morpheme": "sali-",
+          "gloss": "jump"
+        },
+        {
+          "morpheme": "-ent",
+          "gloss": "present participle suffix"
+        }
+      ],
+      "question": "为什么一个表示“跳”的现在分词最终成了“显著”？",
+      "revelation": "拉丁语现在分词后缀 -ēns/-ent- 表明它最初是“正在跳的”；英语借用词干后，这个动作义逐渐被空间和抽象的“突出”取代。"
+    },
+    "divergent_relatives": [
+      {
+        "language": "English",
+        "word": "result",
+        "meaning": "outcome, consequence",
+        "relationship_type": "SHARED_ROOT",
+        "contrast": "result 的词根也是拉丁语 salire（跳），但它来自“跳回”（resilire），本义是“反弹回来”，最终变成了“结果”；salient 则走“向前跳、跳出来”的路线，变成“显著”。"
+      },
+      {
+        "language": "English",
+        "word": "resilient",
+        "meaning": "able to recover quickly",
+        "relationship_type": "SHARED_ROOT",
+        "contrast": "resilient 来自“跳回”的本义，指“能弹回原状”，侧重恢复力；salient 则从“跳出来”变成“显眼”，两者一个往回收，一个往外冒。"
+      },
+      {
+        "language": "English",
+        "word": "assail",
+        "meaning": "to attack violently",
+        "relationship_type": "SHARED_ROOT",
+        "contrast": "assail 来自拉丁语 assilīre（跳向），“跳过去”变成了“攻击”；salient 的“跳出来”却变成了“突出、显著”，同根词走向截然不同。"
+      }
+    ],
+    "cultural_notes": []
+  },
+  "data": {
+    "local_chain": [
+      {
+        "node_id": "lat-saliens",
+        "language": "Latin",
+        "lang_code": "lat",
+        "time_period": "~1st century CE",
+        "word_form": "saliēns",
+        "meaning": "leaping, jumping",
+        "derivation_type": "DERIVED",
+        "source_confidence": "ATTESTED",
+        "first_attested": "~1st century CE"
+      },
+      {
+        "node_id": "en-salient",
+        "language": "English",
+        "lang_code": "en",
+        "time_period": "16th century–present",
+        "word_form": "salient",
+        "meaning": "most noticeable or important; projecting outward; originally 'leaping'",
+        "derivation_type": "BORROWED",
+        "source_confidence": "ATTESTED",
+        "first_attested": "~1560s"
+      }
+    ],
+    "sound_changes": [],
+    "all_cognates": [
+      {
+        "language": "French",
+        "lang_code": "fr",
+        "word": "saillir",
+        "meaning": "to jut out, project",
+        "relationship_type": "COGNATE",
+        "shared_root": "Latin salire"
+      },
+      {
+        "language": "Spanish",
+        "lang_code": "es",
+        "word": "salir",
+        "meaning": "to go out, leave",
+        "relationship_type": "COGNATE",
+        "shared_root": "Latin salire"
+      },
+      {
+        "language": "Italian",
+        "lang_code": "it",
+        "word": "salire",
+        "meaning": "to go up, climb",
+        "relationship_type": "COGNATE",
+        "shared_root": "Latin salire"
+      }
+    ],
+    "word_family": [
+      {
+        "word": "salience",
+        "pos": "n.",
+        "meaning": "the quality of being particularly noticeable or important"
+      },
+      {
+        "word": "saliently",
+        "pos": "adv.",
+        "meaning": "in a salient manner"
+      }
+    ],
+    "etymology_hypotheses": [],
+    "quality": {
+      "overall_flag": "EXCELLENT",
+      "data_completeness": "FULL",
+      "notes": "词源主线清晰：拉丁语 saliēns 的词干直接借入英语；PIE *sel- 的构拟有共识。未列出法语中间形式，因为英语该词通常视为直接借自拉丁语。本版为语义分层打样：salient 是形容词，无单复数变化，故 plural_form 为 null、各 sense 的 number 为 null。无变格词（形容词/动词/副词）的 number/plural_form 统一写 null（已拍板：方案 A），前端判 number === null 即跳过单复数渲染。senses 按现代使用频率降序排序，每项含 examples 英文数组（纯英文短语），note 为纯中文叙事。"
+    }
+  }
+}

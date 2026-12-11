@@ -1,0 +1,2348 @@
+[
+  {
+    "meta": {
+      "id": "light:1",
+      "uuid": "2779f78a-9258-4606-b153-ae38e4d2ab75",
+      "sort": "131607000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "light",
+        "lights"
+      ],
+      "offensive": false
+    },
+    "hom": 1,
+    "hwi": {
+      "hw": "light",
+      "prs": [
+        {
+          "mw": "ˈlīt",
+          "sound": {
+            "audio": "light001",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "noun",
+    "ins": [
+      {
+        "il": "plural",
+        "if": "lights"
+      }
+    ],
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}something that makes vision possible "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "God said, \"Let there be {wi}light{/wi}\"; and there was {wi}light{/wi}.",
+                        "aq": {
+                          "source": "Genesis 1:3 (Revised Standard Version)"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}the sensation aroused by stimulation of the visual receptors "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "… phosphenes—the random blotches and tiny speckles of {wi}light{/wi} you see when you close your eyes or in total darkness …",
+                        "aq": {
+                          "auth": "Eric Haseltine"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "c",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{d_link|electromagnetic radiation|electromagnetic radiation} of any wavelength that travels in a vacuum with a speed of 299,792,458 meters (about 186,000 miles) per second"
+                  ]
+                ],
+                "sdsense": {
+                  "sd": "specifically",
+                  "dt": [
+                    [
+                      "text",
+                      "{bc}such radiation that is visible to the human eye"
+                    ]
+                  ]
+                }
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|daylight||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "… was up each morning at the first {wi}light{/wi} …",
+                        "aq": {
+                          "auth": "Frank O'Connor"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|dawn||}"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "bs",
+              {
+                "sense": {
+                  "sn": "3",
+                  "dt": [
+                    [
+                      "text",
+                      "{bc}a source of light: such as"
+                    ]
+                  ]
+                }
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a celestial body "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "the {wi}lights{/wi} in the sky"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|candle||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "\"… I crawled back to bed, and blew out the {wi}lights{/wi}. …\"",
+                        "aq": {
+                          "auth": "Edith Wharton"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "c",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}an electric light "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "… {wi}lights{/wi} can flicker when bulbs are not screwed in tightly …",
+                        "aq": {
+                          "source": "{it}The Highlands News-Sun{/it} (Sebring, Florida)"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "4 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a color of notable lightness {bc}a light or pale color "
+                  ],
+                  [
+                    "uns",
+                    [
+                      [
+                        [
+                          "text",
+                          "usually plural "
+                        ],
+                        [
+                          "vis",
+                          [
+                            {
+                              "t": "… will lead artists through simple shapes, {wi}lights{/wi} and darks, color and texture …",
+                              "aq": {
+                                "auth": "Kathaleen Roberts"
+                              }
+                            }
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "ins": [
+                  {
+                    "if": "lights",
+                    "spl": "plural"
+                  }
+                ],
+                "dt": [
+                  [
+                    "text",
+                    "{bc}clothing that is light in color "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "always washed the {wi}lights{/wi} separately from the darks"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "5",
+                "sls": [
+                  "archaic"
+                ],
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|sight||4a}"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "6 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}spiritual illumination "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "The {wi}light{/wi} shines in the darkness, and the darkness has not overcome it.",
+                        "aq": {
+                          "source": "John 1:5 (Revised Standard Version)"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|inner light||}"
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "c",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|enlightenment||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "… reaching out and groping for a pathway to the {wi}light{/wi}.",
+                        "aq": {
+                          "auth": "Benjamin N. Cardozo"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "d",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|truth||}"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "7 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}public knowledge "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "facts brought to {wi}light{/wi}"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a particular aspect or appearance presented to view "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "saw the matter in a different {wi}light{/wi}"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "8",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a particular illumination "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "in the {wi}light{/wi} of the fire"
+                      },
+                      {
+                        "t": "The large windows allow in lots of natural {wi}light{/wi}."
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "9",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}something that enlightens or informs "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "shed some {wi}light{/wi} on the problem"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "10",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a medium (such as a window) through which light is admitted"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "11",
+                "ins": [
+                  {
+                    "if": "lights",
+                    "spl": "plural"
+                  }
+                ],
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a set of principles, standards, or opinions "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "… worship according to one's {wi}lights{/wi} …",
+                        "aq": {
+                          "auth": "Adrienne Koch"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "12",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a noteworthy person in a particular place or field "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a literary {wi}light{/wi} among current writers"
+                      }
+                    ]
+                  ],
+                  [
+                    "text",
+                    " {dx}see also {dxt|leading light||}{/dx}"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "13",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a particular expression of the eye "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "listened with a fiery {wi}light{/wi} burning in her eyes",
+                        "aq": {
+                          "auth": "Sherwood Anderson"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "14 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|lighthouse||}, {sx|beacon||}"
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|traffic light||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "waited for the {wi}light{/wi} to change"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "15",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}the representation of light in art "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "the artist's use of {wi}light{/wi} and shadow"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "16",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a flame for lighting something (such as a cigarette) "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "asked a stranger for a {wi}light{/wi}"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "dxnls": [
+      "see also {dxt|bring to light||}, {dxt|in the light of||}, {dxt|see the light||}, {dxt|see the light of day||}"
+    ],
+    "et": [
+      [
+        "text",
+        "Middle English {it}liht, light,{/it} going back to Old English {it}lēoht,{/it} Anglian {it}lēht,{/it} going back to Germanic {it}*leuh-t-,{/it} neuter noun (whence also Old Frisian {it}liācht{/it} \"light,\" Old Saxon {it}lioht,{/it} Middle Dutch {it}licht, lich,{/it} Old High German {it}lioht{/it}), probably syncopated from an earlier consonantal stem {it}*leuhađa-,{/it} as in Gothic {it}liuhaþ{/it} \"light,\" derivative of an Indo-European base {it}*leu̯k-{/it} \"become bright,\" whence also Old Irish {it}lóchet{/it} \"flash of lightning,\" Welsh {it}llug{/it} \"light, radiance,\" {it}llug y dydd{/it} \"daybreak,\" {it}amlwg{/it} \"clear, easily seen\" (< {it}*ambi-luk-{/it} with zero-grade), Latin {it}lūceō, lūcēre{/it} \"to emit light, shine\" (Old Latin, \"to cause to shine,\" with o-grade {it}*lou̯k-{/it}), {it}lūc-, lūx{/it} \"light,\" Old Church Slavic {it}luča{/it} \"ray of light,\" Russian {it}luč{/it} (genitive {it}lučá{/it}), Bosnian-Croatian-Serbian {it}lûč{/it} \"kindling wood, torch\" (< Slavic {it}*lou̯k-{/it}), Old Prussian {it}luckis{/it} \"piece of firewood,\" Greek {it}leukós{/it} \"bright, shining, white,\" Armenian {it}loys{/it} \"light,\" Tocharian B {it}lukṣäṃ{/it} \"(s/he) brings light to, illuminates,\"Sanskrit {it}rócate{/it} \"(it) shines, is bright,\" Avestan {it}raociṇt-{/it} \"brightening,\" Hittite {it}lukta{/it} \"it becomes light, dawns\""
+      ],
+      [
+        "et_snote",
+        [
+          [
+            "t",
+            "Gothic {it}liuhaþ{/it} has been compared directly with Hittite {it}lukkatt-{/it} \"dawn, next morning.\" See also {et_link|lumen|lumen}, {et_link|lunar|lunar}."
+          ]
+        ]
+      ]
+    ],
+    "date": "before 12th century{ds||1|a|}",
+    "shortdef": [
+      "something that makes vision possible",
+      "the sensation aroused by stimulation of the visual receptors",
+      "electromagnetic radiation of any wavelength that travels in a vacuum with a speed of 299,792,458 meters (about 186,000 miles) per second; specifically : such radiation that is visible to the human eye"
+    ]
+  },
+  {
+    "meta": {
+      "id": "light:2",
+      "uuid": "a7cff3a3-6941-4303-b688-6afe36d77a62",
+      "sort": "131608000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "light",
+        "lighter",
+        "lightest",
+        "lightish"
+      ],
+      "offensive": false
+    },
+    "hom": 2,
+    "hwi": {
+      "hw": "light"
+    },
+    "fl": "adjective",
+    "ins": [
+      {
+        "if": "light*er"
+      },
+      {
+        "if": "light*est"
+      }
+    ],
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}having light {bc}{sx|bright||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a {wi}light{/wi} airy room"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}not intense in color, coloring, or {d_link|pigmentation|pigmentation} {bc}not dark {bc}{sx|pale||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} hair"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "sls": [
+                  "of colors"
+                ],
+                "dt": [
+                  [
+                    "text",
+                    "{bc}medium in saturation and high in {a_link|lightness} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} blue"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "3",
+                "sls": [
+                  "of coffee"
+                ],
+                "dt": [
+                  [
+                    "text",
+                    "{bc}served with extra milk or cream"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "et": [
+      [
+        "text",
+        "Middle English {it}lyht, light,{/it} going back to Old English {it}lēoht,{/it} Anglian {it}lēht{/it} \"filled with light, bright, clear,\" going back to Germanic {it}*leuhta-{/it} (whence also Old Frisian {it}liācht, licht{/it} \"light, bright,\" Old Saxon {it}lioht,{/it} Middle Dutch {it}licht, lecht,{/it} Old High German {it}lioht, liuhti{/it}), going back to Indo-European {it}*leu̯k-to-,{/it} probably verbal adjective from the base {it}*leu̯k-{/it} \"become bright\" {ma}{mat|light:1|}{/ma}"
+      ]
+    ],
+    "date": "before 12th century{ds||1||}",
+    "shortdef": [
+      "having light : bright",
+      "not intense in color, coloring, or pigmentation : not dark : pale",
+      "medium in saturation and high in lightness"
+    ]
+  },
+  {
+    "meta": {
+      "id": "light:3",
+      "uuid": "19f3fb17-f56b-487c-8416-fa340984e8bf",
+      "sort": "131609000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "light",
+        "lighted",
+        "lighting",
+        "lights",
+        "lit"
+      ],
+      "offensive": false
+    },
+    "hom": 3,
+    "hwi": {
+      "hw": "light"
+    },
+    "fl": "verb",
+    "ins": [
+      {
+        "if": "lit",
+        "prs": [
+          {
+            "mw": "ˈlit",
+            "sound": {
+              "audio": "light002",
+              "ref": "c",
+              "stat": "1"
+            }
+          }
+        ]
+      },
+      {
+        "il": "or",
+        "if": "light*ed"
+      },
+      {
+        "if": "light*ing"
+      },
+      {
+        "if": "lights"
+      }
+    ],
+    "def": [
+      {
+        "vd": "intransitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to become light {bc}{sx|brighten||} "
+                  ],
+                  [
+                    "uns",
+                    [
+                      [
+                        [
+                          "text",
+                          "usually used with {it}up{/it} "
+                        ],
+                        [
+                          "vis",
+                          [
+                            {
+                              "t": "Her face {it}lit{/it} up."
+                            }
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to catch fire "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "The match wouldn't {wi}light{/wi}."
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "3",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to ignite something (such as a cigarette) "
+                  ],
+                  [
+                    "uns",
+                    [
+                      [
+                        [
+                          "text",
+                          "often used with {it}up{/it} "
+                        ],
+                        [
+                          "vis",
+                          [
+                            {
+                              "t": "You can't {wi}light{/wi} up in here."
+                            }
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      },
+      {
+        "vd": "transitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to set fire to "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} a candle"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to conduct with a light {bc}{sx|guide||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "And all our yesterdays have {wi}lighted{/wi} fools / The way to dusty death.",
+                        "aq": {
+                          "auth": "William Shakespeare"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|illuminate||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "rockets {wi}light{/wi} up the sky"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "c",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|animate||}, {sx|brighten||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a smile {it}lit{/it} up her face"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "et": [
+      [
+        "text",
+        "Middle English {it}lihten, lighten{/it} \"to emit light, shine, dawn, shed light on, light (a fire, a candle), set fire to, illuminate,\" going back to Old English {it}līohtan, līehtan,{/it} Anglian {it}līhtan{/it} \"to give light, become light, light (a candle),\" going back to Germanic {it}*leuhtije-{/it} (whence also Old Saxon {it}liuhtan{/it} \"to shine,\" Middle Dutch {it}luchten,{/it} Old High German {it}liuhten,{/it} Gothic {it}liuhtjan{/it} \"to give light\"), weak verb derivative from {it}*leuhta-{/it} \"bright, {et_link|light:2|light:2}\""
+      ]
+    ],
+    "date": "before 12th century{ds|i|1||}",
+    "shortdef": [
+      "to become light : brighten —usually used with up",
+      "to catch fire",
+      "to ignite something (such as a cigarette) —often used with up"
+    ]
+  },
+  {
+    "meta": {
+      "id": "light:4",
+      "uuid": "a8f15212-86df-4370-bda2-c601e96967f6",
+      "sort": "131610000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "light",
+        "lighter",
+        "lightest",
+        "lightish"
+      ],
+      "offensive": false
+    },
+    "hom": 4,
+    "hwi": {
+      "hw": "light"
+    },
+    "fl": "adjective",
+    "ins": [
+      {
+        "if": "light*er"
+      },
+      {
+        "if": "light*est"
+      }
+    ],
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}having little weight {bc}not heavy "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a {wi}light{/wi} box"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}designed to carry a comparatively small load "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a {wi}light{/wi} truck"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "c",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}having relatively little weight in proportion to bulk "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "aluminum is a {wi}light{/wi} metal"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "d",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}containing less than the legal, standard, or usual weight "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a {wi}light{/wi} coin"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}of little importance {bc}{sx|trivial||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "the allegations are no {wi}light{/wi} matter"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}not abundant "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} rain"
+                      },
+                      {
+                        "t": "a {wi}light{/wi} lunch"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "3 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}easily disturbed "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a {wi}light{/wi} sleeper"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}exerting a minimum of force or pressure {bc}{sx|gentle||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a {wi}light{/wi} touch/breeze"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "c",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}resulting from a very slight pressure {bc}{sx|faint||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} print"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "4 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}easily endurable "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a {wi}light{/wi} illness"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}requiring little effort "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} work"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "5",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}capable of moving swiftly or nimbly "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} on his feet"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "6 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|frivolous||1a} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} conduct"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "sls": [
+                  "dated"
+                ],
+                "dt": [
+                  [
+                    "text",
+                    "{bc}lacking in stability {bc}{sx|changeable||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "… a man of {wi}light{/wi} nature and shifty methods …",
+                        "aq": {
+                          "auth": "Susan M. Francis"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "c",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}sexually promiscuous"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "7",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}free from care {bc}{sx|cheerful||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "in a {wi}light{/wi} mood"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "8",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}less powerful but usually more mobile than usual for its kind "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} cavalry"
+                      },
+                      {
+                        "t": "a {wi}light{/wi} cruiser"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "9 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}made with a lower calorie content or with less of some ingredient (such as fat, sugar, or alcohol) than usual "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} cream/mayonnaise/syrup"
+                      }
+                    ]
+                  ],
+                  [
+                    "text",
+                    " {dx}see also {dxt|light beer|light beer|}{/dx}"
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}having a relatively mild flavor"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "10 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}easily digested "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a {wi}light{/wi} soup"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}well leavened "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a {wi}light{/wi} crust"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "11",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}coarse and sandy or easily pulverized "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} soil"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "12",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|dizzy|dizzy:1|1a}, {sx|giddy||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "felt {wi}light{/wi} in the head"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "13",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}intended chiefly to entertain "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} verse"
+                      },
+                      {
+                        "t": "{wi}light{/wi} comedy"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "14 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}carrying little or no cargo "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "the ship returned {wi}light{/wi}"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}producing goods for direct consumption by the consumer "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} industry"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "15",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}not bearing a stress or accent "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a {wi}light{/wi} syllable"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "16",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}having a clear soft quality "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a {wi}light{/wi} voice"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "17",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}being in debt to the pot in a poker game "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "three chips {wi}light{/wi}"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "18",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|short||5d} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}light{/wi} on experience"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "19",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|casual||}, {sx|occasional||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a {wi}light{/wi} drinker"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "uros": [
+      {
+        "ure": "light*ish",
+        "prs": [
+          {
+            "mw": "ˈlī-tish",
+            "sound": {
+              "audio": "light003",
+              "ref": "c",
+              "stat": "1"
+            }
+          }
+        ],
+        "fl": "adjective"
+      }
+    ],
+    "dxnls": [
+      "see also {dxt|make light of||}"
+    ],
+    "syns": [
+      {
+        "pl": "synonyms",
+        "pt": [
+          [
+            "text",
+            "{sc}easy{/sc} {sc}facile{/sc} {sc}simple{/sc} {sc}light{/sc} {sc}effortless{/sc} {sc}smooth{/sc} mean not demanding effort or involving difficulty. {sc}easy{/sc} is applicable either to persons or things imposing tasks or to activity required by such tasks. "
+          ],
+          [
+            "vis",
+            [
+              {
+                "t": "an {it}easy{/it} college course"
+              }
+            ]
+          ],
+          [
+            "text",
+            " {sc}facile{/sc} often adds to {sc}easy{/sc} the connotation of undue haste or shallowness. "
+          ],
+          [
+            "vis",
+            [
+              {
+                "t": "{it}facile{/it} answers to complex questions"
+              }
+            ]
+          ],
+          [
+            "text",
+            " {sc}simple{/sc} stresses ease in understanding or dealing with because complication is absent. "
+          ],
+          [
+            "vis",
+            [
+              {
+                "t": "a {it}simple{/it} problem in arithmetic"
+              }
+            ]
+          ],
+          [
+            "text",
+            " {sc}light{/sc} stresses freedom from what is burdensome. "
+          ],
+          [
+            "vis",
+            [
+              {
+                "t": "a {it}light{/it} teaching load"
+              }
+            ]
+          ],
+          [
+            "text",
+            " {sc}effortless{/sc} stresses the appearance of ease and usually implies the prior attainment of artistry or expertness. "
+          ],
+          [
+            "vis",
+            [
+              {
+                "t": "moving with {it}effortless{/it} grace"
+              }
+            ]
+          ],
+          [
+            "text",
+            " {sc}smooth{/sc} stresses the absence or removal of all difficulties, hardships, or obstacles. "
+          ],
+          [
+            "vis",
+            [
+              {
+                "t": "a {it}smooth{/it} ride"
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "et": [
+      [
+        "text",
+        "Middle English, from Old English {it}lēoht{/it}; akin to Old High German {it}līhti{/it} light, Latin {it}levis{/it}, Greek {it}elachys{/it} small"
+      ]
+    ],
+    "date": "before 12th century{ds||1|a|}",
+    "shortdef": [
+      "having little weight : not heavy",
+      "designed to carry a comparatively small load",
+      "having relatively little weight in proportion to bulk"
+    ]
+  },
+  {
+    "meta": {
+      "id": "light:5",
+      "uuid": "cf105dc3-b2ba-40c2-b8b0-d62f80587548",
+      "sort": "131611000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "light",
+        "lighter",
+        "lightest"
+      ],
+      "offensive": false
+    },
+    "hom": 5,
+    "hwi": {
+      "hw": "light"
+    },
+    "fl": "adverb",
+    "ins": [
+      {
+        "if": "light*er"
+      },
+      {
+        "if": "light*est"
+      }
+    ],
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|lightly||}"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}with few bags or personal items "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "were told to arrive early and pack {wi}light{/wi}"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "dxnls": [
+      "see also {dxt|travel light||}"
+    ],
+    "date": "before 12th century{ds||1||}",
+    "shortdef": [
+      "lightly",
+      "with few bags or personal items"
+    ]
+  },
+  {
+    "meta": {
+      "id": "light:6",
+      "uuid": "30f7dc42-d680-4571-9c36-63f633928787",
+      "sort": "131612000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "light",
+        "lighted",
+        "lighting",
+        "lights",
+        "lit"
+      ],
+      "offensive": false
+    },
+    "hom": 6,
+    "hwi": {
+      "hw": "light"
+    },
+    "fl": "verb",
+    "ins": [
+      {
+        "if": "lit",
+        "prs": [
+          {
+            "mw": "ˈlit",
+            "sound": {
+              "audio": "light002",
+              "ref": "c",
+              "stat": "1"
+            }
+          }
+        ]
+      },
+      {
+        "il": "or",
+        "if": "light*ed"
+      },
+      {
+        "if": "light*ing"
+      },
+      {
+        "if": "lights"
+      }
+    ],
+    "def": [
+      {
+        "vd": "intransitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|dismount||}"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|settle||}, {sx|alight||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a bird {it}lit{/it} on the lawn"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "3",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to fall unexpectedly "
+                  ],
+                  [
+                    "uns",
+                    [
+                      [
+                        [
+                          "text",
+                          "usually used with {it}on{/it} or {it}upon{/it}"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "4",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to arrive by chance {bc}{sx|happen||} "
+                  ],
+                  [
+                    "uns",
+                    [
+                      [
+                        [
+                          "text",
+                          "usually used with {it}on{/it} or {it}upon{/it} "
+                        ],
+                        [
+                          "vis",
+                          [
+                            {
+                              "t": "{it}lit{/it} upon a solution"
+                            }
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "dxnls": [
+      "see also {dxt|light into||}"
+    ],
+    "et": [
+      [
+        "text",
+        "Middle English, from Old English {it}līhtan{/it}; akin to Old English {it}lēoht{/it} light in weight"
+      ]
+    ],
+    "date": "before 12th century{ds||1||}",
+    "shortdef": [
+      "dismount",
+      "settle, alight",
+      "to fall unexpectedly —usually used with on or upon"
+    ]
+  },
+  {
+    "meta": {
+      "id": "lit:1",
+      "uuid": "b17798d2-03f2-4f68-bbcc-3bc9f56add30",
+      "sort": "132051000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "light",
+        "lit"
+      ],
+      "offensive": false
+    },
+    "hom": 1,
+    "hwi": {
+      "hw": "lit",
+      "prs": [
+        {
+          "mw": "ˈlit",
+          "sound": {
+            "audio": "lit00001",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "cxs": [
+      {
+        "cxl": "past tense and past participle of",
+        "cxtis": [
+          {
+            "cxt": "light"
+          }
+        ]
+      }
+    ],
+    "shortdef": []
+  },
+  {
+    "meta": {
+      "id": "lite",
+      "uuid": "9f4b7691-5303-4e3d-a889-be31d2b261ea",
+      "sort": "132061000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "light",
+        "lite"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "lite",
+      "prs": [
+        {
+          "mw": "ˈlīt",
+          "sound": {
+            "audio": "lite0001",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "adjective",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|light:4||9a} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}lite{/wi} beer"
+                      },
+                      {
+                        "t": "{wi}lite{/wi} salad dressing"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}diminished or lacking in substance or seriousness "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}lite{/wi} news"
+                      }
+                    ]
+                  ]
+                ],
+                "sdsense": {
+                  "sd": "specifically",
+                  "dt": [
+                    [
+                      "text",
+                      "{bc}being an {d_link|innocuous|innocuous} or unthreatening version "
+                    ],
+                    [
+                      "uns",
+                      [
+                        [
+                          [
+                            "text",
+                            "often used postpositively "
+                          ],
+                          [
+                            "vis",
+                            [
+                              {
+                                "t": "… it is film noir {wi}lite{/wi}.",
+                                "aq": {
+                                  "auth": "James Greenberg"
+                                }
+                              }
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                }
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1962{ds||1||}",
+    "shortdef": [
+      "light",
+      "diminished or lacking in substance or seriousness; specifically : being an innocuous or unthreatening version —often used postpositively"
+    ]
+  },
+  {
+    "meta": {
+      "id": "light adaptation",
+      "uuid": "de6961dc-5a3f-4f09-aa9f-816fc564e5bc",
+      "sort": "131613000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "light adaptation",
+        "light adaptations",
+        "light-adapted"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "light adaptation"
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}the process including contraction of the pupil and decrease in rhodopsin by which the eye adapts to conditions of increased illumination"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "uros": [
+      {
+        "ure": "light-adapt*ed",
+        "prs": [
+          {
+            "mw": "ˈlīt-ə-ˌdap-təd",
+            "sound": {
+              "audio": "lighta01",
+              "ref": "c",
+              "stat": "1"
+            }
+          }
+        ],
+        "fl": "adjective"
+      }
+    ],
+    "date": "1897",
+    "shortdef": [
+      "the process including contraction of the pupil and decrease in rhodopsin by which the eye adapts to conditions of increased illumination"
+    ]
+  },
+  {
+    "meta": {
+      "id": "light air",
+      "uuid": "5b61f06a-cc30-4cae-ba09-e8861a05af61",
+      "sort": "131614000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "light air",
+        "light airs"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "light air"
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}wind having a speed of 1 to 3 miles (about 1 to 5 kilometers) per hour {dx}see {dxt|Beaufort Scale Table|beaufort scale|table}{/dx}"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1831",
+    "shortdef": [
+      "wind having a speed of 1 to 3 miles (about 1 to 5 kilometers) per hour"
+    ]
+  }
+]

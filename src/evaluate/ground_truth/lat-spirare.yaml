@@ -1,0 +1,43 @@
+# Ground Truth Template — VerbSphere Evaluation
+# 每个词根一份 YAML 文件，手动标注正确答案
+
+root_id: "lat-spirare"
+
+# PIE 验证
+pie:
+  expected: null          # null = 无可靠重构（如 spirare）；或填 "*sel-" 等具体形式
+  expected_gloss: null
+  note: "de Vaan 认为 spirare 可能只是拟声词，无 PIE 祖先"
+  strict: true            # true = 必须完全匹配；false = 接受相近形式
+
+# 演化链验证
+evolution_chain:
+  expected_steps:
+    - language: "Latin"
+      word_form: "spirare"
+      meaning: "to breathe"
+    - language: "Latin"
+      word_form: "spiritus"
+      meaning: "breath, spirit"
+  check_min_steps: 2
+
+# 同源词验证
+cognates:
+  required:
+    - word: "conspire"
+      language: "English"
+      relationship: "from Latin conspirare"
+    - word: "expire"
+      language: "English"
+      relationship: "from Latin expirare"
+    - word: "spirit"
+      language: "English"
+      relationship: "from Latin spiritus"
+  forbidden:
+    - word: "inspiration"
+      note: "inspiration 不是 spirare 的直接同源词，来自 inspirare"
+  max_missing: 1          # 允许最多漏 1 个
+
+# 同形异源验证（如有）
+homograph:
+  check_senses: []

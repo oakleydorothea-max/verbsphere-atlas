@@ -1,0 +1,336 @@
+{
+  "schema_version": "6.2",
+  "word_id": "spirit_2",
+  "disambiguation": null,
+  "meta": {
+    "schema_version": "6.2",
+    "word_id": "spirit_2",
+    "language": "zh",
+    "word_level": "A",
+    "publishing_level": "FULL",
+    "level_reason": "spirit 的语义从呼吸到灵魂、幽灵、精神再到烈酒，多层转折且反差鲜明，且单复数（spirit/spirits）承载不同义项，足以支撑完整故事。",
+    "generated_by": "deepseek-v4-pro",
+    "generated_at": "2026-08-15T06:00:00Z",
+    "source": "Training data (manual semantic-layering sample)"
+  },
+  "word": {
+    "spelling": "spirit",
+    "variant_spellings": [],
+    "pronunciation": {
+      "ipa": "/ˈspɪrɪt/",
+      "uk_ipa": "/ˈspɪr.ɪt/",
+      "us_ipa": "/ˈspɪr.ɪt/",
+      "variants": []
+    },
+    "pos": "n.",
+    "gloss": "mind, disposition; soul, essence; supernatural being; (pl.) mood; (pl.) alcohol",
+    "register": "common",
+    "plural_form": "spirits",
+    "senses": [
+      {
+        "gloss": "the mental, moral, or emotional character of a person or group; the animating attitude or morale",
+        "layer": "modern",
+        "frequency": "high",
+        "number": "both",
+        "note": "现代最高频义：精神、心态、士气、集体精神。",
+        "examples": [
+          "team spirit",
+          "school spirit",
+          "fighting spirit",
+          "the spirit of the age"
+        ]
+      },
+      {
+        "gloss": "the immaterial essence or soul of a living being, traditionally conceived as the breath of life",
+        "layer": "etymological",
+        "frequency": "high",
+        "number": "singular",
+        "note": "词源主干义：灵魂（呼吸=生命气息的隐喻，今多用于宗教/哲学语境）。",
+        "examples": [
+          "the Holy Spirit",
+          "body and spirit",
+          "in body and in spirit"
+        ]
+      },
+      {
+        "gloss": "a person's mood or emotional state",
+        "layer": "modern",
+        "frequency": "medium",
+        "number": "plural",
+        "note": "复数专用：情绪、心情（情绪高涨/心情好）。",
+        "examples": [
+          "in high spirits",
+          "in good spirits",
+          "lift someone's spirits"
+        ]
+      },
+      {
+        "gloss": "strong distilled alcoholic drink such as whisky or gin",
+        "layer": "modern",
+        "frequency": "medium",
+        "number": "plural",
+        "note": "复数专用：烈酒（酒吧点单时用复数）。单数 spirit 不指酒。",
+        "examples": [
+          "beer, wine, and spirits",
+          "a bottle of spirits"
+        ]
+      },
+      {
+        "gloss": "a supernatural incorporeal being; a ghost",
+        "layer": "etymological",
+        "frequency": "medium",
+        "number": "singular",
+        "note": "幽灵、鬼魂、灵体（文学/宗教语境；日常更常说 ghost）。",
+        "examples": [
+          "evil spirits",
+          "the spirit world",
+          "to believe in spirits"
+        ]
+      }
+    ]
+  },
+  "roots": [
+    {
+      "root_id": "lat-spirare",
+      "role": "primary",
+      "attach_node": "lat-spirare"
+    }
+  ],
+  "story": {
+    "label": {
+      "main": "从呼吸到精神：spirit 的真正主角",
+      "sub": "一个词根吹出灵魂、幽灵、精神与烈酒——但今天最常用的，其实是“精神”。"
+    },
+    "narrative": {
+      "cards": [
+        {
+          "card_type": "hook",
+          "text": "英语里 spirit 既能指灵魂，也能指酒精——一个词同时装着教堂与酒馆。可真正让这个词无处不在的，是第三种意思：你每天在用的“精神”。"
+        },
+        {
+          "card_type": "origin",
+          "text": "Spirit 来自拉丁语 spirare，意为“呼吸、吹气”。它的名词形式 spiritus 在古罗马就已同时表示“呼吸、风、灵魂”——因为在古人看来，呼吸就是生命的气息。"
+        },
+        {
+          "card_type": "turning_point",
+          "text": "基督教拉丁语把 spiritus 固定为“圣灵”，灵魂义被强化。进入中世纪法语 espirit 后，它既表示灵魂、心智，也开始指代超自然的灵体；中古英语又受体液说影响，多出“性情、情绪”义。再后来炼金术兴起，人们把蒸馏出的挥发性液体视为物质的“灵魂”，于是 spirits 成了烈酒。"
+        },
+        {
+          "card_type": "present",
+          "text": "今天单说 spirit，你十有八九说的是“精神/心态”——team spirit（团队精神）、school spirit（校风）、fighting spirit（斗志）、the spirit of the age（时代精神）。灵魂义退居宗教与哲学语境。而复数 spirits 扛起两个完全不同的意思：in good spirits 是“心情好”，点一杯 spirits 是“烈酒”。同一个词——单数说精神与灵魂，复数说心情与酒精。"
+        }
+      ],
+      "story_engine_tag": "HIDDEN_LINK",
+      "narrative_type": "ACCRETION",
+      "narrative_type_explanation": "spirit 的多重含义层层叠加、并行共存，而非新义完全取代旧义；单复数进一步把不同义项分流到 spirit 与 spirits 两个形式上。"
+    },
+    "core_meaning": {
+      "short_def": "The non-physical part of a person — mind, character, or soul — originally conceived as the breath of life. Its modern dominant sense is 'mental or moral attitude, morale'; the plural spirits denotes mood and distilled alcohol.",
+      "pos": "n."
+    },
+    "quiet_word_note": null
+  },
+  "evidence": {
+    "evolution_snapshot": [
+      {
+        "language": "Latin",
+        "form": "spiritus",
+        "meaning": "breath, wind, soul",
+        "era": "~1st century CE",
+        "what_changed": "从动词 spirare 派生为名词，含义由呼吸扩展到灵魂。",
+        "why": "古人把呼吸视为生命的气息，灵魂是呼吸的拟人化。"
+      },
+      {
+        "language": "Old French",
+        "form": "espirit",
+        "meaning": "soul, mind, supernatural being",
+        "era": "~12th century",
+        "what_changed": "词形前加 e-，含义转向灵魂与心智，并开始指代灵体。",
+        "why": "拉丁语借入古法语后，宗教语境强化了灵魂义。"
+      },
+      {
+        "language": "Middle English",
+        "form": "spirit",
+        "meaning": "soul, supernatural being, disposition",
+        "era": "13th century",
+        "what_changed": "英语借入并脱落词首 e-，增加了性情、情绪义。",
+        "why": "古法语词进入英语，语音简化，语义受医学体液说影响扩展到情绪。"
+      },
+      {
+        "language": "English",
+        "form": "spirit",
+        "meaning": "mind, disposition, soul, supernatural being, essence; (pl.) mood, alcohol",
+        "era": "14th c.–present",
+        "what_changed": "“精神/心态”义成为现代最高频用法；复数 spirits 分流为“情绪”与“烈酒”两义。",
+        "why": "日常语言对心理/集体状态的表达需求，使“精神”义高频化；蒸馏术的隐喻则把“烈酒”固定为复数 spirits。"
+      }
+    ],
+    "semantic_shifts": [
+      {
+        "from_meaning": "breath",
+        "to_meaning": "soul",
+        "mechanism": "METAPHOR",
+        "why": "呼吸被视为生命气息，生命气息等同于灵魂。",
+        "era": "Classical Latin"
+      },
+      {
+        "from_meaning": "soul",
+        "to_meaning": "supernatural being",
+        "mechanism": "SPECIALIZATION",
+        "why": "宗教语境将灵魂中的超自然部分独立出来，指代脱离肉体的灵体。",
+        "era": "Late Latin – Old French"
+      },
+      {
+        "from_meaning": "soul",
+        "to_meaning": "mind / disposition / morale",
+        "mechanism": "METAPHOR",
+        "why": "“灵魂”从实体本质引申为人的精神与心态，成为现代最常用义。",
+        "era": "Middle English – present"
+      },
+      {
+        "from_meaning": "soul / essence",
+        "to_meaning": "alcohol",
+        "mechanism": "METAPHOR",
+        "why": "炼金术与蒸馏术把挥发性液体视为物质的精华或灵魂，烈酒因此得名（复数 spirits）。",
+        "era": "16th century"
+      }
+    ],
+    "morphology_insight": {
+      "applies": false,
+      "breakdown": [],
+      "question": null,
+      "revelation": null
+    },
+    "divergent_relatives": [
+      {
+        "language": "English",
+        "word": "expire",
+        "meaning": "to expire, die, or come to an end",
+        "relationship_type": "SHARED_ROOT",
+        "contrast": "同样来自“呼吸”的 exspirare，从“呼出最后一口气”变成“死亡、到期”，与 spirit 的灵魂义走了相反的路。"
+      },
+      {
+        "language": "English",
+        "word": "inspire",
+        "meaning": "to inspire, motivate, or inhale",
+        "relationship_type": "SHARED_ROOT",
+        "contrast": "inspire 保留了“吹气入内”的源头，却转向灵感与激励，和 spirit 的实体灵魂义形成对照。"
+      }
+    ],
+    "cultural_notes": [
+      "在基督教语境中，spirit 常与圣灵（Holy Spirit）相关；在炼金术传统中，spirits 指挥发性液体，这一语义痕迹保留在现代烈酒称谓中。"
+    ]
+  },
+  "data": {
+    "local_chain": [
+      {
+        "node_id": "lat-spiritus",
+        "language": "Latin",
+        "lang_code": "lat",
+        "time_period": "~1st century CE",
+        "word_form": "spiritus",
+        "meaning": "breath, wind, soul",
+        "derivation_type": "DERIVED",
+        "source_confidence": "ATTESTED",
+        "first_attested": "~1st century CE"
+      },
+      {
+        "node_id": "fro-espirit",
+        "language": "Old French",
+        "lang_code": "fro",
+        "time_period": "~12th century",
+        "word_form": "espirit",
+        "meaning": "soul, mind, supernatural being",
+        "derivation_type": "INHERITED",
+        "source_confidence": "ATTESTED",
+        "first_attested": "~12th century"
+      },
+      {
+        "node_id": "enm-spirit",
+        "language": "Middle English",
+        "lang_code": "enm",
+        "time_period": "13th century",
+        "word_form": "spirit",
+        "meaning": "soul, supernatural being, disposition",
+        "derivation_type": "BORROWED",
+        "source_confidence": "ATTESTED",
+        "first_attested": "13th century"
+      },
+      {
+        "node_id": "en-spirit",
+        "language": "English",
+        "lang_code": "en",
+        "time_period": "14th c.–present",
+        "word_form": "spirit",
+        "meaning": "mind, disposition, soul, supernatural being, essence; (pl.) mood, alcohol",
+        "derivation_type": "INHERITED",
+        "source_confidence": "ATTESTED",
+        "first_attested": "14th century"
+      }
+    ],
+    "sound_changes": [
+      {
+        "from_node": "fro-espirit",
+        "to_node": "enm-spirit",
+        "from_form": "espirit",
+        "to_form": "spirit",
+        "rule": "古法语词首 e- 在英语中脱落。",
+        "linguistic_term": "Apheresis"
+      }
+    ],
+    "all_cognates": [
+      {
+        "language": "French",
+        "lang_code": "fr",
+        "word": "esprit",
+        "meaning": "spirit, wit, mind",
+        "relationship_type": "COGNATE",
+        "shared_root": "Latin spiritus"
+      },
+      {
+        "language": "Italian",
+        "lang_code": "it",
+        "word": "spirito",
+        "meaning": "spirit, soul",
+        "relationship_type": "COGNATE",
+        "shared_root": "Latin spiritus"
+      },
+      {
+        "language": "Spanish",
+        "lang_code": "es",
+        "word": "espíritu",
+        "meaning": "spirit, soul",
+        "relationship_type": "COGNATE",
+        "shared_root": "Latin spiritus"
+      }
+    ],
+    "word_family": [
+      {
+        "word": "spiritual",
+        "pos": "adj.",
+        "meaning": "spiritual, relating to spirit or religion"
+      },
+      {
+        "word": "spirited",
+        "pos": "adj.",
+        "meaning": "full of energy, courage, or liveliness"
+      },
+      {
+        "word": "spiritless",
+        "pos": "adj.",
+        "meaning": "lacking energy, courage, or liveliness"
+      },
+      {
+        "word": "spiritualism",
+        "pos": "n.",
+        "meaning": "belief in communication with spirits of the dead"
+      }
+    ],
+    "etymology_hypotheses": [],
+    "quality": {
+      "overall_flag": "EXCELLENT",
+      "data_completeness": "FULL",
+      "notes": "Latin spirare has no secure PIE ancestor, so root_pie is null. This is a manual sample introducing word.senses (layer/frequency/number), word.plural_form, and a narrative that foregrounds the modern 'mind/morale' sense. senses 按现代使用频率降序排序；每项含 examples 英文数组（纯英文短语），note 为纯中文叙事。spirit 为名词，number 有实义（singular/plural/both），plural_form 为 spirits。"
+    }
+  }
+}

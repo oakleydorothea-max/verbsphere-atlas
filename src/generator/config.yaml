@@ -1,0 +1,38 @@
+# VerbSphere v5.3 Generator Config
+# 改模型、改参数、改 key — 都只改这里
+# API key 从环境变量读取，安全第一
+
+api:
+  provider: "deepseek"                                          # deepseek | siliconflow | openai
+  base_url: "https://api.deepseek.com/v1"
+  api_key: "${DEEPSEEK_API_KEY}"                                # 从环境变量读取，不要写死
+  model: "deepseek-v4-pro"                                      # deepseek-v4-pro | deepseek-v4-flash
+
+target:
+  language: "Chinese"                                           # 生成内容的目标语言（如 Chinese, English, Japanese）
+  language_code: "zh"                                           # ISO 639-1 语言代码（如 zh, en, ja）
+
+generation:
+  temperature: 0.3
+  max_tokens: 16384
+  response_format: "json_object"
+  delay_between_calls: 10                                       # 秒，防止速率限制
+
+output:
+  dir: "output"
+  save_raw: false
+  save_pretty: true
+
+prompt:
+  template: "spec/story-engine-prompt-v5.3.md"   # 历史版本（v5.3）遗留；现行管线用 spec/GENERATION-PROMPT-*.md
+  # v5.3 模板变量（由 build_system_prompt 自动填入）:
+  #   {{ROOT_ID}}              — 如 lat-pax
+  #   {{ROOT_LANGUAGE}}        — 如 Latin
+  #   {{ROOT_FORM}}            — 如 pax
+  #   {{ROOT_GLOSS}}           — 如 peace, treaty, agreement
+  #   {{ROOT_PIE}}             — 如 *peh₂ǵ-
+  #   {{ROOT_PIE_GLOSS}}       — 如 to attach, to make firm
+  #   {{GENERATED_AT}}         — 生成时间戳（UTC，自动填入）
+  #   {{MODEL_NAME}}           — 模型名（从 api.model 自动填入）
+  #   {{TARGET_LANGUAGE}}      — 目标语言（从 target.language 自动填入）
+  #   {{TARGET_LANGUAGE_CODE}} — 目标语言代码（从 target.language_code 自动填入）

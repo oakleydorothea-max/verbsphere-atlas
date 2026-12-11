@@ -1,0 +1,851 @@
+[
+  {
+    "meta": {
+      "id": "hammer:1",
+      "uuid": "c3493ad0-a6b4-4b69-a386-d60ea3dd9b26",
+      "sort": "090351000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "hammer",
+        "hammers"
+      ],
+      "offensive": false
+    },
+    "hom": 1,
+    "hwi": {
+      "hw": "ham*mer",
+      "prs": [
+        {
+          "mw": "ˈha-mər",
+          "sound": {
+            "audio": "hammer01",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a hand tool consisting of a solid head set crosswise on a handle and used for pounding"
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a power tool that often substitutes a metal block or a drill for the {a_link|hammerhead}"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "bs",
+              {
+                "sense": {
+                  "sn": "2",
+                  "dt": [
+                    [
+                      "text",
+                      "{bc}something that resembles a hammer in form or action: such as"
+                    ]
+                  ]
+                }
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a lever with a striking head for ringing a bell or striking a gong"
+                  ]
+                ]
+              }
+            ],
+            [
+              "pseq",
+              [
+                [
+                  "sense",
+                  {
+                    "sn": "b (1)",
+                    "dt": [
+                      [
+                        "text",
+                        "{bc}an arm that strikes the cap in a percussion lock to ignite the propelling charge"
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "sense",
+                  {
+                    "sn": "(2)",
+                    "dt": [
+                      [
+                        "text",
+                        "{bc}a part of the action of a modern gun that strikes the primer of the cartridge in firing or that strikes the firing pin to ignite the cartridge"
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            ],
+            [
+              "sense",
+              {
+                "sn": "c",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|malleus||}"
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "d",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|gavel||}"
+                  ]
+                ]
+              }
+            ],
+            [
+              "pseq",
+              [
+                [
+                  "sense",
+                  {
+                    "sn": "e (1)",
+                    "dt": [
+                      [
+                        "text",
+                        "{bc}a padded mallet in a piano action for striking a string"
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "sense",
+                  {
+                    "sn": "(2)",
+                    "dt": [
+                      [
+                        "text",
+                        "{bc}a hand mallet for playing on various percussion instruments (such as a xylophone)"
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "3",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a metal sphere thrown for distance in the hammer throw"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "4",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|accelerator||b}"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "dxnls": [
+      "see also {dxt|under the hammer||}"
+    ],
+    "et": [
+      [
+        "text",
+        "Middle English {it}hamer{/it}, from Old English {it}hamor{/it}; akin to Old High German {it}hamar{/it} hammer, and perhaps to Old Church Slavic {it}kamen-, kamy{/it} stone, Greek {it}akmē{/it} point, edge {ma}{mat|edge|}{/ma}"
+      ]
+    ],
+    "date": "before 12th century{ds||1|a|}",
+    "shortdef": [
+      "a hand tool consisting of a solid head set crosswise on a handle and used for pounding",
+      "a power tool that often substitutes a metal block or a drill for the hammerhead",
+      "something that resembles a hammer in form or action: such as"
+    ]
+  },
+  {
+    "meta": {
+      "id": "hammer:2",
+      "uuid": "65b1c2cb-74b1-4f0a-a8de-6ba69c4a3f2e",
+      "sort": "090352000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "hammer",
+        "hammered",
+        "hammerer",
+        "hammerers",
+        "hammering",
+        "hammers"
+      ],
+      "offensive": false
+    },
+    "hom": 2,
+    "hwi": {
+      "hw": "hammer"
+    },
+    "fl": "verb",
+    "ins": [
+      {
+        "if": "ham*mered"
+      },
+      {
+        "if": "ham*mer*ing",
+        "prs": [
+          {
+            "mw": "ˈha-mər-iŋ",
+            "sound": {
+              "audio": "hammer02",
+              "ref": "c",
+              "stat": "1"
+            }
+          },
+          {
+            "mw": "ˈham-riŋ"
+          }
+        ]
+      }
+    ],
+    "def": [
+      {
+        "vd": "intransitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to strike blows especially repeatedly with or as if with a hammer {bc}{sx|pound||}"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to make repeated efforts"
+                  ]
+                ],
+                "sdsense": {
+                  "sd": "especially",
+                  "dt": [
+                    [
+                      "text",
+                      "{bc}to reiterate an opinion or attitude "
+                    ],
+                    [
+                      "vis",
+                      [
+                        {
+                          "t": "the lectures all {wi}hammered{/wi} away at the same points"
+                        }
+                      ]
+                    ]
+                  ]
+                }
+              }
+            ]
+          ]
+        ]
+      },
+      {
+        "vd": "transitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to beat, drive, or shape with repeated blows of a hammer"
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to fasten or build with a hammer"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to strike or drive with a force suggesting a hammer blow or repeated blows "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}hammered{/wi} the ball over the fence"
+                      },
+                      {
+                        "t": "tried to {wi}hammer{/wi} me into submission"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "3",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to criticize severely"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "uros": [
+      {
+        "ure": "ham*mer*er",
+        "prs": [
+          {
+            "mw": "ˈha-mər-ər",
+            "sound": {
+              "audio": "hammer03",
+              "ref": "c",
+              "stat": "1"
+            }
+          }
+        ],
+        "fl": "noun"
+      }
+    ],
+    "date": "15th century{ds|i|1||}",
+    "shortdef": [
+      "to strike blows especially repeatedly with or as if with a hammer : pound",
+      "to make repeated efforts; especially : to reiterate an opinion or attitude",
+      "to beat, drive, or shape with repeated blows of a hammer"
+    ]
+  },
+  {
+    "meta": {
+      "id": "malleus",
+      "uuid": "77a414a1-6cfc-478c-bac1-11d9f0633d05",
+      "sort": "140540000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "hammer",
+        "mallei",
+        "malleus",
+        "malleuses"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "mal*le*us",
+      "prs": [
+        {
+          "mw": "ˈma-lē-əs",
+          "sound": {
+            "audio": "malleu01",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "noun",
+    "ins": [
+      {
+        "il": "plural",
+        "if": "mal*lei",
+        "prs": [
+          {
+            "mw": "ˈma-lē-ˌī",
+            "sound": {
+              "audio": "malleu02",
+              "ref": "c",
+              "stat": "1"
+            }
+          },
+          {
+            "mw": "-lē-ˌē"
+          }
+        ]
+      }
+    ],
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}the outermost of a chain of three small bones of the mammalian middle ear "
+                  ],
+                  [
+                    "ca",
+                    {
+                      "intro": "called also",
+                      "cats": [
+                        {
+                          "cat": "hammer"
+                        }
+                      ]
+                    }
+                  ],
+                  [
+                    "text",
+                    " {dx}see {dxt|ear|ear|illustration}{/dx}"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "et": [
+      [
+        "text",
+        "New Latin, from Latin, hammer"
+      ]
+    ],
+    "date": "1646",
+    "shortdef": [
+      "the outermost of a chain of three small bones of the mammalian middle ear —called also hammer"
+    ]
+  },
+  {
+    "meta": {
+      "id": "hammer and sickle",
+      "uuid": "a0600581-1ab2-4a36-8cfa-5bb60af134ce",
+      "sort": "090353000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "hammer and sickle",
+        "hammer and sickles",
+        "hammerer and sickles",
+        "hammerers and sickles"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "hammer and sickle"
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}an emblem consisting of a crossed hammer and sickle used especially as a symbol of Soviet Communism"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1921",
+    "shortdef": [
+      "an emblem consisting of a crossed hammer and sickle used especially as a symbol of Soviet Communism"
+    ]
+  },
+  {
+    "meta": {
+      "id": "hammer and tongs",
+      "uuid": "d536d521-1ed9-4bdc-a872-91e97f2f3cce",
+      "sort": "090354000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "hammer and tongs",
+        "hammer-and-tongs"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "hammer and tongs"
+    },
+    "fl": "adverb",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}with great force, vigor, or violence "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "went at it {it}hammer and tongs{/it}"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "uros": [
+      {
+        "ure": "hammer-and-tongs",
+        "fl": "adjective"
+      }
+    ],
+    "date": "circa 1780",
+    "shortdef": [
+      "with great force, vigor, or violence"
+    ]
+  },
+  {
+    "meta": {
+      "id": "hammer mill",
+      "uuid": "60c3a897-4509-46f0-9f8f-9f91038ac3a6",
+      "sort": "090360000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "hammer mill",
+        "hammer mills"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "hammer mill"
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a grinder or crusher in which materials are broken up by hammers"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1610",
+    "shortdef": [
+      "a grinder or crusher in which materials are broken up by hammers"
+    ]
+  },
+  {
+    "meta": {
+      "id": "hammer out",
+      "uuid": "fac2bd51-8eae-4ada-9913-40845f9207b4",
+      "sort": "090361000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "hammer out",
+        "hammered out",
+        "hammering out",
+        "hammers out"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "hammer out"
+    },
+    "fl": "verb",
+    "ins": [
+      {
+        "if": "ham*mered out"
+      },
+      {
+        "if": "ham*mer*ing out"
+      },
+      {
+        "if": "ham*mers out"
+      }
+    ],
+    "def": [
+      {
+        "vd": "transitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to produce or bring about as if by repeated blows "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{it}hammered out{/it} an agreement"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "circa 1632",
+    "shortdef": [
+      "to produce or bring about as if by repeated blows"
+    ]
+  },
+  {
+    "meta": {
+      "id": "hammer price",
+      "uuid": "5c8e1faa-866e-4919-9186-4b877349381f",
+      "sort": "090362000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "hammer price",
+        "hammer prices"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "hammer price"
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}the price at which an item is sold at auction"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "et": [
+      [
+        "text",
+        "from the hammer used by the auctioneer to signal the auction's end"
+      ]
+    ],
+    "date": "1900",
+    "shortdef": [
+      "the price at which an item is sold at auction"
+    ]
+  },
+  {
+    "meta": {
+      "id": "hammer throw",
+      "uuid": "b2aaafad-f64c-4426-8af8-301291675a99",
+      "sort": "090364000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "hammer throw",
+        "hammer throws"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "hammer throw"
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a field event in which a usually 16-pound metal sphere attached to a flexible handle is thrown for distance"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1898",
+    "shortdef": [
+      "a field event in which a usually 16-pound metal sphere attached to a flexible handle is thrown for distance"
+    ]
+  },
+  {
+    "meta": {
+      "id": "hammer into",
+      "uuid": "416b8e2c-cb48-400a-9738-4f7f2a13bb6e",
+      "sort": "354427000",
+      "src": "ld",
+      "section": "idioms",
+      "stems": [
+        "hammer into",
+        "hammered into",
+        "hammering into",
+        "hammers into"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "hammer into"
+    },
+    "fl": "verb",
+    "ins": [
+      {
+        "if": "ham*mered into"
+      },
+      {
+        "if": "ham*mer*ing into"
+      },
+      {
+        "if": "ham*mers into"
+      }
+    ],
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to force (something) to be learned very well by (someone) by repeating it again and again "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "They are constantly trying to {it}hammer{/it} good manners {it}into{/it} their children."
+                      },
+                      {
+                        "t": "She {it}hammered{/it} it {it}into{/it} me that I could succeed."
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "shortdef": [
+      "to force (something) to be learned very well by (someone) by repeating it again and again"
+    ]
+  }
+]

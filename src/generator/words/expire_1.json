@@ -1,0 +1,294 @@
+{
+  "schema_version": "6.2",
+  "word_id": "expire_1",
+  "disambiguation": null,
+  "meta": {
+    "schema_version": "6.2",
+    "word_id": "expire_1",
+    "language": "zh",
+    "word_level": "A",
+    "publishing_level": "FULL",
+    "level_reason": "词义从“呼出”到“死亡”再到“到期失效”的链条清晰且富有戏剧性，适合完整传记。",
+    "generated_by": "deepseek-v4-pro",
+    "generated_at": "2026-08-15T07:00:04Z",
+    "source": "Training data"
+  },
+  "word": {
+    "spelling": "expire",
+    "variant_spellings": [],
+    "pronunciation": {
+      "ipa": "/ɪkˈspaɪər/",
+      "uk_ipa": "/ɪkˈspaɪə(r)/",
+      "us_ipa": "/ɪkˈspaɪər/",
+      "variants": []
+    },
+    "pos": "v.",
+    "gloss": "to die; to come to an end; to breathe out (rare)",
+    "register": "common",
+    "plural_form": null,
+    "senses": [
+      {
+        "gloss": "to come to an end; to cease to be valid",
+        "layer": "modern",
+        "frequency": "high",
+        "number": null,
+        "note": "现代最高频义，指文件、期限、合同等到期失效。",
+        "examples": [
+          "The contract expires next month.",
+          "My passport has expired."
+        ]
+      },
+      {
+        "gloss": "to die (literary or euphemistic)",
+        "layer": "etymological",
+        "frequency": "medium",
+        "number": null,
+        "note": "委婉或文学用法，表示生命终结，源自“呼出最后一口气”。",
+        "examples": [
+          "He expired peacefully in his sleep.",
+          "The patient expired during surgery."
+        ]
+      },
+      {
+        "gloss": "to breathe out; to exhale",
+        "layer": "etymological",
+        "frequency": "low",
+        "number": null,
+        "note": "最古老的词源义，现代已很少单独使用，多见于医学术语。",
+        "examples": [
+          "to expire air from the lungs"
+        ]
+      }
+    ]
+  },
+  "roots": [
+    {
+      "root_id": "lat-spirare",
+      "role": "primary",
+      "attach_node": "lat-spirare"
+    }
+  ],
+  "story": {
+    "label": {
+      "main": "从呼出一口气到过期失效",
+      "sub": "expire 的故事：一个关于呼吸如何变成终结的词。"
+    },
+    "narrative": {
+      "cards": [
+        {
+          "card_type": "hook",
+          "text": "expire 今天最常见的用法是文件、证件“到期失效”，可它原本只是一个描述“呼气”的动词。更反直觉的是，它后来还成了“死亡”的委婉说法——因为死亡就是呼出最后一口气。"
+        },
+        {
+          "card_type": "origin",
+          "text": "expire 源自拉丁语动词 spirare（呼吸、吹气），加上前缀 ex-（向外），构成 exspirare，本义是“呼出、呼气”。在古罗马人的语言里，这个词还只是描述一口气从身体里出去的动作。"
+        },
+        {
+          "card_type": "turning_point",
+          "text": "古典拉丁语作家开始用 exspirare 委婉地表示“断气、死亡”——生命的最后一幕就是呼出那口气。这个词进入法语、再进入英语后，“终结”的意味进一步抽象：从生命的结束，扩大到期限、合同、证件的结束。"
+        },
+        {
+          "card_type": "present",
+          "text": "在现代英语里，expire 最高频的意思是“到期、失效”，死亡义退居文学或委婉语，而原始的“呼气”义几乎只在医学术语里留下一丝痕迹。三个义项并存，层层叠出这个词的完整生命史。"
+        }
+      ],
+      "story_engine_tag": "HIDDEN_LINK",
+      "narrative_type": "ACCRETION",
+      "narrative_type_explanation": "多个义项层层叠加并共存：呼出、死亡、到期失效，未发生完全替代。"
+    },
+    "core_meaning": {
+      "short_def": "To come to an end or cease to be valid; originally 'to breathe out'.",
+      "pos": "v."
+    },
+    "quiet_word_note": null
+  },
+  "evidence": {
+    "evolution_snapshot": [
+      {
+        "language": "Latin",
+        "form": "exspirare",
+        "meaning": "to breathe out, exhale; (figuratively) to die",
+        "era": "~ 1st century BCE",
+        "what_changed": "前缀 ex-（向外）与 spirare（呼吸）组合，产生“呼出”；同时出现“断气、死亡”的比喻义。",
+        "why": "呼气是生命结束的直观景象，拉丁作家用它委婉指代死亡。"
+      },
+      {
+        "language": "Old French",
+        "form": "expirer",
+        "meaning": "to breathe out; to die; to come to an end",
+        "era": "~12th century",
+        "what_changed": "词进入法语，形式变为 expirer，并拓展出“到期”义。",
+        "why": "法语把死亡义进一步抽象到时间、期限的终结。"
+      },
+      {
+        "language": "Middle English",
+        "form": "expiren",
+        "meaning": "to die; to come to an end",
+        "era": "15th century",
+        "what_changed": "英语从法语借入，保留死亡和到期义，“呼气”义弱化。",
+        "why": "借词主要承载抽象含义，具体呼吸义由本土词 breathe 承担。"
+      },
+      {
+        "language": "English",
+        "form": "expire",
+        "meaning": "to come to an end; to die; to exhale (rare)",
+        "era": "modern",
+        "what_changed": "现代英语里“到期失效”成为最高频义，死亡义成为文学/委婉语，呼气义几乎消失。",
+        "why": "法律、商业文件的时间概念让“终结”义获得更广阔的应用场景。"
+      }
+    ],
+    "semantic_shifts": [
+      {
+        "from_meaning": "to breathe out, exhale",
+        "to_meaning": "to die",
+        "mechanism": "METAPHOR",
+        "why": "把死亡委婉地说成呼出最后一口气。",
+        "era": "Classical Latin"
+      },
+      {
+        "from_meaning": "to die",
+        "to_meaning": "to come to an end (of a period, agreement)",
+        "mechanism": "GENERALIZATION",
+        "why": "死亡的“终结”义被抽象化，应用于时间、文件、合同等非生命对象。",
+        "era": "Old French / Middle English"
+      },
+      {
+        "from_meaning": "to come to an end",
+        "to_meaning": "to be no longer valid",
+        "mechanism": "SPECIALIZATION",
+        "why": "在商业和法律语境中，从泛指结束特指文件、证件的失效。",
+        "era": "Modern English"
+      }
+    ],
+    "morphology_insight": {
+      "applies": true,
+      "breakdown": [
+        {
+          "morpheme": "ex-",
+          "gloss": "out, outward"
+        },
+        {
+          "morpheme": "-pire",
+          "gloss": "from Latin spirare 'to breathe'"
+        }
+      ],
+      "question": "expire 开头的 ex- 是不是就是“向外”？后面为什么会变成 -pire？",
+      "revelation": "ex- 来自拉丁前缀“向外”，-pire 源自拉丁动词 spirare “呼吸”；组合起来就是“呼出”。现代英语里只剩这个古老外壳，具体呼吸义已丢失。"
+    },
+    "divergent_relatives": [
+      {
+        "language": "English",
+        "word": "spirit",
+        "meaning": "soul, mind, supernatural being, essence, alcohol",
+        "relationship_type": "SHARED_ROOT",
+        "contrast": "同一个 spirare，spirit 把“呼吸”升华为“灵魂、精神”，expire 却把“呼气”变成“终结与死亡”。"
+      },
+      {
+        "language": "English",
+        "word": "inspire",
+        "meaning": "to motivate, to breathe in",
+        "relationship_type": "SHARED_ROOT",
+        "contrast": "inspire 是“吹入一口气”带来灵感与鼓舞，expire 是“呼出一口气”走向结束；一进一出，命运相反。"
+      }
+    ],
+    "cultural_notes": [
+      "在拉丁文学中，exspirare 作为死亡委婉语广泛使用，影响了后世欧洲语言对“断气”的隐喻。",
+      "现代商业和法律文件中，expire 的“到期”义成为标准术语，几乎完全覆盖了其呼吸本义。"
+    ]
+  },
+  "data": {
+    "local_chain": [
+      {
+        "node_id": "lat-exspirare",
+        "language": "Latin",
+        "lang_code": "lat",
+        "time_period": "~ 1st century BCE",
+        "word_form": "exspirare",
+        "meaning": "to breathe out, exhale; (figuratively) to die",
+        "derivation_type": "DERIVED",
+        "source_confidence": "ATTESTED",
+        "first_attested": "~ 1st century BCE"
+      },
+      {
+        "node_id": "fro-expirer",
+        "language": "Old French",
+        "lang_code": "fro",
+        "time_period": "~12th century",
+        "word_form": "expirer",
+        "meaning": "to breathe out; to die; to come to an end",
+        "derivation_type": "BORROWED",
+        "source_confidence": "ATTESTED",
+        "first_attested": "~12th century"
+      },
+      {
+        "node_id": "enm-expiren",
+        "language": "Middle English",
+        "lang_code": "enm",
+        "time_period": "15th century",
+        "word_form": "expiren",
+        "meaning": "to die; to come to an end",
+        "derivation_type": "BORROWED",
+        "source_confidence": "ATTESTED",
+        "first_attested": "15th century"
+      },
+      {
+        "node_id": "en-expire",
+        "language": "English",
+        "lang_code": "en",
+        "time_period": "modern",
+        "word_form": "expire",
+        "meaning": "to come to an end; to die; to exhale (rare)",
+        "derivation_type": "INHERITED",
+        "source_confidence": "ATTESTED",
+        "first_attested": "16th century"
+      }
+    ],
+    "sound_changes": [],
+    "all_cognates": [
+      {
+        "language": "French",
+        "lang_code": "fr",
+        "word": "expirer",
+        "meaning": "to expire, to die, to come to an end",
+        "relationship_type": "COGNATE",
+        "shared_root": "Latin exspirare"
+      },
+      {
+        "language": "Spanish",
+        "lang_code": "es",
+        "word": "expirar",
+        "meaning": "to expire, to die",
+        "relationship_type": "COGNATE",
+        "shared_root": "Latin exspirare"
+      }
+    ],
+    "word_family": [
+      {
+        "word": "expiration",
+        "pos": "n.",
+        "meaning": "the act of breathing out; the ending of a period or validity"
+      },
+      {
+        "word": "expiry",
+        "pos": "n.",
+        "meaning": "the end of the period for which something is valid"
+      },
+      {
+        "word": "expiratory",
+        "pos": "adj.",
+        "meaning": "relating to breathing out"
+      },
+      {
+        "word": "expired",
+        "pos": "adj.",
+        "meaning": "no longer valid"
+      }
+    ],
+    "etymology_hypotheses": [],
+    "quality": {
+      "overall_flag": "GOOD",
+      "data_completeness": "FULL",
+      "notes": "拉丁语 spirare 本身没有确切 PIE 词源，因此词条只追溯到拉丁语；exspirare 的死亡义在古典拉丁语已有例证，语义链条清晰。"
+    }
+  }
+}

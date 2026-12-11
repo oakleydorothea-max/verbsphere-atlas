@@ -1,0 +1,131 @@
+/* VerbSphere · 论文版（学术版）样式
+   形状借自一个内部学术版主题（parchment 羊皮纸），
+   配色与字号为本项目自定。零外部依赖：不引 Google Fonts，只用系统衬线字体。 */
+
+:root{
+  --page:#f2ece0; --surface:#fffdf8; --surface2:#f8f2e6; --surface3:#efe7d8;
+  --fg:#1d1b17; --fg-soft:#4a453d; --muted:#7d766a;
+  --rule:#ded4c1; --rule-soft:#eae1d0;
+  --accent:#9c3d1c; --accent-2:#1f5f59; --accent-soft:#f5e3d9;
+  --shadow:0 1px 2px rgba(60,42,15,.07), 0 10px 34px rgba(60,42,15,.06);
+  --font-body:Georgia,'Times New Roman','Songti SC',serif;
+  --font-ui:system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:ui-monospace,Menlo,Consolas,monospace;
+  --e-G:#a94a2b; --e-M:#2b6f69; --e-B:#6a55a3; --e-C:#a4802a; --e-S:#28619f; --e-P:#8b8474;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--page);color:var(--fg);font-family:var(--font-body);
+     font-size:16.5px;line-height:1.72;-webkit-font-smoothing:antialiased}
+
+/* ── 布局：左侧目录 + 正文 ── */
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:0;max-width:1500px;margin:0 auto}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+     padding:26px 18px 40px;border-right:1px solid var(--rule);font-family:var(--font-ui)}
+.toc h2{font-family:var(--font-ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+        color:var(--muted);margin:0 0 12px}
+.toc a{display:block;color:var(--fg-soft);text-decoration:none;font-size:13.5px;
+       padding:4px 8px;border-radius:6px;line-height:1.4}
+.toc a:hover{background:var(--surface2);color:var(--accent)}
+.toc a.sub{padding-left:22px;font-size:12.5px;color:var(--muted)}
+.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+article{padding:44px 56px 120px;min-width:0}
+
+/* ── 页头 ── */
+.lead{margin-bottom:34px;padding-bottom:26px;border-bottom:2px solid var(--rule)}
+.eyebrow{font-family:var(--font-ui);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+         color:var(--muted);margin-bottom:10px}
+h1{font-size:2.35rem;line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+h1 .w{font-style:italic;color:var(--accent)}
+.meta{font-family:var(--font-ui);font-size:12.5px;color:var(--muted);
+      display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px}
+.meta b{color:var(--fg-soft);font-weight:600}
+
+/* ── 摘要 ── */
+.abstract{background:var(--surface);border:1px solid var(--rule);border-left:4px solid var(--accent);
+          border-radius:10px;padding:20px 24px;margin:26px 0 8px;box-shadow:var(--shadow)}
+.abstract .cap{font-family:var(--font-ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+               color:var(--accent);margin-bottom:8px}
+.abstract p{margin:0;font-size:15.5px;color:var(--fg-soft);text-align:justify;line-height:1.72}
+.abstract p + p{margin-top:11px;text-indent:1.6em}
+
+/* ── 正文 ── */
+h2{font-size:1.5rem;margin:52px 0 14px;padding-top:10px;border-top:1px solid var(--rule-soft);letter-spacing:-.01em}
+h2 .num{font-family:var(--font-ui);font-size:.62em;color:var(--accent);letter-spacing:.06em;
+        display:block;margin-bottom:4px;font-weight:700}
+h3{font-size:1.12rem;margin:30px 0 10px;color:var(--fg)}
+h4{font-size:1rem;margin:22px 0 8px;color:var(--fg-soft)}
+p{margin:0 0 15px;text-align:justify;hyphens:auto;text-indent:1.6em;line-height:1.78}
+h2 + p,h3 + p,h4 + p,.abstract p,li p,td p,blockquote p{text-indent:0}
+ul,ol{margin:0 0 16px;padding-left:26px}
+li{margin:0 0 7px}
+strong{color:var(--fg);font-weight:700}
+em{font-style:italic}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface2);
+     padding:1px 5px;border-radius:4px;border:1px solid var(--rule-soft)}
+pre{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;
+    overflow-x:auto;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:var(--fg-soft)}
+pre code{background:none;border:0;padding:0;font-size:inherit}
+blockquote{margin:0 0 16px;padding:10px 18px;border-left:3px solid var(--accent-2);
+           background:var(--surface2);border-radius:0 8px 8px 0;color:var(--fg-soft);font-size:15px}
+blockquote p{margin:0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+a:hover{border-bottom-color:var(--accent)}
+
+/* ── 表格 ── */
+.tbl{overflow-x:auto;margin:0 0 20px;border:1px solid var(--rule);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-family:var(--font-ui)}
+th{text-align:left;background:var(--surface3);color:var(--fg);font-weight:600;
+   padding:9px 12px;border-bottom:1px solid var(--rule);white-space:nowrap;
+   position:sticky;top:0;font-size:12.5px}
+td{padding:8px 12px;border-bottom:1px solid var(--rule-soft);vertical-align:top;color:var(--fg-soft)}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:var(--surface2)}
+td code{white-space:nowrap}
+
+/* ── 图 ── */
+.figure{margin:24px 0 30px;background:var(--surface);border:1px solid var(--rule);
+        border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.figure .cap{font-family:var(--font-ui);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+             color:var(--muted);margin-bottom:12px}
+.figure svg{display:block;height:auto;width:100%;max-width:1126px}
+.figscroll{overflow-x:auto;padding-bottom:8px}
+.swipe{display:none;font-family:var(--font-ui);font-size:11.5px;color:var(--muted);
+       letter-spacing:.08em;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-family:var(--font-ui);font-size:12px}
+.legend span{display:flex;align-items:center;gap:6px;color:var(--fg-soft)}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+
+/* ── 页脚 ── */
+.foot{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);
+      font-family:var(--font-ui);font-size:12px;color:var(--muted)}
+
+/* 打印 / 导出 PDF：图缩到页宽，别被裁掉 */
+@media print{
+  .figscroll{overflow:visible}
+  .figscroll svg{width:100%!important;height:auto!important;max-width:100%}
+  .toc{display:none}
+  .wrap{grid-template-columns:1fr}
+  article{padding:0}
+  h2{break-after:avoid}
+  .figure,.abstract,table{break-inside:avoid}
+}
+
+/* ── 窄屏 ── */
+@media(max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  .toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);
+       padding:16px 18px;max-height:none}
+  .toc a{display:none}
+  .toc.open a{display:block}
+  .toc h2{cursor:pointer;margin:0}
+  article{padding:24px 20px 80px}
+  h1{font-size:1.7rem}
+  body{font-size:16px}
+}
+
+/* 窄屏下图缩到全宽会小到看不清 → 保持原尺寸，横向滑动，并给一行提示 */
+@media(max-width:700px){
+  .figscroll svg{max-width:none;width:auto}
+  .swipe{display:block}
+}

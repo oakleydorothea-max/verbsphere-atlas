@@ -1,0 +1,24 @@
+{
+  "schema_version": "6.1",
+  "root_id": "lat-spirare",
+  "root_form": "spirare",
+  "root_gloss": "to breathe, blow",
+  "root_language": "Latin",
+  "root_language_code": "lat",
+  "root_pie": null,
+  "root_pie_gloss": null,
+  "notes": "Latin spirare 'to breathe, blow' has no secure PIE ancestor. de Vaan (2008) treats it as likely onomatopoeic (imitative of breathing/whistling), so no reconstruction is given. root_pie is null as the honest default rather than a guessed form.",
+  "shared_upstream": [
+    {
+      "node_id": "lat-spirare",
+      "language": "Latin",
+      "lang_code": "lat",
+      "time_period": "~ 1st century BCE",
+      "word_form": "spirare",
+      "meaning": "to breathe, blow",
+      "derivation_type": "ORIGIN",
+      "source_confidence": "ATTESTED",
+      "first_attested": "~ 1st century BCE"
+    }
+  ]
+}

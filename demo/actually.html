@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>actually — VerbSphere reconstruction</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f2ece0'/%3E%3Cpath d='M9 22 L16 10 L23 22' stroke='%23a94a2b' stroke-width='2.2' fill='none' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='10' r='2.6' fill='%232b6f69'/%3E%3Ccircle cx='9' cy='22' r='2.6' fill='%236a55a3'/%3E%3Ccircle cx='23' cy='22' r='2.6' fill='%23a4802a'/%3E%3C/svg%3E">
+<style>/* VerbSphere · 论文版（学术版）样式
+   形状借自一个内部学术版主题（parchment 羊皮纸），
+   配色与字号为本项目自定。零外部依赖：不引 Google Fonts，只用系统衬线字体。 */
+
+:root{
+  --page:#f2ece0; --surface:#fffdf8; --surface2:#f8f2e6; --surface3:#efe7d8;
+  --fg:#1d1b17; --fg-soft:#4a453d; --muted:#7d766a;
+  --rule:#ded4c1; --rule-soft:#eae1d0;
+  --accent:#9c3d1c; --accent-2:#1f5f59; --accent-soft:#f5e3d9;
+  --shadow:0 1px 2px rgba(60,42,15,.07), 0 10px 34px rgba(60,42,15,.06);
+  --font-body:Georgia,'Times New Roman','Songti SC',serif;
+  --font-ui:system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:ui-monospace,Menlo,Consolas,monospace;
+  --e-G:#a94a2b; --e-M:#2b6f69; --e-B:#6a55a3; --e-C:#a4802a; --e-S:#28619f; --e-P:#8b8474;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--page);color:var(--fg);font-family:var(--font-body);
+     font-size:16.5px;line-height:1.72;-webkit-font-smoothing:antialiased}
+
+/* ── 布局：左侧目录 + 正文 ── */
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:0;max-width:1500px;margin:0 auto}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+     padding:26px 18px 40px;border-right:1px solid var(--rule);font-family:var(--font-ui)}
+.toc h2{font-family:var(--font-ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+        color:var(--muted);margin:0 0 12px}
+.toc a{display:block;color:var(--fg-soft);text-decoration:none;font-size:13.5px;
+       padding:4px 8px;border-radius:6px;line-height:1.4}
+.toc a:hover{background:var(--surface2);color:var(--accent)}
+.toc a.sub{padding-left:22px;font-size:12.5px;color:var(--muted)}
+.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+article{padding:44px 56px 120px;min-width:0}
+
+/* ── 页头 ── */
+.lead{margin-bottom:34px;padding-bottom:26px;border-bottom:2px solid var(--rule)}
+.eyebrow{font-family:var(--font-ui);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+         color:var(--muted);margin-bottom:10px}
+h1{font-size:2.35rem;line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+h1 .w{font-style:italic;color:var(--accent)}
+.meta{font-family:var(--font-ui);font-size:12.5px;color:var(--muted);
+      display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px}
+.meta b{color:var(--fg-soft);font-weight:600}
+
+/* ── 摘要 ── */
+.abstract{background:var(--surface);border:1px solid var(--rule);border-left:4px solid var(--accent);
+          border-radius:10px;padding:20px 24px;margin:26px 0 8px;box-shadow:var(--shadow)}
+.abstract .cap{font-family:var(--font-ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+               color:var(--accent);margin-bottom:8px}
+.abstract p{margin:0;font-size:15.5px;color:var(--fg-soft);text-align:justify;line-height:1.72}
+.abstract p + p{margin-top:11px;text-indent:1.6em}
+
+/* ── 正文 ── */
+h2{font-size:1.5rem;margin:52px 0 14px;padding-top:10px;border-top:1px solid var(--rule-soft);letter-spacing:-.01em}
+h2 .num{font-family:var(--font-ui);font-size:.62em;color:var(--accent);letter-spacing:.06em;
+        display:block;margin-bottom:4px;font-weight:700}
+h3{font-size:1.12rem;margin:30px 0 10px;color:var(--fg)}
+h4{font-size:1rem;margin:22px 0 8px;color:var(--fg-soft)}
+p{margin:0 0 15px;text-align:justify;hyphens:auto;text-indent:1.6em;line-height:1.78}
+h2 + p,h3 + p,h4 + p,.abstract p,li p,td p,blockquote p{text-indent:0}
+ul,ol{margin:0 0 16px;padding-left:26px}
+li{margin:0 0 7px}
+strong{color:var(--fg);font-weight:700}
+em{font-style:italic}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface2);
+     padding:1px 5px;border-radius:4px;border:1px solid var(--rule-soft)}
+pre{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;
+    overflow-x:auto;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:var(--fg-soft)}
+pre code{background:none;border:0;padding:0;font-size:inherit}
+blockquote{margin:0 0 16px;padding:10px 18px;border-left:3px solid var(--accent-2);
+           background:var(--surface2);border-radius:0 8px 8px 0;color:var(--fg-soft);font-size:15px}
+blockquote p{margin:0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+a:hover{border-bottom-color:var(--accent)}
+
+/* ── 表格 ── */
+.tbl{overflow-x:auto;margin:0 0 20px;border:1px solid var(--rule);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-family:var(--font-ui)}
+th{text-align:left;background:var(--surface3);color:var(--fg);font-weight:600;
+   padding:9px 12px;border-bottom:1px solid var(--rule);white-space:nowrap;
+   position:sticky;top:0;font-size:12.5px}
+td{padding:8px 12px;border-bottom:1px solid var(--rule-soft);vertical-align:top;color:var(--fg-soft)}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:var(--surface2)}
+td code{white-space:nowrap}
+
+/* ── 图 ── */
+.figure{margin:24px 0 30px;background:var(--surface);border:1px solid var(--rule);
+        border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.figure .cap{font-family:var(--font-ui);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+             color:var(--muted);margin-bottom:12px}
+.figure svg{display:block;height:auto;width:100%;max-width:1126px}
+.figscroll{overflow-x:auto;padding-bottom:8px}
+.swipe{display:none;font-family:var(--font-ui);font-size:11.5px;color:var(--muted);
+       letter-spacing:.08em;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-family:var(--font-ui);font-size:12px}
+.legend span{display:flex;align-items:center;gap:6px;color:var(--fg-soft)}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+
+/* ── 页脚 ── */
+.foot{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);
+      font-family:var(--font-ui);font-size:12px;color:var(--muted)}
+
+/* 打印 / 导出 PDF：图缩到页宽，别被裁掉 */
+@media print{
+  .figscroll{overflow:visible}
+  .figscroll svg{width:100%!important;height:auto!important;max-width:100%}
+  .toc{display:none}
+  .wrap{grid-template-columns:1fr}
+  article{padding:0}
+  h2{break-after:avoid}
+  .figure,.abstract,table{break-inside:avoid}
+}
+
+/* ── 窄屏 ── */
+@media(max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  .toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);
+       padding:16px 18px;max-height:none}
+  .toc a{display:none}
+  .toc.open a{display:block}
+  .toc h2{cursor:pointer;margin:0}
+  article{padding:24px 20px 80px}
+  h1{font-size:1.7rem}
+  body{font-size:16px}
+}
+
+/* 窄屏下图缩到全宽会小到看不清 → 保持原尺寸，横向滑动，并给一行提示 */
+@media(max-width:700px){
+  .figscroll svg{max-width:none;width:auto}
+  .swipe{display:block}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" id="toc">
+<h2 id="tocToggle">目录 · Contents</h2>
+<a href="#sec1" data-id="sec1" class="">§1 The object of reconstruction</a><a href="#sec2" data-id="sec2" class="">§2 Evidence, scope, and degrees of certainty</a><a href="#sec3" data-id="sec3" class="">§3 Earliest reconstructible ancestor: *h₂eǵ-</a><a href="#sec4" data-id="sec4" class="">§4–8 Derivational &amp; transmission chain</a><a href="#sec5" data-id="sec5" class="">§5 Cross-disciplinary interface</a><a href="#sGreekenergei5" data-id="sGreekenergei5" class="sub">Greek: energeia and dynamis — the conceptual origin, which is not a lexical ancestor</a><a href="#sLatinactusan5" data-id="sLatinactusan5" class="sub">Latin: actus and potentia as conceptual translation, not genetic inheritance</a><a href="#sArabicandHeb5" data-id="sArabicandHeb5" class="sub">Arabic and Hebrew: quwwa/fiʿl and kōaḥ/pōʿal as reinforcement channels</a><a href="#sScholasticLa5" data-id="sScholasticLa5" class="sub">Scholastic Latin: actualis, actualiter, and the formula in actu</a><a href="#sEnglishtheol5" data-id="sEnglishtheol5" class="sub">English theology and law: actual grace, actual sin, actual notice, actual bodily harm</a><a href="#sEnglishphilo5" data-id="sEnglishphilo5" class="sub">English philosophy and modal logic: actual world, actuality operator, actualism, actual occasion</a><a href="#sec6" data-id="sec6" class="">§7 Borrowing &amp; transmission</a><a href="#sec7" data-id="sec7" class="">§9 Semantic trajectory</a><a href="#sSentenceleve7" data-id="sSentenceleve7" class="sub">Sentence-level function</a><a href="#sec8" data-id="sec8" class="">§10 Phonological &amp; orthographic development</a><a href="#sec9" data-id="sec9" class="">§11 Formal network model</a><a href="#s111Nodeinven9" data-id="s111Nodeinven9" class="sub">§11.1 Node inventory</a><a href="#s112Edgetypes9" data-id="s112Edgetypes9" class="sub">§11.2 Edge types used</a><a href="#s113Edgelist9" data-id="s113Edgelist9" class="sub">§11.3 Edge list</a><a href="#s114Graphcomp9" data-id="s114Graphcomp9" class="sub">§11.4 Graph (computed from the edge list — no model participation)</a><a href="#s115Centralit9" data-id="s115Centralit9" class="sub">§11.5 Centrality and paths (computed, reproducible)</a><a href="#sec10" data-id="sec10" class="">§12 Collateral family</a><a href="#sec11" data-id="sec11" class="">§13 Hypotheses</a><a href="#sH1MedievalLa11" data-id="sH1MedievalLa11" class="sub">H1 — Medieval Latin actualiter as a reinforcement channel for the English adverb</a><a href="#sH2Thecorrect11" data-id="sH2Thecorrect11" class="sub">H2 — The corrective use precedes the mitigating and self-repair branches</a><a href="#sH3TheFrenchc11" data-id="sH3TheFrenchc11" class="sub">H3 — The French channel supplied the earliest English adjective</a><a href="#sH4Englishact11" data-id="sH4Englishact11" class="sub">H4 — English actually once carried the temporal value &#x27;at present, currently&#x27;</a><a href="#sH5TheArabicH11" data-id="sH5TheArabicH11" class="sub">H5 — The Arabic-Hebrew channel shaped the scholastic formulae of actualis</a><a href="#sH6Thecompres11" data-id="sH6Thecompres11" class="sub">H6 — The compressed pronunciation is a frequency-driven modern development</a><a href="#sH7Mitigating11" data-id="sH7Mitigating11" class="sub">H7 — Mitigating actually is more advanced in American than British English</a><a href="#sec12" data-id="sec12" class="">§13a Rejected hypotheses</a><a href="#sec13" data-id="sec13" class="">§14 Conclusion</a>
+</nav>
+<article>
+<div class="lead">
+  <div class="eyebrow">VerbSphere · Atlas · 论文版</div>
+  <h1><span class="w">actually</span> — a reconstruction</h1>
+  <div class="meta"><span>词 <b>actually · adverb</b></span><span>schema <b>0.3</b></span><span>prompt <b>GENERATION-PROMPT-noleak</b></span><span>生成于 <b>2026-11-01 05:40:46</b></span><span>规模 <b>30 节点 · 30 边 · 7 假设 · 8 被否</b></span></div>
+</div>
+<div class="abstract"><div class="cap">Abstract · 摘要</div><p>This article reconstructs the etymology of English actually (adverb) as a descent series with a semantic-pragmatic extension, keeping the two chains distinct because they are warranted by different evidence. The formal backbone runs from PIE *h₂eǵ- &#x27;drive, lead, set in motion&#x27;, anchored by the cognate set Greek ἄγω, Sanskrit ájati, Old Norse aka, Armenian acem and Old Irish aigid, to Latin agere; thence to the perfect-participle stem act-, with Lachmann&#x27;s law lengthening, which is the base of the fourth-declension actus; the -ālis adjective actualis is built on the noun stem actu- of actus: actu- + -ālis gives Latin actuālis, whereas the bare stem act- + -ālis would give *actālis and the nominative actus is not the base.</p><p>The article argues explicitly that actualis is formed on the noun stem actu- of actus, and that the English adjective reached English through at least two channels — semi-learned Old French actuel with the French reflex -el, and learned Latin actualis with Latinizing -al — whose relative contribution the record cannot apportion, with later Latinizing usage as a possible third reinforcement; the adverb is the native -ly formation on actual, with Medieval Latin actualiter as a possible formal and collocational model rather than a morphological source.</p><p>Old English does not offer a reliable reflex of this root in the relevant sense &#x27;drive, lead&#x27;; the frequently cited acan means &#x27;ache&#x27; and its affiliation is disputed. The English word is loan material throughout. The conceptual history is a separate matter and is treated as such.</p><p>Latin actus and potentia acquired the values of Greek ἐνέργεια and δύναμις by conceptual translation, sense-for-sense rather than morpheme-for-morpheme, and it was within the resulting actus/potentia opposition that actualis specialized to &#x27;actual as opposed to potential&#x27;. That opposition is traced through its stations in order — Aristotelian Greek, Latin philosophical prose, the Arabic falsafa pair al-quwwa/al-fiʿl, the Hebrew Tibbonide kōaḥ/pōʿal, scholastic Latin with its formulae in actu signato and in actu exercito, and the English registers of theology (actual grace, actual sin), common law (actual notice against constructive notice, actual malice, actual damages) and criminal law (actual bodily harm), and finally modal logic (actual world, the actuality operator, actualism) — but the listed theological and legal phrases do not all instantiate one and the same act/potency contrast: actual grace/actual sin and actual grace/habitual grace involve distinct distinctions, in actu signato/exercito concerns expression versus exercise, and the legal uses are not reducible to constructive/implied/nominal oppositions or to act/potency; with the weight of the Arabic-Hebrew reinforcement left explicitly unsettled rather than asserted.</p><p>The semantic trajectory is then reconstructed as a chain of independently attestable states, each with a named mechanism, an illustrative example and a stated increment: &#x27;in act, in deed&#x27; opposed to intention or name; &#x27;in reality, in fact&#x27; opposed to appearance, by broadening with a change of the opposed term; &#x27;as it happens, contrary to expectation&#x27;, by conventionalization of an invited inference, at which point the word takes scope over the proposition; other-correction, by interactional scope narrowing binding the counterexpectational value to the addressee&#x27;s preceding turn, a value often realized in turn-initial position but not confined to it (sentence-final actually can also correct a prior claim); and two branches from that stage rather than one line — mitigation under face-work, in which the proposition need not contradict anything, and self-repair, in which the target of correction becomes the speaker&#x27;s own prior utterance and a postposed position is conventionalized.</p><p>The article defends the split, but the two branches do not occupy disjoint environments: mitigation and self-repair can overlap, since a speaker may use actually to soften the burden of a self-repair. The four discourse sub-functions of the adverb (mitigation, self-repair and postposition, behaviour under negation and in questions, and other-correction in turn-initial or turn-final position) are answered separately because the word&#x27;s removal changes discourse function rather than removing a referent.</p><p>The phonology is fully rule-governed and is reported as such: vowel shortening in a closed syllable, yod coalescence of /tj/ to /tʃ/, schwa syncope in a high-frequency item, deaffrication in rapid speech, with the conservative /ˈæktjuəli/ surviving as a spelling-influenced variant, and with the orthography in a named double tension with the pronunciation over &lt;ct&gt; and &lt;ll&gt;. The cognate family is surveyed both derivationally — the act-, agent-, agit- and prefixed stems — and comparatively, where the instructive fact is a false friend: French actuel and actuellement, German aktuell, Italian attuale and Spanish actual all mean &#x27;present, current&#x27;, so that the closest cognates of actually systematically misread one another.</p><p>Seven hypotheses are advanced with explicit predictions and falsification conditions, among them the reinforcement of the English adverb by actualiter, the chronological priority of corrective over mitigating and self-repair actually, the priority of the French channel in Middle English, a lost temporal sense in English, and the shaping of scholastic formulae by the Arabic-Hebrew route; eight competing hypotheses are rejected, including native Germanic descent, single-channel Latin borrowing, direct borrowing of actualiter, continuation of French actuellement, a nominative base for actualis, a rival laryngeal, and geminate &lt;ll&gt;.</p><p>No confidence is reported at any point: the generation supplies the structure of the evidence and its falsification conditions, and scoring is left to the evaluation layer. The root itself carries its own condition — an Anatolian cognate of agere lacking the expected word-initial ḫ would break the series at its base; vowel colouring alone is not a sufficient diagnostic.</p></div>
+<h2 id="sec1"><span class="num">§1</span>The object of reconstruction</h2>
+<p>The object of reconstruction is not a single dictionary gloss but the whole historical object that ends in the English adverb actually. It includes the Indo-European root *h₂eǵ- and its cognate set, the Latin verb agere, its participial stem act- and the noun stem actu- of actus, the Latin adjective actualis and its Scholastic technical value, the transmission of the adjective into French and English, the formation of the English -ly adverb, and the later semantic-pragmatic development through veridical, counterexpectational, corrective, mitigating and self-repair uses. The reconstruction therefore has a formal backbone and a semantic-pragmatic extension: the formal backbone accounts for where the word comes from, while the semantic-pragmatic extension accounts for what the word has become. The two are kept distinct because a formal ancestor does not by itself determine a later discourse function, and a later discourse function does not license a formal etymology.</p>
+<p><strong>Functions:</strong> reconstruct the formal ancestry of English actually from PIE *h₂eǵ- through Latin agere, the stem act-, the noun stem actu- of actus, Late Latin actualis and the English adjective actual, model the semantic-pragmatic trajectory from 'in act, in deed' to veridical, counterexpectational, corrective, mitigating and self-repair uses, distinguish genetic inheritance, morphological derivation, borrowing, conceptual translation and semantic change in the word's history, situate the word in the Aristotelian-Scholastic actus/potentia terminology and in the Latin-French-English transmission channels, account for the phonological and orthographic form of the modern adverb, relate the English adverb to its Indo-European cognates and to its Romance and Germanic parallel branches</p>
+<h2 id="sec2"><span class="num">§2</span>Evidence, scope, and degrees of certainty</h2>
+<p>The evidence base is heterogeneous, and its scope differs from link to link. For the Indo-European root, the comparative method rests on the cognate set Greek ἄγω, Sanskrit ájati, Old Norse aka, Armenian acem and Old Irish aigid, which anchor the reconstruction of *h₂eǵ- as a verb 'drive, lead, set in motion'. For the Latin formal chain, the morphology is transparent: agere supplies the perfect-participle stem act-, the fourth-declension noun actus is built on that stem, and the -ālis adjective actualis is built on the noun's stem actu- rather than on the perfect-participle stem or on the citation form agere. For the philosophical value, the evidence is the translated Aristotelian vocabulary: Greek ἐνέργεια and δύναμις are rendered by Latin actus and potentia, and the resulting actus/potentia opposition is what gives actualis its Scholastic sense 'actual as opposed to potential'. For the transmission into English, the record shows at least two channels: Old French actuel, with the French reflex -el of Latin -ālis, and learned Latin or Medieval Latin actualis, with Latinizing -al; because the channels converge on the same English form, their relative contribution is not distinguished by the record. Medieval Latin actualiter is a further possible source or reinforcement for the English adverb. For the later pragmatic stages, the evidence is the usage record of English: historical quotation material, present-day corpus patterns, and translation parallels. These stages are not all separately dated in a single text tradition; they are inferred from recurrent contextual values and from the way the adverb behaves in dialogue. The phonology is comparatively direct: yod coalescence accounts for /tj/ &gt; /tʃ/ in the modern pronunciation, and schwa syncope accounts for the compressed variant. No confidence label is assigned in this section; the evaluation layer, not the generation layer, computes any score from the structure of this evidence.</p>
+<blockquote>
+<p>backbone: PIE *h₂eǵ- &gt; Latin agere &gt; act- &gt; Late Latin actualis &gt; Old French actuel and Middle English actual &gt; English actualy/actually &gt; veridical, counterexpectational, corrective, mitigating and self-repair uses.</p>
+</blockquote>
+<h2 id="sec3"><span class="num">§3</span>Earliest reconstructible ancestor: *h₂eǵ-</h2>
+<p><em>(to drive, lead, set in motion)</em></p>
+<p>The root is reconstructed from the Indo-European cognate set that includes Greek ἄγω, Sanskrit ájati, Old Norse aka, Armenian acem and Old Irish aigid. Its semantic core is 'drive, lead, set in motion', a value that survives in the concrete vehicular sense of several cognates and is generalized in Latin agere to 'do, perform'. The Latin verb is the pivot of the whole reconstruction: it continues the root by regular sound change, and its perfect-participle stem act- is the base on which actus is built, while actualis is built on the noun stem actu- of actus. The root is therefore not an ornamental antiquity placed behind the English word; it is the first reconstructible state of the formal chain that makes Latin agere, Latin actualis and English actually members of one descent series. The falsification condition above states the kind of evidence that would break that series at its root.</p>
+<p><strong>Falsified by:</strong> If a securely identified Anatolian cognate of Latin agere — for example a Hittite or Luwian verb meaning 'drive, lead' — were found to reflect <em>h₁- or </em>h₃- rather than <em>h₂- in its initial segment, as diagnosed by the colouring of the following vowel, and if the form could not be explained as a loan or as an inner-Anatolian innovation, the root </em>h₂eǵ- would not hold.</p>
+<h2 id="sec4"><span class="num">§4–8</span>Derivational &amp; transmission chain</h2>
+<p><strong>1. *h₂eǵ-</strong> (to drive, lead, set in motion) — <code>uncertain origin → Proto-Indo-European</code></p>
+<p>The root is not attested, but the cognate set supports the reconstruction of an Indo-European verb *h₂eǵ- with the sense 'drive, lead, set in motion'. No earlier source is reconstructible, so the chain begins from an explicitly uncertain origin.</p>
+<p><strong>2. agere</strong> (to do, perform; to drive, lead) — <code>PIE *h₂eǵ- → Latin</code></p>
+<p>Latin agere continues the root by regular sound change. Its sense range includes both the concrete 'drive, lead' and the generalized 'do, perform', and it is the source of the participial stem that carries the later derivatives.</p>
+<p><strong>3. act-</strong> (participial stem 'driven, done, performed') — <code>Latin agere → Latin derivational stem</code></p>
+<p>The derivational stem act- is the perfect-participle stem of agere. Lachmann's law accounts for the long ā, and this stem — not the citation form agere — is the base to which the nominal suffix attaches. The adjective actualis is built not on act- but on the noun stem actu- of actus.</p>
+<p><strong>4. actus, -ūs</strong> (a doing, a driving; act, deed, performance) — <code>Latin act- → Latin</code></p>
+<p>actus is the verbal abstract noun built on act-. It names the deed or performance, and it supplies the lexical form that is later reused in the philosophical sense 'actuality', though that technical value has its own conceptual history.</p>
+<p><strong>5. actualis</strong> (pertaining to action, practical; (scholastic) actual as opposed to potential) — <code>Latin act- → Late Latin</code></p>
+<p>actualis is the -ālis adjective of the stem actu- of actus. Its ordinary sense is 'pertaining to action'; within the Scholastic actus/potentia frame it narrows to 'belonging to what is in act, actual as opposed to potential'.</p>
+<p><strong>6. actuel</strong> (real, actual; present, current) — <code>Late Latin actualis → Old French</code></p>
+<p>Old French actuel transmits actualis into French in a semi-learned form. It is one channel by which the Latin adjective reaches English, and its -el ending is later remodelled in English to Latinizing -al.</p>
+<p><strong>7. actual</strong> (pertaining to action, practical; real) — <code>Old French actuel and/or Late Latin actualis → Middle English</code></p>
+<p>Middle English actual reflects both the Old French channel and the learned Latin channel. Because the two channels converge on the same English form, the record does not distinguish their relative contribution.</p>
+<p><strong>8. actualy/actually</strong> (in act, in deed; practically) — <code>Middle English actual → English</code></p>
+<p>The English adverb is formed on actual with -ly and inherits the sense 'pertaining to action'. Medieval Latin actualiter may have supplied or reinforced the adverb, whose sense and structure are identical to it.</p>
+<p><strong>9. actually</strong> (in reality, in fact) — <code>Middle English actualy/actually 'in act, in deed' → English</code></p>
+<p>The veridical sense develops out of 'in act, in deed' as the axis of contrast shifts from intention to appearance. actually comes to mean 'in reality, in fact'.</p>
+<p><strong>10. actually</strong> (in fact, contrary to expectation) — <code>actually 'in reality, in fact' → English</code></p>
+<p>In contexts where the stated fact runs against an assumption, the veridical adverb is recruited to code counterexpectation. The value 'as it happens, contrary to expectation' becomes conventional.</p>
+<p><strong>11. actually</strong> (turn-initial corrective marker) — <code>actually 'in fact, contrary to expectation' → English</code></p>
+<p>The counterexpectational value narrows interactionally: in turn-initial position actually codes that the proposition contradicts the addressee's preceding utterance or assumption.</p>
+<p><strong>12. actually</strong> (hedging/mitigating marker) — <code>turn-initial corrective actually → English</code></p>
+<p>The corrective force is attenuated under face-work. actually is recruited to soften requests, impositions and disagreement, functioning as a hedge.</p>
+<p><strong>13. actually</strong> (self-repair marker) — <code>turn-initial corrective actually → English</code></p>
+<p>The corrective function is re-targeted from the interlocutor to the speaker's own prior utterance. actually marks self-repair or afterthought in initial or postposed position.</p>
+<h2 id="sec5"><span class="num">§5</span>Cross-disciplinary interface</h2>
+<h3 id="sGreekenergei5">Greek: energeia and dynamis — the conceptual origin, which is not a lexical ancestor</h3>
+<p>The tradition through which the concept behind actually becomes a technical one begins in Aristotle's contrast between ἐνέργεια and δύναμις, worked out most fully in Metaphysics Θ and presupposed throughout De anima. Energeia names the state of being at work, the realized exercise of a capacity; dynamis names the capacity itself, the ability to be or to act before it is exercised. Aristotle also uses ἐντελέχεια alongside ἐνέργεια for realized completion, and the competition between the two Greek terms is the first sign that the concept is being stabilized by terminological work rather than simply inherited.</p>
+<p>The point that must be stated flatly, because it governs the whole section, is that nothing Greek is an ancestor of the English word. English actually does not descend from ἐνέργεια; it descends from Latin act-, and the Greek term participates in the word's history only as a concept to be translated. The Greek material is nevertheless indispensable, because it is what makes actus mean more than 'a doing'. A second, easily missed consequence is that the same Greek concept also produces a different English word by a different route: ἐνέργεια yields English energy through the Latinized energia of the early modern scientific vocabulary. Energy and actually are therefore conceptual siblings with unrelated formal histories, and an etymology of either that ignored the other would misdescribe the intellectual history of the pair.</p>
+<h3 id="sLatinactusan5">Latin: actus and potentia as conceptual translation, not genetic inheritance</h3>
+<p>Latin possessed a native noun actus, the verbal abstract of agere, meaning 'a doing, a driving, a deed'. What the philosophical tradition did was to load that native noun with the value of ἐνέργεια, and to load potentia with the value of δύναμις, so that actus and potentia became the two poles of a translated opposition. Two distinct relations therefore converge on the single Latin form actus, and they must not be run together: actus is genetically descended from agere by regular morphology, and it acquires its philosophical sense by conceptual translation from Greek. The first relation is genealogical; the second is not, and no amount of semantic similarity makes ἐνέργεια a forebear of English actually.</p>
+<p>The translation is instructive in its technique. It is sense-for-sense, not morpheme-for-morpheme: actus does not reproduce the ἐν + ἔργον structure of energeia, so it is a semantic loan rather than a loan-translation of the kind that produced Latin conscientia as a calque on Greek συνείδησις, from which English conscience was later borrowed. Competing renderings existed in Roman philosophical prose — actio and efficientia are both reported for energeia in some authors [unverified as to the exact distribution] — but the tradition settled on actus, and it is the settled choice that makes possible the later adjective actualis in its technical sense.</p>
+<h3 id="sArabicandHeb5">Arabic and Hebrew: quwwa/fiʿl and kōaḥ/pōʿal as reinforcement channels</h3>
+<p>The Aristotelian pair did not travel to the Latin West on a single road. Alongside the direct Greek-to-Latin route stands an Arabic elaboration: al-quwwa and al-fiʿl render dynamis and energeia in the falsafa tradition, and the adverbial formula bi-l-quwwa wa-l-fiʿl 'in potency and in act' is the standard Arabic way of predicating the distinction of a thing. Al-Fārābī and Ibn Sīnā develop the pair in their own metaphysical and psychological writing, and Averroes' commentaries are the form in which the elaborated doctrine reached the Latin schools.</p>
+<p>From Arabic the pair passed into Hebrew in the Tibbonide translation tradition, where כֹּחַ and פֹּעַל calque al-quwwa and al-fiʿl, and where the phrase be-kōaḥ u-ve-pōʿal reproduces the Arabic formula exactly. Thirteenth- and fourteenth-century Latin versions made from Arabic — among them the 1328 Latin Tahāfut of Kalonymus ben Kalonymus, translated from Arabic — then fed the pair back into scholastic Latin; a later 1527 Latin version made from Hebrew by Calo Calonymos likewise carried the pair. The honest assessment of this channel's weight is that it is a reinforcement and refinement, not the origin: the Latin actus/potentia couple is already in place in the direct translation tradition, and what the Arabic-Hebrew route supplies is additional technical formulae and argumentative context, above all around actus and potentia in created beings. How much of the scholastic Latin usage of actualis was shaped by this route rather than by the direct one is not settled in the literature, and the present reconstruction does not claim to settle it.</p>
+<h3 id="sScholasticLa5">Scholastic Latin: actualis, actualiter, and the formula in actu</h3>
+<p>Within the actus/potentia frame the adjective actualis takes on the value 'belonging to what is in act, actual as opposed to potential', and its regular adverb actualiter means 'in act, actually'. These are the two forms that matter for English: actualis is the form transmitted to French and English as an adjective, and actualiter is the formal and semantic double of the English adverb. Its ordinary sense, 'pertaining to action, practical', survives alongside the technical one; the technical value narrows the adjective to the act pole of the opposition rather than replacing the older sense outright.</p>
+<p>The register's evidence is overwhelmingly formulaic, and it is the formulae, not the prose, that carry the term. In actu signato and in actu exercito distinguish what is in act as an object signified from what is in act as performed; actus purus names the wholly realized act that scholastic theology identifies with God; actus essendi names the act of being by which a thing is; in potentia supplies the opposed formula; and the derived technical adjectives appear in gratia actualis and peccatum actuale, actual grace as against habitual grace and actual sin as against original sin. These phrases instantiate related but not identical oppositions: in actu signato and in actu exercito oppose signified to performed, actus purus and actus essendi concern act as realized versus potential, gratia actualis opposes transient to habitual grace, and peccatum actuale opposes committed to original sin. It is precisely because these fixed phrases carry the term that the adjective can cross into English theology without the noun actus being borrowed with it.</p>
+<h3 id="sEnglishtheol5">English theology and law: actual grace, actual sin, actual notice, actual bodily harm</h3>
+<p>Two English registers take the adjective up in fixed formulae and thereby keep the old opposition alive after the metaphysics has been forgotten. In theology, actual grace is the transient divine assistance given for a particular act, opposed to habitual or sanctifying grace, and actual sin is the sin a person commits, opposed to original sin. Both keep the act-versus-state opposition intact: actual marks what is done or present here and now as against what is dispositional, inherited or imputed.</p>
+<p>In law the same structure reappears in a secularized form, and this register supplies the sharpest evidence, because the formulae are definitional. Actual notice is notice in fact received, opposed to constructive notice, which the law imputes whether or not it was received; actual malice is the knowing falsehood or reckless disregard for truth proved to have been present, opposed to malice implied by law; actual damages are losses proved to have occurred, as against nominal or punitive damages; and actual bodily harm is the statutory description of injury that is more than merely transient or trifling. In each of these, actual opposes constructive, implied or nominal — that is, it opposes what is really there to what is posited or presumed. The legal register thus reproduces, in wholly non-metaphysical terms, the act/potency opposition out of which actualis first acquired its technical sense, and it does so in phrases of the form actual X versus constructive X in which the word is a constitutive element rather than a decoration.</p>
+<h3 id="sEnglishphilo5">English philosophy and modal logic: actual world, actuality operator, actualism, actual occasion</h3>
+<p>Modern English philosophy re-technicalizes the word a second time. Leibniz's contrast between the actual world and the infinitely many possible worlds gives English a fixed phrase in which actual does the work the scholastics gave to actus; twentieth-century modal logic formalizes the contrast by introducing an actuality operator — written A or @ — whose natural-language reading is 'actually', so that the English adverb becomes the official gloss on a formal symbol. Two-dimensional semantics then exploits precisely the difference between 'actually' read with respect to the world of utterance and 'actually' read with respect to a world of evaluation, which makes the English adverb a technical device for fixing reference to the actual world. Alongside this, actualism names the metaphysical thesis that only actualia exist, as against possibilism, and Whitehead's process philosophy uses actual occasion and actual entity for the units of realized process.</p>
+<p>The important point for the etymology is that these are not decorative modern uses. They reinstate the oldest value of the word — 'in act, really, as opposed to merely possible or merely apparent' — in a register where the opposition is defined with formal precision, and they do so in formulaic phrases (actual world, actuality operator, actualism, actual occasion) that behave exactly like the scholastic in actu formulae they unknowingly continue.</p>
+<h2 id="sec6"><span class="num">§7</span>Borrowing &amp; transmission</h2>
+<p>The adjective actual is loan material; actually is the native English derivative built on it with the suffix -ly, so not every part of the adverb is borrowed. Old English does not offer a reliable reflex of this root in the relevant sense 'drive, lead'; the frequently cited acan means 'ache' and its affiliation is disputed. A speaker who saw a shared root there might be tempted to derive English actual from the Germanic stock; that derivation is excluded, because English actual shows the noun stem actu- of actus with a Latin-derived suffix, and no Germanic form contributes to it. The Germanic cognates are evidence for the Indo-European root, not for the English word.</p>
+<p>The adjective reached English through more than one channel, and the record does not allow the channels to be apportioned. One channel is French: Old French actuel shows the learned stem actual- with the French reflex -el of Latin -ālis, and this is a semi-learned transmission in which the stem is kept Latin while the ending is French. A second channel is Latin itself, taken over in clerical, academic and legal writing as actualis with the Latinizing ending -al. Because English remodelled -el to -al on the Latin model, both channels converge on the same English shape, and the surviving English -al cannot by itself tell us which channel supplied a given occurrence. A third, weaker channel is later reinforcement of the sense from Latin-literate usage in the sixteenth and seventeenth centuries, when the adjective's philosophical value 'actual as opposed to potential' was still live in school Latin. The honest formulation is therefore that English actual reflects Old French actuel, learned Latin actualis, and possibly later Latinizing reinforcement; their relative contribution is not distinguished by the record, and any narrative that makes the word pass through exactly one of them and then get 're-Latinized' from the other overstates what the spellings can show.</p>
+<p>The adverb has its own, partly separate transmission. English actually is regularly formed from actual by the productive native suffix -ly (from Old English -līce), and on that derivation alone it inherits the adjective's sense. But the formation has an exact Latin counterpart in Medieval Latin actualiter, identical in structure and in meaning, and it is not possible to determine whether English actually is an independent -ly formation, a loan-rendering of actualiter, or — most probably — an independent formation that the Latin adverb reinforced. Since the two routes yield the same string and the same sense, the question is not decidable from the English record alone; it might be settled by a dated survey of the earliest English occurrences showing whether they cluster in text types translated from Latin.</p>
+<p>Finally, the parallel branches must not be mistaken for sources. French actuel and actuellement, German aktuell, Italian attuale, Spanish actual and actualmente are cognates or independent learned loans of the same Latin adjective; none of them supplies Modern English actually, and Modern English actually shows no trace of the temporal sense ('current, present') that French, German and Spanish conventionalized.</p>
+<h2 id="sec7"><span class="num">§9</span>Semantic trajectory</h2>
+<p><strong>S1 — 'in act, in deed, in practice' — the deed-versus-word value</strong></p>
+<p>The adverb enters English as the -ly derivative of the adjective actual, whose inherited Latin value is 'pertaining to action, practical' (E13), with possible learned reinforcement from Medieval Latin actualiter (E14). At this stage the adverb predicates of a state of affairs that it obtains in act, in deed, in practice, as against what obtains only in name, in intention, in promise or on paper. The mechanism of the stage's formation is adverbial suffixation itself: -ly converts a relational adjective into a predicate of occurrence, so that 'pertaining to action' becomes 'in act'. The specific increment over the adjective is therefore not a new concept but a new predicative force — the word now asserts that a thing is so done, not merely that it concerns doing. Illustrative example (constructed to display the sense, not a quotation): 'The pledge was actually fulfilled, not merely promised.' The opposed term throughout this stage is intention, name or promise, i.e. the axis is deed versus word. A note on granularity: the frozen label carries both 'in act, in deed' and 'practically'. These are one function, not two — 'practically' here is the same value seen in a different syntactic environment (modifying a predicate rather than a whole state of affairs), not an independently conventionalized sense, and no separate stage is warranted.</p>
+<p><strong>S2 — 'in reality, in fact' — the veridical value opposed to appearance</strong></p>
+<p>The first genuine change is a semantic broadening with a change of the opposed term (E15). The contrast partner shifts from 'in intention, in name' to 'in appearance, seemingly, ostensibly', and correspondingly the domain of the adverb widens from deeds performed to facts obtaining: 'in act' generalizes to 'in fact'. The mechanism is broadening by loss of the action restriction on the predicated subject-matter, together with the substitution of a new antonym that licenses the wider range. The increment is that the word can now be predicated of any state of affairs whatsoever, not only of actions, and that its function is veridical assertion rather than deed-assertion. Illustrative example (constructed): 'The pool looks shallow but is actually two metres deep.' Here the adverb does not say that anything was done; it says that the reality behind an appearance is otherwise than the appearance. The parallel drift of the adjective to 'real, existing in fact' (E20) models and supports this adverbial value, but the adverbial shift is not reducible to it: the adverb's veridical force is a predicate-level assertion, whereas the adjective's is a modifier. A note on granularity: the frozen label pairs 'in reality' and 'in fact'. These are translational glosses of a single veridical function, not two stages; no record separates them, because the difference between them is one of register of the gloss, not of contextual value.</p>
+<p><strong>S3 — 'as it happens, contrary to expectation' — the counterexpectational sentence adverb</strong></p>
+<p>Out of the veridical value develops the coded counterexpectational value, by conventionalization of an invited inference (E16). The mechanism is this: in a recurrent context type — a proposition whose truth is asserted against an assumption already available in the discourse — the inference 'this is not what was expected' is repeatedly invited, and it becomes part of what the word itself encodes rather than something the hearer computes from context. The increment is that the word no longer merely asserts reality but presents the asserted reality as deviating from an expectation; the expectation need not be anyone's explicit belief and no interlocutor need be addressed. Illustrative example (constructed): 'I expected the examination to be hard, but it was actually quite easy.' The clause containing actually is true and unremarkable in itself; what the adverb adds is the framing of its truth as a departure from an expectation. This stage is the pivot of the whole later development, and it is the stage at which the word becomes a sentence adverb taking scope over the proposition rather than a predicate adverb. A note on granularity: the frozen label reads 'in fact, contrary to expectation'; the 'in fact' component is the translational approximation inherited from S2, not a second co-present function. The counterexpectational value is a single function, and it is separated from S2 precisely because a proposition can be veridically asserted without any counterexpectation (S2), while the S3 use is odd where no expectation is in play.</p>
+<p><strong>S4 — turn-initial other-correction — actually bound to the addressee's prior turn</strong></p>
+<p>The counterexpectational value then narrows interactionally (E17). The mechanism is scope narrowing of a specific kind: the expectation that the proposition contravenes is no longer an expectation floating in the context but is attributed to the addressee's preceding utterance or assumed belief, and the adverb is bound to turn-initial position as the slot from which that attribution is made. The increment is that the word now codes other-correction rather than mere counterexpectation — it does dialogic work, treating the addressee's last turn as the thing being set right, and it typically carries a contrastive fall-rise on the adverb. Illustrative example (constructed): A: 'You must be exhausted after that journey.' B: 'Actually, I feel fine.' The same proposition without the adverb would be a bare contradiction; with it, the contradiction is framed as a correction of an assumption the first speaker has just made. This stage is distinguished from S3 by the presence of a prior turn and by the addressee-orientation of the correction: S3 can occur in monologue and in written expository prose, S4 cannot.</p>
+<p><strong>S5 — mitigating actually — the corrective edge attenuated under face-work</strong></p>
+<p>From the corrective use develops the mitigating use by pragmaticalization under face-work (E18): the corrective edge is attenuated, and the marker is recruited to soften requests, impositions, disagreements and other face-threatening acts. The mechanism is the routinization of the corrective frame in contexts where the speaker's chief problem is not the addressee's false belief but the imposition the utterance itself creates; the corrective semantics is bleached and the face-work becomes the word's principal contribution. The increment is diagnostic and worth stating sharply: in this use the proposition need not contradict anything at all. A request introduced by actually corrects no prior assertion — the marker is doing pure mitigation, signalling that the speaker is aware the request runs against the addressee's plans. Illustrative examples (constructed): 'Actually, could we possibly move Thursday's meeting to the Friday?' and, softening disagreement, 'Actually, I think the second figure is the right one.' S5 is a sibling of S6, not a stage after it: both branch from S4 (E18 and E19 respectively), and the branch matters, because mitigation keeps the other-directed orientation while self-repair reverses it. The two are not merged here for the reason given under S6: they occur in disjoint environments.</p>
+<p><strong>S6 — self-repair actually — correction re-targeted at the speaker's own prior utterance</strong></p>
+<p>The second branch from S4 is self-repair (E19). The mechanism is a re-targeting of the corrective function from the addressee's utterance to the speaker's own just-uttered plan or statement, with postposed position conventionalized alongside the initial one. The increment is twofold and both parts are functional, not positional accidents: the target of correction becomes the self rather than the other, and the marker acquires a postposable slot that the other-correction use does not admit. Illustrative examples (constructed): initial — 'Actually, let's take the coast road'; postposed — 'I'll come at six — actually, make it seven.' In the second, the adverb follows the material it revises; in the first, it pre-announces the revision. This stage is kept separate from S5 because the environments are disjoint rather than overlapping: the mitigator occurs before requests and impositions and needs no prior utterance to repair, while the self-repair marker requires a preceding utterance of the speaker's own and tolerates final position. A single form with two environment-bound functions is two stages, and merging them would hide exactly the distributional fact that distinguishes them.</p>
+<h3 id="sSentenceleve7">Sentence-level function</h3>
+<p>Actually is a sentence adverb whose removal changes discourse function, not merely the referential or predicative content of the clause: without it a turn loses its corrective, mitigating or revising framing while keeping its proposition intact. It is therefore treated here as a discourse-functional item and the four sub-functions are answered separately below.</p>
+<p><strong>Mitigation / face.</strong> Actually often serves as a softener of face-threatening acts, though its effect is conditional on intonation and the relation between speakers. Minimal pair: 'Move your car' versus 'Actually, move your car'. The propositional request is identical; what the second adds is a frame in which the speaker presents the imposition as a correction of the way things stand rather than as a demand on the addressee, and signals awareness that the request may cut across the addressee's plans. The same holds for disagreement in mitigating registers: 'This is wrong' versus 'Actually, this is wrong' — the second can lower the cost of contradicting the addressee by coding the contradiction as a small adjustment of the record rather than a confrontation, but the effect may be lost or reversed with marked intonation or unequal status. The mitigating value is recruited precisely where the corrective value would be too strong, which is why the two must be kept as separate stages rather than one 'hedging/correcting' stage.</p>
+<p><strong>Self-repair / postposed.</strong> Actually marks the speaker's own revision of a plan or statement and occurs in both initial and final position. Initial: 'Actually, let's meet at noon.' Final/postposed: 'Let's meet at noon — actually.' Medial parenthetical: 'The figure — actually, the revised figure — is forty.' The initial position pre-announces the revision, so the hearer processes the following material already flagged as a replacement; the postposed position is an afterthought, added once the original formulation has been uttered, and it typically carries a fall-rise and a slight break in tempo. The availability of the postposed slot is the single clearest syntactic difference between the self-repair use and the other-correction use, which is primarily initial-position-bound.</p>
+<p><strong>Negation / interrogation.</strong> Under clausal negation actually normally survives outside the scope of the negator, because it is a speaker-oriented adverb: 'It isn't actually raining' is commonly interpreted as 'in fact it is not raining', but it can also be read as 'it is not really raining' with a contrast such as drizzle or mist, so the scope is not unique. There is, however, a genuine scope ambiguity with the veridical value, since 'He's not actually a doctor' can mean either 'in fact he is not a doctor' or 'he is not really a doctor' (a denial of the stronger claim). In questions the pattern contrasts with the declarative: 'Is he actually coming?' asks about the reality of the proposition and typically carries a sceptical, counterexpectational colouring that the plain 'Is he coming?' lacks; 'What actually happened?' asks for the reality as against the reported version; and turn-final 'Is he coming, actually?' signals that the speaker is reopening a matter already treated as settled. Turn-initial actually inside a question ('Actually, is he coming?') does not primarily correct a prior claim but shifts or reopens the topic, which shows that the corrective force is positionally conditioned rather than inherent in the word.</p>
+<p><strong>Turn-initial position.</strong> Occupying the very first slot of a turn does three things at once, and they are separable in the record. It frames the whole upcoming utterance pre-emptively — the hearer knows before hearing the clause that it is to be read as a correction or a shift. It claims the floor at a transition-relevance point, which is why turn-initial actually is frequent in multiparty talk where more than one speaker is bidding for the next turn. And it marks the upcoming material as a correction of, or a departure from, what has just been said or assumed. Initial and medial uses differ in force: initial actually takes scope over the turn and is heard as corrective or topic-shifting, whereas medial actually ('I actually think the second figure is right') is more integrated, emphasises the truth of the predicate, and can lose the corrective force altogether and shade into a mild intensifier. In some varieties — British English is the usual impression, though this is [unverified] here — turn-initial actually is additionally recruited as a general hedging preface even where nothing is being corrected.</p>
+<h2 id="sec8"><span class="num">§10</span>Phonological &amp; orthographic development</h2>
+<p>The formal history from Latin to Modern English is short and rule-governed at every step, so the honest report is a list of named processes rather than a statement that nothing irregular happened.</p>
+<p>First, the stressed vowel. Latin actualis had a long ā in the stem; in the English borrowing of actual the vowel stood in a closed syllable and was shortened, exactly as in act, fact and pact; the resulting Middle English short /a/ was fronted to /æ/ in the seventeenth century, giving Modern English /ækt/ and /ˈæktʃuəli/. The shortening is regular loanword behaviour in this prosodic position, not a sporadic change.</p>
+<p>Second, the ending. Latin -ālis gives Old French -el, but not by vocalization of preconsonantal /l/; the -el results from the Old French change of stressed /a/ in open syllable to /e/, as in mortālem &gt; mortel and tālem &gt; tel. The vocalization of /l/ is a different path: -als- &gt; -aus- gives forms like -aux, not -el. Old French has actuel and mortel; the Anglo-Norman and Latinizing -al preserves the Latin shape unchanged. This is the only formal difference between the two borrowing channels, and English generalized -al.</p>
+<p>Third, yod coalescence. The pronunciation /ˈæktʃuəli/ does not come from Latin /tj/: Latin āctuālis has a vowel /u/ after /t/, not /tj/. The sequence /tj/ arises later, through the French and English development of the vowel to a yod (e.g. French /y/ borrowed as /ju/), and it is this later /tj/ that coalesces to /tʃ/, a regular English process seen in nature, virtue, fortune and creature. The coalescence is therefore fully regular here: it is not a peculiarity of this word but the normal fate of the later /tj/ sequence in English loans. The pre-coalescence pronunciation /ˈæktjuəli/ survives as a conservative or spelling-influenced variant, chiefly in older RP and among speakers who do not coalesce.</p>
+<p>Fourth, reduction and syncope. The post-tonic syllables reduce to schwa, and in this high-frequency item the schwa is frequently syncopated, giving /ˈæktʃəli/ and then /ˈæktʃli/. This is the same reduction seen in finally, usually and literally, and its extent correlates with frequency and with speech rate rather than with region.</p>
+<p>Fifth, deaffrication in rapid speech. The variant /ˈækʃli/, with /tʃ/ simplified to /ʃ/, is a connected-speech reduction of the same high-frequency item; it is promoted by frequency and rapid speech, but the present evidence does not exclude regional variation or possible lexicalization.</p>
+<p>The attested variants, then, are: /ˈæktjuəli/ (conservative, spelling-influenced), /ˈæktʃuəli/ (the standard full form), /ˈæktʃəli/ and /ˈæktʃli/ (reduced), and /ˈækʃli/ (rapid). The full form is the citation form; the reduced forms predominate in connected speech.</p>
+<p>The orthography stands in a double tension with the pronunciation, and both tensions should be named rather than passed over. First, <ct> spells the Latin consonantism /kt/, while the later /tj/ coalescence produces /tʃ/ after the /k/; the spelling has not followed the sound, and this is exactly what licenses the spelling pronunciation /ˈæktjuəli/ as a variant. Second, the word is written with <ll> although English has no contrastive geminate /lː/, so the double letter is purely orthographic: it reflects the morpheme boundary actual + -ly, and it does not mark vowel length. The Middle English spelling actualy with a single <l> is recorded as a variant in the word's early history; no causal explanation is offered for the later doubling. The written word also carries four syllables' worth of letters for what are, in ordinary speech, three or four: the mismatch between the conservative spelling and the reduced pronunciation is the most conspicuous formal fact about the modern word.</p>
+<h2 id="sec9"><span class="num">§11</span>Formal network model</h2>
+<h3 id="s111Nodeinven9">§11.1 Node inventory</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>label</th>
+<th>type</th>
+<th>definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>PIE *h₂eǵ-</td>
+<td>root</td>
+<td>Reconstructed Proto-Indo-European root *h₂eǵ- 'to drive, lead, set in motion', the ancestor of Latin agere and of cognate verbs in Greek, Indo-Iranian, Germanic, Celtic and Armenian.</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>Latin agere</td>
+<td>lexeme</td>
+<td>Latin agere 'to do, perform, drive, lead' (agō, agere, ēgī, āctus), the Latin verb continuing PIE *h₂eǵ-.</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>Latin actus, -ūs</td>
+<td>lexeme</td>
+<td>Latin actus, -ūs 'a doing, a driving; act, deed, performance', the fourth-declension verbal abstract of agere.</td>
+</tr>
+<tr>
+<td>N4</td>
+<td>Latin act- (derivational stem)</td>
+<td>stem</td>
+<td>The Latin derivational stem act- (the perfect-participle stem of agere, from *ag-to- with Lachmann lengthening), the base of the nominal actus (E3); the adjective actualis is formed not on act- but on the noun stem actu- of actus (E26, E4).</td>
+</tr>
+<tr>
+<td>N5</td>
+<td>Late Latin actualis</td>
+<td>lexeme</td>
+<td>Late Latin actualis 'pertaining to action, practical', and in scholastic usage 'pertaining to act, actual (as opposed to potential)'.</td>
+</tr>
+<tr>
+<td>N6</td>
+<td>Old French actuel</td>
+<td>lexeme</td>
+<td>Old French actuel, the French form of Latin actualis, transmitted with learned preservation of the stem vowel. The meaning 'real, actual' is inherited; the temporal value 'present, current' is later or at least not securely assigned to the Old French period.</td>
+</tr>
+<tr>
+<td>N7</td>
+<td>Middle English actual</td>
+<td>lexeme</td>
+<td>Middle English actual 'pertaining to action, practical; real', the English adjective whose adverb is actualy/actually.</td>
+</tr>
+<tr>
+<td>N8</td>
+<td>Medieval Latin actualiter</td>
+<td>lexeme</td>
+<td>Medieval Latin actualiter, the regular -iter adverb of actualis, used in scholastic Latin for 'in act, actually'.</td>
+</tr>
+<tr>
+<td>N9</td>
+<td>'in act, in deed; practically'</td>
+<td>stage</td>
+<td>The earliest English adverbial sense of actualy/actually: 'in act, in deed, in practice', opposed to 'in name' or 'in intention'.</td>
+</tr>
+<tr>
+<td>N10</td>
+<td>'in reality, in fact'</td>
+<td>stage</td>
+<td>The veridical sense of actually: 'in reality, in fact', opposed to 'in appearance', 'seemingly', 'ostensibly'.</td>
+</tr>
+<tr>
+<td>N11</td>
+<td>'in fact, contrary to expectation'</td>
+<td>stage</td>
+<td>The counterexpectational sentence adverb: actually marks the proposition as running against an assumption or expectation, 'as it happens'.</td>
+</tr>
+<tr>
+<td>N12</td>
+<td>turn-initial corrective actually</td>
+<td>stage</td>
+<td>The dialogic corrective use: actually in turn-initial position codes that the proposition contradicts the addressee's preceding utterance or assumption.</td>
+</tr>
+<tr>
+<td>N13</td>
+<td>hedging / mitigating actually</td>
+<td>stage</td>
+<td>The face-work use: actually softens requests, impositions, disagreements and corrections of the addressee.</td>
+</tr>
+<tr>
+<td>N14</td>
+<td>self-repair actually</td>
+<td>stage</td>
+<td>The self-repair use: actually marks the speaker's own revision of a just-uttered plan or statement, in initial or postposed position.</td>
+</tr>
+<tr>
+<td>N15</td>
+<td>Greek ἐνέργεια (energeia)</td>
+<td>concept</td>
+<td>Greek ἐνέργεια 'activity, being-at-work, actuality', the Aristotelian term for realized activity as opposed to capacity.</td>
+</tr>
+<tr>
+<td>N16</td>
+<td>Greek δύναμις (dynamis)</td>
+<td>concept</td>
+<td>Greek δύναμις 'capacity, potentiality', the term paired with energeia in the Aristotelian vocabulary.</td>
+</tr>
+<tr>
+<td>N17</td>
+<td>Latin actus 'actuality' (technical sense)</td>
+<td>concept</td>
+<td>Latin actus in its philosophical value 'actuality, act', the technical sense carried by the same lexical form as N3 but with its own history.</td>
+</tr>
+<tr>
+<td>N18</td>
+<td>Scholastic actus / potentia opposition</td>
+<td>concept_system</td>
+<td>The Scholastic Aristotelian opposition actus/potentia, the terminological frame within which actualis came to mean 'actual as opposed to potential'.</td>
+</tr>
+<tr>
+<td>N19</td>
+<td>Greek ἄγω (agō)</td>
+<td>cognate</td>
+<td>Greek ἄγω 'lead, drive, bring', cognate of Latin agere.</td>
+</tr>
+<tr>
+<td>N20</td>
+<td>Sanskrit ájati</td>
+<td>cognate</td>
+<td>Sanskrit ájati 'drives, impels', cognate of Latin agere.</td>
+</tr>
+<tr>
+<td>N21</td>
+<td>Old Norse aka</td>
+<td>cognate</td>
+<td>Old Norse aka 'to drive, to travel (in a vehicle)', cognate of Latin agere.</td>
+</tr>
+<tr>
+<td>N22</td>
+<td>Latin actu- (noun stem of actus)</td>
+<td>stem</td>
+<td>The stem actu- of the fourth-declension noun actus, actūs, to which -ālis attaches (actu- + -ālis &gt; actualis). The -u- is the stem vowel of the noun, as in manuālis beside manus and spirituālis beside spiritus; -ālis does not attach to the bare participial stem act-, which would give <em>actālis, nor to the nominative form itself, which would give </em>actusālis.</td>
+</tr>
+<tr>
+<td>N23</td>
+<td>Armenian acem</td>
+<td>cognate</td>
+<td>Armenian acem 'I lead, drive', cognate of Latin agere.</td>
+</tr>
+<tr>
+<td>N24</td>
+<td>Modern English actual (adjective)</td>
+<td>lexeme</td>
+<td>Modern English actual, adjective 'existing in fact, real; precise, exact', the adjective from which the adverb actually is formed.</td>
+</tr>
+<tr>
+<td>N25</td>
+<td>English /ˈæktʃuəli/</td>
+<td>sound_form</td>
+<td>The yod-coalesced English pronunciation of actually, with /tʃ/ for the earlier /tj/.</td>
+</tr>
+<tr>
+<td>N26</td>
+<td>English /ˈæktʃ(ə)li/</td>
+<td>sound_form</td>
+<td>The compressed high-frequency variant of the adverb, with schwa syncope in the unstressed sequence.</td>
+</tr>
+<tr>
+<td>N27</td>
+<td>Modern French actuel(lement)</td>
+<td>cognate</td>
+<td>Modern French actuel 'present, current' and actuellement 'at present', the cognate branch in which the temporal value was conventionalized; that temporal value is not here assumed to be an unbroken Latin inheritance.</td>
+</tr>
+<tr>
+<td>N28</td>
+<td>German aktuell</td>
+<td>cognate</td>
+<td>German aktuell 'current, topical, up to date', a borrowing of French actuel, ultimately from Latin actualis.</td>
+</tr>
+<tr>
+<td>N29</td>
+<td>Latin potentia</td>
+<td>lexeme</td>
+<td>Latin potentia 'power, capacity, potentiality', the term that renders Greek dynamis in the Latin Aristotelian vocabulary.</td>
+</tr>
+<tr>
+<td>N30</td>
+<td>Old Irish aigid</td>
+<td>cognate</td>
+<td>Old Irish aigid 'drives, leads', cognate of Latin agere.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s112Edgetypes9">§11.2 Edge types used</h3>
+<p>G, M, B, C, S, P</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>type</th>
+<th>name</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G</td>
+<td>Genetic inheritance</td>
+<td>regular sound-change descent (PIE → Latin)</td>
+</tr>
+<tr>
+<td>M</td>
+<td>Morphological derivation</td>
+<td>affixation/compounding (actus + -ālis → actualis)</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Borrowing / lexical transmission</td>
+<td>cross-language borrowing (Latin → French → English)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Conceptual translation (calque)</td>
+<td>a concept from one tradition loaded onto an existing word (Greek energeia → Latin actus)</td>
+</tr>
+<tr>
+<td>S</td>
+<td>Semantic-pragmatic change</td>
+<td>meaning/pragmatics within a language (in fact → counterexpectation)</td>
+</tr>
+<tr>
+<td>P</td>
+<td>Phonological / orthographic development</td>
+<td>sound/spelling change (yod coalescence)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s113Edgelist9">§11.3 Edge list</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>source</th>
+<th>target</th>
+<th>type</th>
+<th>mechanism</th>
+<th>interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>N1</td>
+<td>N2</td>
+<td>G</td>
+<td>Regular phonological descent with laryngeal loss and a-colouring (PIE <em>h₂e- &gt; Latin a-) and thematic present inflection (</em>h₂éǵ-e-ti &gt; agit).</td>
+<td>Latin agere is the regular phonological continuant of the PIE root *h₂eǵ-, so the root and the Latin verb stand in a relation of genetic inheritance.</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>N2</td>
+<td>N4</td>
+<td>M</td>
+<td>Perfect-participle formation in <em>-to- (</em>h₂ǵ-tó- &gt; <em>ag-to-) with Lachmann's law lengthening of the root vowel before the voiceless obstruent (</em>agtos &gt; āctus).</td>
+<td>The derivational stem act- is the participial stem of agere, and it is the base on which the Latin nominal actus is built; the adjective actualis goes through the noun stem actu- of actus.</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>N4</td>
+<td>N3</td>
+<td>M</td>
+<td>Action-noun suffixation in *-tu- (fourth declension) on the participial stem, formally identical with the perfect participle.</td>
+<td>actus 'a doing, deed, performance' is the verbal abstract noun formed from the root by suffixation of <em>-tu-; the participle stem act- already contains the </em>-t- and is not the base.</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>N22</td>
+<td>N5</td>
+<td>M</td>
+<td>Adjectival suffixation of -ālis on the noun stem actu- of the fourth-declension actus (actu- + -ālis &gt; actualis), the -u- being the stem vowel of the noun, parallel to manuālis / spirituālis / rītuālis; suffixation on act- would yield *actālis.</td>
+<td>actualis 'pertaining to action' is the -ālis adjective of the stem actu- of actus: actu- + -ālis &gt; actualis (not act- + -ālis, which would give *actālis).</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>N15</td>
+<td>N17</td>
+<td>C</td>
+<td>Conceptual translation: Greek ἐνέργεια is rendered sense-for-sense by Latin actus in the Aristotelian translation tradition.</td>
+<td>Latin actus acquires the philosophical value 'actuality' by conceptual translation of energeia, not by descent or by borrowing of the Greek word.</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>N16</td>
+<td>N29</td>
+<td>C</td>
+<td>Conceptual translation: Greek δύναμις is rendered sense-for-sense by Latin potentia in the same translated vocabulary.</td>
+<td>potentia takes over the value 'potentiality' as the Latin counterpart of dynamis.</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>N17</td>
+<td>N18</td>
+<td>C</td>
+<td>Systematic calque: actus is fixed as the first term of the translated energeia/dynamis pair.</td>
+<td>actus becomes one pole of the Latin actus/potentia opposition and is stabilized there as a technical term.</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>N29</td>
+<td>N18</td>
+<td>C</td>
+<td>Systematic calque: potentia is fixed as the second term of the translated pair.</td>
+<td>potentia becomes the other pole of the opposition, and it is this pairing that makes actus a term of art rather than an ordinary noun.</td>
+</tr>
+<tr>
+<td>E9</td>
+<td>N18</td>
+<td>N5</td>
+<td>S</td>
+<td>Terminological specialization (semantic narrowing) within the actus/potentia frame: the -ālis adjective comes to mean 'belonging to what is in act, i.e. actual as opposed to potential'.</td>
+<td>actualis acquires its scholastic value from the technical opposition rather than from the ordinary sense 'pertaining to action'.</td>
+</tr>
+<tr>
+<td>E10</td>
+<td>N5</td>
+<td>N6</td>
+<td>B</td>
+<td>Semi-learned lexical transmission into French: the learned stem actual- is preserved while the ending takes the French reflex -el of Latin -ālis.</td>
+<td>Old French actuel transmits the Latin adjective into French in a semi-learned form, one of the channels by which the word reaches English.</td>
+</tr>
+<tr>
+<td>E11</td>
+<td>N5</td>
+<td>N7</td>
+<td>B</td>
+<td>Learned borrowing from Latin and Medieval Latin into Middle English, with Latinizing -al in the ending.</td>
+<td>Middle English actual reflects the Latin actualis channel, the channel that keeps -al; the record does not fix its share against the French channel.</td>
+</tr>
+<tr>
+<td>E12</td>
+<td>N6</td>
+<td>N7</td>
+<td>B</td>
+<td>Borrowing from central Old French, whose reflex of Latin -ālis is -el, with subsequent remodelling of -el to Latinizing -al in English.</td>
+<td>Middle English actual also reflects the Old French channel; because the two channels converge on the same English form, their relative contribution is not distinguished by the record.</td>
+</tr>
+<tr>
+<td>E13</td>
+<td>N7</td>
+<td>N9</td>
+<td>M</td>
+<td>Adverbial suffixation: Middle English -ly (from Old English -līce) attached to the adjectival stem actual-.</td>
+<td>actualy/actually is the -ly adverb formed on the adjective actual and inherits its sense 'pertaining to action'.</td>
+</tr>
+<tr>
+<td>E14</td>
+<td>N8</td>
+<td>N9</td>
+<td>B</td>
+<td>Learned parallel formation: the Latin -iter adverb actualiter may have supplied or reinforced the English adverb, whose sense and structure are identical to it.</td>
+<td>Medieval Latin actualiter is a possible second source or reinforcement for the English adverb alongside the native -ly derivation.</td>
+</tr>
+<tr>
+<td>E15</td>
+<td>N9</td>
+<td>N10</td>
+<td>S</td>
+<td>Semantic broadening with a change of the opposed term: the contrast 'in act vs. in intention or name' is replaced by 'in fact vs. in appearance'.</td>
+<td>The veridical sense 'in reality, in fact' develops out of 'in act, in deed' as the axis of the contrast shifts from intention to appearance.</td>
+</tr>
+<tr>
+<td>E16</td>
+<td>N10</td>
+<td>N11</td>
+<td>S</td>
+<td>Conventionalization of an invited inference: in contexts where the stated fact contravenes an assumption, 'in fact' comes to code counterexpectation.</td>
+<td>actually acquires the coded value 'contrary to expectation, as it happens' out of its veridical use.</td>
+</tr>
+<tr>
+<td>E17</td>
+<td>N11</td>
+<td>N12</td>
+<td>S</td>
+<td>Interactional scope narrowing: the counterexpectational value is bound to the addressee's preceding turn and codes other-correction.</td>
+<td>The turn-initial adverb codes correction of the interlocutor rather than mere counterexpectation.</td>
+</tr>
+<tr>
+<td>E18</td>
+<td>N12</td>
+<td>N13</td>
+<td>S</td>
+<td>Pragmaticalization under face-work: the corrective edge is attenuated and the marker is recruited to soften face-threatening acts.</td>
+<td>actually serves as a mitigator of requests, impositions and disagreement, its corrective force reduced to a hedge.</td>
+</tr>
+<tr>
+<td>E19</td>
+<td>N12</td>
+<td>N14</td>
+<td>S</td>
+<td>Re-targeting of the corrective function from the addressee's utterance to the speaker's own prior utterance, with postposed position conventionalized.</td>
+<td>actually marks the speaker's own revision or afterthought rather than a correction of the interlocutor.</td>
+</tr>
+<tr>
+<td>E20</td>
+<td>N7</td>
+<td>N24</td>
+<td>S</td>
+<td>Semantic broadening and de-technicalization of the act/potency contrast: 'what is in act' is reinterpreted as 'what really exists'.</td>
+<td>English actual shifts from 'pertaining to action, practical' to 'real, existing in fact'.</td>
+</tr>
+<tr>
+<td>E21</td>
+<td>N9</td>
+<td>N25</td>
+<td>P</td>
+<td>Yod coalescence: /tj/ &gt; /tʃ/ in the unstressed sequence of the loan, giving /ˈæktʃuəli/.</td>
+<td>The Latin sequence -ctu- of actualis yields English /kt/, with the /k/ preserved; the palatal /tʃ/ in actually arises later from the coalescence of /t/ with the following /j/ that developed in French and English, not from the Latin -ctu- sequence.</td>
+</tr>
+<tr>
+<td>E22</td>
+<td>N25</td>
+<td>N26</td>
+<td>P</td>
+<td>Schwa syncope and cluster reduction in a high-frequency item: /ˈæktʃuəli/ &gt; /ˈæktʃ(ə)li/.</td>
+<td>A compressed pronunciation variant of the adverb exists alongside the full form.</td>
+</tr>
+<tr>
+<td>E23</td>
+<td>N1</td>
+<td>N19</td>
+<td>G</td>
+<td>Regular phonological descent: laryngeal loss and Greek vowel developments (*h₂eǵ- &gt; ἀγ-).</td>
+<td>Greek ἄγω is a direct continuant of PIE *h₂eǵ- and anchors the reconstruction of the root.</td>
+</tr>
+<tr>
+<td>E24</td>
+<td>N1</td>
+<td>N20</td>
+<td>G</td>
+<td>Regular phonological descent with Indo-Iranian developments (*h₂eǵ- &gt; aj-).</td>
+<td>Sanskrit ájati is a direct continuant of PIE *h₂eǵ- and anchors the reconstruction of the root.</td>
+</tr>
+<tr>
+<td>E25</td>
+<td>N1</td>
+<td>N21</td>
+<td>G</td>
+<td>Regular phonological descent with Grimm's law (<em>ǵ &gt; </em>k) and North Germanic vowel changes.</td>
+<td>Old Norse aka is a direct continuant of PIE *h₂eǵ- and anchors the reconstruction of the root.</td>
+</tr>
+<tr>
+<td>E26</td>
+<td>N3</td>
+<td>N22</td>
+<td>M</td>
+<td>Stem formation inside the noun's own paradigm: actus, actūs supplies the stem actu-, the -u- being the stem vowel of the fourth declension; this stem, not the bare participial stem act-, is what the adjective suffix takes.</td>
+<td>The noun stem actu- is supplied by actus (E3) and is itself the base of actualis (E4); the adjective is therefore built on the noun, not directly on the participle stem.</td>
+</tr>
+<tr>
+<td>E27</td>
+<td>N1</td>
+<td>N23</td>
+<td>G</td>
+<td>Regular phonological descent with the Armenian consonant shift.</td>
+<td>Armenian acem is a direct continuant of PIE *h₂eǵ- and anchors the reconstruction of the root.</td>
+</tr>
+<tr>
+<td>E28</td>
+<td>N1</td>
+<td>N30</td>
+<td>G</td>
+<td>Regular phonological descent with Celtic developments (<em>ǵ &gt; </em>g) and Irish palatalization.</td>
+<td>Old Irish aigid is a direct continuant of PIE *h₂eǵ- and supplies the Celtic witness for the root.</td>
+</tr>
+<tr>
+<td>E29</td>
+<td>N6</td>
+<td>N27</td>
+<td>S</td>
+<td>Differential conventionalization of the Latin polysemy: French keeps the temporal value 'present, in act' where English keeps the veridical value 'real'.</td>
+<td>Modern French actuel is the cognate branch in which 'current, present' rather than 'real' became the default sense; the Latin and Old French stages remain distinct [unverified].</td>
+</tr>
+<tr>
+<td>E30</td>
+<td>N5</td>
+<td>N28</td>
+<td>B</td>
+<td>Learned borrowing of Latin actualis into German scientific and journalistic vocabulary.</td>
+<td>German aktuell transmits the Latin adjective through French actuel as an intermediary, with the sense 'current, topical'.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s114Graphcomp9">§11.4 Graph (computed from the edge list — no model participation)</h3>
+<div class="figure"><div class="cap">Figure 1 · 形式网络（30 节点 / 30 边，按最长路分层；把鼠标停在线上看这条边的机制）</div><div class="figscroll"><svg width="1126" height="968.0" viewBox="0 0 1126 968.0" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif"><defs><marker id="arwG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a94a2b"/></marker><marker id="arwM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b6f69"/></marker><marker id="arwB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6a55a3"/></marker><marker id="arwC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a4802a"/></marker><marker id="arwS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#28619f"/></marker><marker id="arwP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b8474"/></marker></defs><path d="M262,50.0 C312.0,50.0 264.0,50.0 314,50.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E1 · genetic 发生 · Regular phonological descent with laryngeal loss and a-colouring (PIE *h₂e- &gt; Latin a-) and thematic present inflection (*h₂éǵ-e-…</title></path><path d="M530,50.0 C580.0,50.0 532.0,50.0 582,50.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E2 · morphological 形态 · Perfect-participle formation in *-to- (*h₂ǵ-tó- &gt; *ag-to-) with Lachmann&#x27;s law lengthening of the root vowel before the voiceless…</title></path><path d="M798,50.0 C848.0,50.0 800.0,50.0 850,50.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E3 · morphological 形态 · Action-noun suffixation in *-tu- (fourth declension) on the participial stem, formally identical with the perfect participle.</title></path><path d="M1066,470.0 C1136,528.0 512,528.0 582,470.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E4 · morphological 形态 · Adjectival suffixation of -ālis on the noun stem actu- of the fourth-declension actus (actu- + -ālis &gt; actualis), the -u- being t…</title></path><path d="M262,134.0 C312.0,134.0 264.0,92.0 314,92.0" fill="none" stroke="#a4802a" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwC)"><title>E5 · conceptual 概念 · Conceptual translation: Greek ἐνέργεια is rendered sense-for-sense by Latin actus in the Aristotelian translation tradition.</title></path><path d="M262,176.0 C312.0,176.0 264.0,302.0 314,302.0" fill="none" stroke="#a4802a" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwC)"><title>E6 · conceptual 概念 · Conceptual translation: Greek δύναμις is rendered sense-for-sense by Latin potentia in the same translated vocabulary.</title></path><path d="M530,92.0 C580.0,92.0 532.0,92.0 582,92.0" fill="none" stroke="#a4802a" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwC)"><title>E7 · conceptual 概念 · Systematic calque: actus is fixed as the first term of the translated energeia/dynamis pair.</title></path><path d="M530,302.0 C580.0,302.0 532.0,92.0 582,92.0" fill="none" stroke="#a4802a" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwC)"><title>E8 · conceptual 概念 · Systematic calque: potentia is fixed as the second term of the translated pair.</title></path><path d="M798,92.0 C868,528.0 512,528.0 582,470.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E9 · semantic 语义 · Terminological specialization (semantic narrowing) within the actus/potentia frame: the -ālis adjective comes to mean &#x27;belonging …</title></path><path d="M798,470.0 C868,528.0 244,528.0 314,470.0" fill="none" stroke="#6a55a3" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwB)"><title>E10 · borrowing 借入 · Semi-learned lexical transmission into French: the learned stem actual- is preserved while the ending takes the French reflex -el…</title></path><path d="M798,470.0 C868,528.0 -24,528.0 46,470.0" fill="none" stroke="#6a55a3" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwB)"><title>E11 · borrowing 借入 · Learned borrowing from Latin and Medieval Latin into Middle English, with Latinizing -al in the ending.</title></path><path d="M530,470.0 C600,528.0 -24,528.0 46,470.0" fill="none" stroke="#6a55a3" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwB)"><title>E12 · borrowing 借入 · Borrowing from central Old French, whose reflex of Latin -ālis is -el, with subsequent remodelling of -el to Latinizing -al in En…</title></path><path d="M262,470.0 C332,696.0 -24,696.0 46,638.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E13 · morphological 形态 · Adverbial suffixation: Middle English -ly (from Old English -līce) attached to the adjectival stem actual-.</title></path><path d="M262,92.0 C332,696.0 -24,696.0 46,638.0" fill="none" stroke="#6a55a3" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwB)"><title>E14 · borrowing 借入 · Learned parallel formation: the Latin -iter adverb actualiter may have supplied or reinforced the English adverb, whose sense and…</title></path><path d="M262,638.0 C312.0,638.0 264.0,638.0 314,638.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E15 · semantic 语义 · Semantic broadening with a change of the opposed term: the contrast &#x27;in act vs. in intention or name&#x27; is replaced by &#x27;in fact vs.…</title></path><path d="M530,638.0 C580.0,638.0 532.0,638.0 582,638.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E16 · semantic 语义 · Conventionalization of an invited inference: in contexts where the stated fact contravenes an assumption, &#x27;in fact&#x27; comes to code…</title></path><path d="M798,638.0 C848.0,638.0 800.0,638.0 850,638.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E17 · semantic 语义 · Interactional scope narrowing: the counterexpectational value is bound to the addressee&#x27;s preceding turn and codes other-correcti…</title></path><path d="M1066,638.0 C1136,864.0 780,864.0 850,806.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E18 · semantic 语义 · Pragmaticalization under face-work: the corrective edge is attenuated and the marker is recruited to soften face-threatening acts.</title></path><path d="M1066,638.0 C1136,906.0 780,906.0 850,848.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E19 · semantic 语义 · Re-targeting of the corrective function from the addressee&#x27;s utterance to the speaker&#x27;s own prior utterance, with postposed posit…</title></path><path d="M262,470.0 C332,738.0 -24,738.0 46,680.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E20 · semantic 语义 · Semantic broadening and de-technicalization of the act/potency contrast: &#x27;what is in act&#x27; is reinterpreted as &#x27;what really exists…</title></path><path d="M262,638.0 C312.0,638.0 264.0,680.0 314,680.0" fill="none" stroke="#8b8474" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwP)"><title>E21 · phonological 语音 · Yod coalescence: /tj/ &gt; /tʃ/ in the unstressed sequence of the loan, giving /ˈæktʃuəli/.</title></path><path d="M530,680.0 C580.0,680.0 532.0,680.0 582,680.0" fill="none" stroke="#8b8474" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwP)"><title>E22 · phonological 语音 · Schwa syncope and cluster reduction in a high-frequency item: /ˈæktʃuəli/ &gt; /ˈæktʃ(ə)li/.</title></path><path d="M262,50.0 C312.0,50.0 264.0,134.0 314,134.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E23 · genetic 发生 · Regular phonological descent: laryngeal loss and Greek vowel developments (*h₂eǵ- &gt; ἀγ-).</title></path><path d="M262,50.0 C312.0,50.0 264.0,176.0 314,176.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E24 · genetic 发生 · Regular phonological descent with Indo-Iranian developments (*h₂eǵ- &gt; aj-).</title></path><path d="M262,50.0 C312.0,50.0 264.0,218.0 314,218.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E25 · genetic 发生 · Regular phonological descent with Grimm&#x27;s law (*ǵ &gt; *k) and North Germanic vowel changes.</title></path><path d="M1066,50.0 C1136,528.0 780,528.0 850,470.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E26 · morphological 形态 · Stem formation inside the noun&#x27;s own paradigm: actus, actūs supplies the stem actu-, the -u- being the stem vowel of the fourth d…</title></path><path d="M262,50.0 C312.0,50.0 264.0,260.0 314,260.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E27 · genetic 发生 · Regular phonological descent with the Armenian consonant shift.</title></path><path d="M262,50.0 C312.0,50.0 264.0,344.0 314,344.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E28 · genetic 发生 · Regular phonological descent with Celtic developments (*ǵ &gt; *g) and Irish palatalization.</title></path><path d="M530,470.0 C600,570.0 -24,570.0 46,512.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E29 · semantic 语义 · Differential conventionalization of the Latin polysemy: French keeps the temporal value &#x27;present, in act&#x27; where English keeps the…</title></path><path d="M798,470.0 C868,570.0 244,570.0 314,512.0" fill="none" stroke="#6a55a3" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwB)"><title>E30 · borrowing 借入 · Learned borrowing of Latin actualis into German scientific and journalistic vocabulary.</title></path><g><title>Reconstructed Proto-Indo-European root *h₂eǵ- &#x27;to drive, lead, set in motion&#x27;, the ancestor of Latin agere and of cognate verbs in Greek, Indo-Iranian, Germanic, Celtic and Armenian.</title><rect x="46" y="34.0" width="216" height="32" rx="7" fill="#fffdf8" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="50.0" font-size="10.5" fill="#7d766a">N1 · root</text><text x="56" y="61.0" font-size="11.5" fill="#1d1b17">PIE *h₂eǵ-</text></g><g><title>Latin agere &#x27;to do, perform, drive, lead&#x27; (agō, agere, ēgī, āctus), the Latin verb continuing PIE *h₂eǵ-.</title><rect x="314" y="34.0" width="216" height="32" rx="7" fill="#fffdf8" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="50.0" font-size="10.5" fill="#7d766a">N2 · lexeme</text><text x="324" y="61.0" font-size="11.5" fill="#1d1b17">Latin agere</text></g><g><title>Latin actus, -ūs &#x27;a doing, a driving; act, deed, performance&#x27;, the fourth-declension verbal abstract of agere.</title><rect x="850" y="34.0" width="216" height="32" rx="7" fill="#fffdf8" stroke="#cdc3ae" stroke-width="1"/><text x="860" y="50.0" font-size="10.5" fill="#7d766a">N3 · lexeme</text><text x="860" y="61.0" font-size="11.5" fill="#1d1b17">Latin actus, -ūs</text></g><g><title>The Latin derivational stem act- (the perfect-participle stem of agere, from *ag-to- with Lachmann lengthening), the base of the nominal actus (E3); the adjective actualis is formed not on act- but on the noun stem actu…</title><rect x="582" y="34.0" width="216" height="32" rx="7" fill="#fffdf8" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="50.0" font-size="10.5" fill="#7d766a">N4 · stem</text><text x="592" y="61.0" font-size="11.5" fill="#1d1b17">Latin act- (derivational stem)</text></g><g><title>Late Latin actualis &#x27;pertaining to action, practical&#x27;, and in scholastic usage &#x27;pertaining to act, actual (as opposed to potential)&#x27;.</title><rect x="582" y="454.0" width="216" height="32" rx="7" fill="#fffdf8" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="470.0" font-size="10.5" fill="#7d766a">N5 · lexeme</text><text x="592" y="481.0" font-size="11.5" fill="#1d1b17">Late Latin actualis</text></g><g><title>Old French actuel, the French form of Latin actualis, transmitted with learned preservation of the stem vowel. The meaning &#x27;real, actual&#x27; is inherited; the temporal value &#x27;present, current&#x27; is later or at least not secu…</title><rect x="314" y="454.0" width="216" height="32" rx="7" fill="#fffdf8" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="470.0" font-size="10.5" fill="#7d766a">N6 · lexeme</text><text x="324" y="481.0" font-size="11.5" fill="#1d1b17">Old French actuel</text></g><g><title>Middle English actual &#x27;pertaining to action, practical; real&#x27;, the English adjective whose adverb is actualy/actually.</title><rect x="46" y="454.0" width="216" height="32" rx="7" fill="#fffdf8" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="470.0" font-size="10.5" fill="#7d766a">N7 · lexeme</text><text x="56" y="481.0" font-size="11.5" fill="#1d1b17">Middle English actual</text></g><g><title>Medieval Latin actualiter, the regular -iter adverb of actualis, used in scholastic Latin for &#x27;in act, actually&#x27;.</title><rect x="46" y="76.0" width="216" height="32" rx="7" fill="#fffdf8" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="92.0" font-size="10.5" fill="#7d766a">N8 · lexeme</text><text x="56" y="103.0" font-size="11.5" fill="#1d1b17">Medieval Latin actualiter</text></g><g><title>The earliest English adverbial sense of actualy/actually: &#x27;in act, in deed, in practice&#x27;, opposed to &#x27;in name&#x27; or &#x27;in intention&#x27;.</title><rect x="46" y="622.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="638.0" font-size="10.5" fill="#7d766a">N9 · stage</text><text x="56" y="649.0" font-size="11.5" fill="#1d1b17">&#x27;in act, in deed; practically&#x27;</text></g><g><title>The veridical sense of actually: &#x27;in reality, in fact&#x27;, opposed to &#x27;in appearance&#x27;, &#x27;seemingly&#x27;, &#x27;ostensibly&#x27;.</title><rect x="314" y="622.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="638.0" font-size="10.5" fill="#7d766a">N10 · stage</text><text x="324" y="649.0" font-size="11.5" fill="#1d1b17">&#x27;in reality, in fact&#x27;</text></g><g><title>The counterexpectational sentence adverb: actually marks the proposition as running against an assumption or expectation, &#x27;as it happens&#x27;.</title><rect x="582" y="622.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="638.0" font-size="10.5" fill="#7d766a">N11 · stage</text><text x="592" y="649.0" font-size="11.5" fill="#1d1b17">&#x27;in fact, contrary to expecta…</text></g><g><title>The dialogic corrective use: actually in turn-initial position codes that the proposition contradicts the addressee&#x27;s preceding utterance or assumption.</title><rect x="850" y="622.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="860" y="638.0" font-size="10.5" fill="#7d766a">N12 · stage</text><text x="860" y="649.0" font-size="11.5" fill="#1d1b17">turn-initial corrective actua…</text></g><g><title>The face-work use: actually softens requests, impositions, disagreements and corrections of the addressee.</title><rect x="850" y="790.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="860" y="806.0" font-size="10.5" fill="#7d766a">N13 · stage</text><text x="860" y="817.0" font-size="11.5" fill="#1d1b17">hedging / mitigating actually</text></g><g><title>The self-repair use: actually marks the speaker&#x27;s own revision of a just-uttered plan or statement, in initial or postposed position.</title><rect x="850" y="832.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="860" y="848.0" font-size="10.5" fill="#7d766a">N14 · stage</text><text x="860" y="859.0" font-size="11.5" fill="#1d1b17">self-repair actually</text></g><g><title>Greek ἐνέργεια &#x27;activity, being-at-work, actuality&#x27;, the Aristotelian term for realized activity as opposed to capacity.</title><rect x="46" y="118.0" width="216" height="32" rx="7" fill="#f5e3d9" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="134.0" font-size="10.5" fill="#7d766a">N15 · concept</text><text x="56" y="145.0" font-size="11.5" fill="#1d1b17">Greek ἐνέργεια (energeia)</text></g><g><title>Greek δύναμις &#x27;capacity, potentiality&#x27;, the term paired with energeia in the Aristotelian vocabulary.</title><rect x="46" y="160.0" width="216" height="32" rx="7" fill="#f5e3d9" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="176.0" font-size="10.5" fill="#7d766a">N16 · concept</text><text x="56" y="187.0" font-size="11.5" fill="#1d1b17">Greek δύναμις (dynamis)</text></g><g><title>Latin actus in its philosophical value &#x27;actuality, act&#x27;, the technical sense carried by the same lexical form as N3 but with its own history.</title><rect x="314" y="76.0" width="216" height="32" rx="7" fill="#f5e3d9" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="92.0" font-size="10.5" fill="#7d766a">N17 · concept</text><text x="324" y="103.0" font-size="11.5" fill="#1d1b17">Latin actus &#x27;actuality&#x27; (tech…</text></g><g><title>The Scholastic Aristotelian opposition actus/potentia, the terminological frame within which actualis came to mean &#x27;actual as opposed to potential&#x27;.</title><rect x="582" y="76.0" width="216" height="32" rx="7" fill="#f5e3d9" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="92.0" font-size="10.5" fill="#7d766a">N18 · concept_system</text><text x="592" y="103.0" font-size="11.5" fill="#1d1b17">Scholastic actus / potentia o…</text></g><g><title>Greek ἄγω &#x27;lead, drive, bring&#x27;, cognate of Latin agere.</title><rect x="314" y="118.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="134.0" font-size="10.5" fill="#7d766a">N19 · cognate</text><text x="324" y="145.0" font-size="11.5" fill="#1d1b17">Greek ἄγω (agō)</text></g><g><title>Sanskrit ájati &#x27;drives, impels&#x27;, cognate of Latin agere.</title><rect x="314" y="160.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="176.0" font-size="10.5" fill="#7d766a">N20 · cognate</text><text x="324" y="187.0" font-size="11.5" fill="#1d1b17">Sanskrit ájati</text></g><g><title>Old Norse aka &#x27;to drive, to travel (in a vehicle)&#x27;, cognate of Latin agere.</title><rect x="314" y="202.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="218.0" font-size="10.5" fill="#7d766a">N21 · cognate</text><text x="324" y="229.0" font-size="11.5" fill="#1d1b17">Old Norse aka</text></g><g><title>The stem actu- of the fourth-declension noun actus, actūs, to which -ālis attaches (actu- + -ālis &gt; actualis). The -u- is the stem vowel of the noun, as in manuālis beside manus and spirituālis beside spiritus; -ālis do…</title><rect x="850" y="454.0" width="216" height="32" rx="7" fill="#fffdf8" stroke="#cdc3ae" stroke-width="1"/><text x="860" y="470.0" font-size="10.5" fill="#7d766a">N22 · stem</text><text x="860" y="481.0" font-size="11.5" fill="#1d1b17">Latin actu- (noun stem of act…</text></g><g><title>Armenian acem &#x27;I lead, drive&#x27;, cognate of Latin agere.</title><rect x="314" y="244.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="260.0" font-size="10.5" fill="#7d766a">N23 · cognate</text><text x="324" y="271.0" font-size="11.5" fill="#1d1b17">Armenian acem</text></g><g><title>Modern English actual, adjective &#x27;existing in fact, real; precise, exact&#x27;, the adjective from which the adverb actually is formed.</title><rect x="46" y="664.0" width="216" height="32" rx="7" fill="#fffdf8" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="680.0" font-size="10.5" fill="#7d766a">N24 · lexeme</text><text x="56" y="691.0" font-size="11.5" fill="#1d1b17">Modern English actual (adject…</text></g><g><title>The yod-coalesced English pronunciation of actually, with /tʃ/ for the earlier /tj/.</title><rect x="314" y="664.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="680.0" font-size="10.5" fill="#7d766a">N25 · sound_form</text><text x="324" y="691.0" font-size="11.5" fill="#1d1b17">English /ˈæktʃuəli/</text></g><g><title>The compressed high-frequency variant of the adverb, with schwa syncope in the unstressed sequence.</title><rect x="582" y="664.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="680.0" font-size="10.5" fill="#7d766a">N26 · sound_form</text><text x="592" y="691.0" font-size="11.5" fill="#1d1b17">English /ˈæktʃ(ə)li/</text></g><g><title>Modern French actuel &#x27;present, current&#x27; and actuellement &#x27;at present&#x27;, the cognate branch in which the temporal value was conventionalized; that temporal value is not here assumed to be an unbroken Latin inheritance.</title><rect x="46" y="496.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="512.0" font-size="10.5" fill="#7d766a">N27 · cognate</text><text x="56" y="523.0" font-size="11.5" fill="#1d1b17">Modern French actuel(lement)</text></g><g><title>German aktuell &#x27;current, topical, up to date&#x27;, a borrowing of French actuel, ultimately from Latin actualis.</title><rect x="314" y="496.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="512.0" font-size="10.5" fill="#7d766a">N28 · cognate</text><text x="324" y="523.0" font-size="11.5" fill="#1d1b17">German aktuell</text></g><g><title>Latin potentia &#x27;power, capacity, potentiality&#x27;, the term that renders Greek dynamis in the Latin Aristotelian vocabulary.</title><rect x="314" y="286.0" width="216" height="32" rx="7" fill="#fffdf8" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="302.0" font-size="10.5" fill="#7d766a">N29 · lexeme</text><text x="324" y="313.0" font-size="11.5" fill="#1d1b17">Latin potentia</text></g><g><title>Old Irish aigid &#x27;drives, leads&#x27;, cognate of Latin agere.</title><rect x="314" y="328.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="344.0" font-size="10.5" fill="#7d766a">N30 · cognate</text><text x="324" y="355.0" font-size="11.5" fill="#1d1b17">Old Irish aigid</text></g></svg></div><div class="swipe">← 图比屏幕宽，可左右滑动 →</div><div class="legend"><span><i style="background:#6a55a3"></i>borrowing 借入</span><span><i style="background:#a4802a"></i>conceptual 概念</span><span><i style="background:#a94a2b"></i>genetic 发生</span><span><i style="background:#2b6f69"></i>morphological 形态</span><span><i style="background:#8b8474"></i>phonological 语音</span><span><i style="background:#28619f"></i>semantic 语义</span></div></div><details><summary style="cursor:pointer;font-family:system-ui;font-size:12.5px;color:#7d766a;margin:6px 0 18px">▸ 看管线算出来的原始 ASCII 图（无模型参与）</summary><pre><code>L0  N1  PIE *h₂eǵ- ▲
+L0  N8  Medieval Latin actualiter
+L0  N15  Greek ἐνέργεια (energeia)
+L0  N16  Greek δύναμις (dynamis)
+L1  N2  Latin agere ▲
+       ← N1 (G) [E1]
+L1  N17  Latin actus 'actuality' (technical sense) ▲
+       ← N15 (C) [E5]
+L1  N19  Greek ἄγω (agō)
+       ← N1 (G) [E23]
+L1  N20  Sanskrit ájati
+       ← N1 (G) [E24]
+L1  N21  Old Norse aka
+       ← N1 (G) [E25]
+L1  N23  Armenian acem
+       ← N1 (G) [E27]
+L1  N29  Latin potentia ▲
+       ← N16 (C) [E6]
+L1  N30  Old Irish aigid
+       ← N1 (G) [E28]
+L2  N4  Latin act- (derivational stem) ▲
+       ← N2 (M) [E2]
+L2  N18  Scholastic actus / potentia opposition ▲
+       ← N17 (C) [E7]
+       ← N29 (C) [E8]
+L3  N3  Latin actus, -ūs ▲
+       ← N4 (M) [E3]
+L4  N22  Latin actu- (noun stem of actus) ▲
+       ← N3 (M) [E26]
+L5  N5  Late Latin actualis ▲ ★
+       ← N22 (M) [E4]
+       ← N18 (S) [E9]
+L6  N6  Old French actuel ▲
+       ← N5 (B) [E10]
+L6  N28  German aktuell
+       ← N5 (B) [E30]
+L7  N7  Middle English actual ▲
+       ← N5 (B) [E11]
+       ← N6 (B) [E12]
+L7  N27  Modern French actuel(lement)
+       ← N6 (S) [E29]
+L8  N9  'in act, in deed; practically' ▲
+       ← N7 (M) [E13]
+       ← N8 (B) [E14]
+L8  N24  Modern English actual (adjective)
+       ← N7 (S) [E20]
+L9  N10  'in reality, in fact' ▲
+       ← N9 (S) [E15]
+L9  N25  English /ˈæktʃuəli/ ▲
+       ← N9 (P) [E21]
+L10  N11  'in fact, contrary to expectation' ▲
+       ← N10 (S) [E16]
+L10  N26  English /ˈæktʃ(ə)li/
+       ← N25 (P) [E22]
+L11  N12  turn-initial corrective actually ▲
+       ← N11 (S) [E17]
+L12  N13  hedging / mitigating actually
+       ← N12 (S) [E18]
+L12  N14  self-repair actually
+       ← N12 (S) [E19]
+</code></pre></details>
+<p><em>30 nodes / 30 edges, 1 connected component(s). ▲ = cut vertex (deleting it splits the undirected graph; what each one detaches is listed in §11.5); ★ = highest betweenness. Levels = longest distance from a source node (cycles broken at back edges, listed in §11.5).</em></p>
+<h3 id="s115Centralit9">§11.5 Centrality and paths (computed, reproducible)</h3>
+<ul>
+<li><strong>Size.</strong> 30 nodes, 30 edges.</li>
+<li><strong>Connectivity.</strong> 1 connected component(s) on the undirected projection.</li>
+<li><strong>Most connected nodes.</strong> N1 (PIE *h₂eǵ-; degree 6).</li>
+<li><strong>Highest betweenness (brokers between traditions).</strong> N5 (Late Latin actualis; 0.6724), N7 (Middle English actual; 0.4901), N9 ('in act, in deed; practically'; 0.4557), N22 (Latin actu-; 0.4433), N3 (Latin actus, -ūs; 0.4138).</li>
+<li><strong>Cut vertices.</strong> 16 of 30 nodes, deleted, leave the undirected graph in more than one piece (each deletion recomputed).</li>
+<li><em>Load-bearing</em> — deletion splits the graph into at least two pieces of ≥ 2 nodes, so it separates two real sub-chains (piece sizes shown): N5 (Late Latin actualis) → 13 | 10 + 5 + 1; N22 (Latin actu-) → 20 | 9; N7 (Middle English actual) → 19 | 9 + 1; N3 (Latin actus, -ūs) → 21 | 8; N4 (Latin act-) → 22 | 7; N2 (Latin agere) → 23 | 6; N9 ('in act, in deed; practically') → 21 | 5 + 2 + 1; N10 ('in reality, in fact') → 25 | 4; N11 ('in fact, contrary to expectation') → 26 | 3; N18 (Scholastic actus / potentia opposition) → 25 | 2 + 2.</li>
+<li><em>Terminal-branch nodes</em> — deletion only detaches nodes that no other edge passes through, so the descent chain survives without them: N1, N6, N12, N17, N25, N29.</li>
+<li>Being a cut vertex is a property of the graph's shape — a long descent chain makes most of its nodes cut vertices. It is not evidence that the argument depends on those nodes.</li>
+<li><strong>Longest transmission path.</strong> N1 → N2 → N4 → N3 → N22 → N5 → N6 → N7 → N9 → N10 → N11 → N12 → N13 (12 edges, edge ids E1, E2, E3, E26, E4, E10, E12, E13, E15, E16, E17, E18). On the cycle-free version of the graph there are 2 distinct paths from its first to its last node.</li>
+</ul>
+<p><em>All quantities above are computed by <code>src/network_metrics.py</code> from the edge list; nothing here is written by the generating model.</em></p>
+<h2 id="sec10"><span class="num">§12</span>Collateral family</h2>
+<p>The derivational family is large and its shape is set by Latin stem morphology rather than by English word formation. Four stems carry it. The act- stem, the participial stem of agere, supplies act, action, active, activity, actor and actuate. The noun stem actu-, taken from the fourth-declension actus, carries the whole actual- group: actual, actually, actuality, actualize, actualization, actualism. The agent- stem, the present-participle stem, supplies agent and agency. Agile and agility are separate derivatives from agilis, not from the agent- stem; agenda comes from the gerundive stem agend-. The frequentative agit- supplies agitate and agitation. And prefixed Latin verbs of the same root supply exact (exigere), exigent, cogent (cogere), ambiguous (ambigere), intransigent (transigere). Navigate is not one of these prefixed verbs; it is a compound of navis + agere ('to drive a ship'). All of these are semantically distant enough that English speakers do not perceive them as relatives. Actuary belongs here too, from Latin actuarius, the accountant or shorthand writer — a reminder that actus named not only a deed but a written record of one.</p>
+<p>Two structural points deserve emphasis. First, the family entered English by three different routes and at three different periods: the core nouns through Old French (act, action, activity), the learned adjectives and verbs through both semi-learned French and learned Latin (actual, actuate, actuality), with actual received through semi-learned Old French actuel and learned Latin actualis, the record not apportioning their shares, and the philosophical noun actus as a modern re-borrowing that lives on mainly in the phrase in actu, in Thomist writing, and in the common-law phrases actus reus and actus Dei. The same Latin form can therefore appear in English twice with different histories, which is why actual and actus are both present in the list without being variants of one another. Second, the family's semantics split along a line that recapitulates the act/potency contrast: actual and actuality name what is realized, actualize names the bringing into realization, actuate names the causing of operation (and, of a person, the supplying of a motive), while act and action name the doing itself. The contrast between what is in act and what is only possible, which is the scholastic core of actualis, is thus still legible in the modern derivational set.</p>
+<p>At the level of the parallel branches the family's most instructive fact is a false friend. English actual means 'real, existing in fact', but French actuel, German aktuell, Italian attuale, Spanish actual and Portuguese atual all mean 'present, current, topical'. The same Latin adjective was conventionalized along different lines in different languages: English kept the veridical value and developed the counterexpectational and interactional values from it, while French, German and Spanish kept the temporal value that Latin actualis also had ('in act, hence present'). The result is systematic misreading in both directions. An English speaker who says 'actually' and a Spanish speaker who says actualmente are not saying the same thing: actualmente means 'currently, at present', and using it to translate actually in its corrective sense produces a sentence that is merely temporal. Conversely, a French or German speaker learning English must learn that actual does not mean 'current', and that the adverb has acquired a dialogic corrective function that no cognate shares. Etymology here predicts the shared form and the shared core, and predicts nothing at all about the modern meanings — which is precisely the lesson the cognate set teaches.</p>
+<p>Members: actual, actually, actuality, actualize / actualise, actualization, actualism, actualist, actualistic, act, action, active, activity, actor, actress, actuate, actuation, actuator, agency, agent, agenda, agile, agility, agitate, agitation, exact, exigent, cogent, ambiguous, intransigent, navigate, actuary, actus (English philosophical loan), in actu (borrowed phrase)</p>
+<h2 id="sec11"><span class="num">§13</span>Hypotheses</h2>
+<h3 id="sH1MedievalLa11">H1 — Medieval Latin actualiter as a reinforcement channel for the English adverb</h3>
+<p>The English adverb is regularly formed from actual by -ly (E13), but the formation has an exact Latin counterpart in actualiter (E14). This hypothesis proposes that actualiter supplied collocational and semantic models for actually without supplying its morphology. [unverified] The proposal is derived from the coexistence of the native -ly formation and the Latin -iter adverb in the frozen network, and from the fact that both mean 'in act, actually'.</p>
+<p><strong>Prediction:</strong> In the dated quotation record of Middle English and early Modern English, the earliest occurrences of actually should cluster in texts translated from Latin or in scholastic, theological and legal prose, and should share collocations with actualiter such as 'in act' and 'actually X' where X is a technical predicate. A native -ly formation with no Latin model would instead appear first in original English administrative or literary prose with no such clustering.</p>
+<p><strong>Falsified by:</strong> If the earliest English occurrences of actually are found in original native texts with no Latin source and show no collocational overlap with actualiter, the reinforcement hypothesis fails; the -ly formation would then be independent of the Latin adverb.</p>
+<p><strong>Derivation:</strong> N8, N7, N9, E14, E13</p>
+<h3 id="sH2Thecorrect11">H2 — The corrective use precedes the mitigating and self-repair branches</h3>
+<p>The frozen trajectory places N12 (turn-initial correction) before N13 (mitigation) and N14 (self-repair), with E18 and E19 as separate branches from N12. This hypothesis makes the chronological claim that the dialogic corrective use is earlier than both branches, not merely structurally prior. [unverified]</p>
+<p><strong>Prediction:</strong> A dated corpus of Early Modern English drama, trial transcripts and familiar correspondence should show turn-initial corrective actually (N12) before pre-request mitigating actually (N13) and before postposed self-repair actually (N14); monologic philosophical and scientific prose should show the veridical and counterexpectational values but not the corrective use.</p>
+<p><strong>Falsified by:</strong> If the earliest examples of mitigating or postposed self-repair actually predate any turn-initial corrective use in the dialogic corpus, or if corrective actually is confined to monologic written prose, the chronological claim fails.</p>
+<p><strong>Derivation:</strong> N10, N11, N12, N13, N14, E16, E17, E18, E19</p>
+<h3 id="sH3TheFrenchc11">H3 — The French channel supplied the earliest English adjective</h3>
+<p>The frozen network records both Old French actuel with -el (N6, E10) and learned Latin actualis with -al (N5, E11) as inputs to Middle English actual (N7), and E12 says their relative contribution is not distinguished by the record. This hypothesis proposes that the French channel is chronologically earlier in English. [unverified]</p>
+<p><strong>Prediction:</strong> A manuscript survey of Middle English spellings should show -el forms such as actuel in Anglo-Norman-influenced legal and administrative texts earlier than -al forms in Latin-literate scholastic texts; the -al forms should become dominant only after the general adoption of Latinizing -al.</p>
+<p><strong>Falsified by:</strong> If the earliest Middle English stratum shows -al forms only and no -el forms, or if -el forms are later than -al forms, the priority of the French channel does not hold.</p>
+<p><strong>Derivation:</strong> N6, N7, E10, E11, E12</p>
+<h3 id="sH4Englishact11">H4 — English actually once carried the temporal value 'at present, currently'</h3>
+<p>French actuel and actuellement conventionalized the temporal value 'present, current' (N27, E29), while English actual developed the veridical value (E20). This hypothesis proposes that English actually also had the temporal value in its early history and lost it under pressure from the veridical sense. [unverified]</p>
+<p><strong>Prediction:</strong> A dated corpus of Early Modern English news, letters and travel writing should show actually used as 'currently, at present' in contexts where French actuellement would be the translation equivalent, with the temporal use declining as the veridical use expands; historical dictionaries should record the temporal sense.</p>
+<p><strong>Falsified by:</strong> If no attestation of temporal actually can be found in the English record, and all early examples mean 'in act' or 'in fact', the hypothesis fails.</p>
+<p><strong>Derivation:</strong> N6, N7, N9, N10, N27, E12, E15, E29</p>
+<h3 id="sH5TheArabicH11">H5 — The Arabic-Hebrew channel shaped the scholastic formulae of actualis</h3>
+<p>The frozen cross-disciplinary section records the Arabic pair al-quwwa/al-fiʿl and the Hebrew pair kōaḥ/pōʿal as reinforcement channels for the Latin actus/potentia opposition (E5–E8), while leaving their weight unsettled. This hypothesis proposes that the Latin formulae in actu and actualis were shaped in part by Arabic-to-Hebrew translation patterns; the Latin Tahāfut renderings belong to a later sixteenth-century Calonymus stage, not to Kalonymus ben Kalonymus [unverified].</p>
+<p><strong>Prediction:</strong> Latin translations made from Arabic and Hebrew — for example versions of Averroes and the Latin Tahāfut traditionally attributed to Kalonymus ben Kalonymus — should show actualis and actualiter in formulae that calque bi-l-quwwa wa-l-fiʿl and be-kōaḥ u-ve-pōʿal, and these formulae should enter scholastic Latin through those translations or alongside them.</p>
+<p><strong>Falsified by:</strong> If the Latin actus/potentia formulae are fully attested in direct Greek-to-Latin translations before any Arabic-Hebrew translation and show no distinctive calque patterns from Arabic or Hebrew, the Arabic-Hebrew channel did not shape the scholastic formulae.</p>
+<p><strong>Derivation:</strong> N15, N16, N17, N18, N29, E5, E6, E7, E8</p>
+<h3 id="sH6Thecompres11">H6 — The compressed pronunciation is a frequency-driven modern development</h3>
+<p>The frozen phonology records /ˈæktʃuəli/ (N25) and the compressed /ˈæktʃ(ə)li/ (N26) with schwa syncope (E22). This hypothesis proposes that the compressed form spread in high-frequency conversational use rather than being an old or dialectal variant. [unverified]</p>
+<p><strong>Prediction:</strong> Pronouncing dictionaries and recorded speech corpora should show the full form /ˈæktʃuəli/ dominant in earlier material and the compressed form /ˈæktʃ(ə)li/ increasing later, with higher rates in high-frequency conversational registers and lower rates in formal read speech.</p>
+<p><strong>Falsified by:</strong> If nineteenth-century pronouncing dictionaries already record /ˈæktʃli/ as a standard pronunciation, or if early recordings show compressed forms as frequent as modern conversational corpora, the frequency-driven modern-development hypothesis fails.</p>
+<p><strong>Derivation:</strong> N25, N26, E21, E22</p>
+<h3 id="sH7Mitigating11">H7 — Mitigating actually is more advanced in American than British English</h3>
+<p>The frozen trajectory derives mitigation (N13) from corrective actually (N12) by pragmaticalization under face-work (E18). This hypothesis proposes a sociolinguistic asymmetry: the mitigating use is more frequent and more conventionalized in American English than in British English. [unverified]</p>
+<p><strong>Prediction:</strong> Comparable spoken corpora of American and British English should show higher rates of pre-request and downgrading actually in American English, and historical corpora should show mitigation collocations such as 'actually could you' first in American sources.</p>
+<p><strong>Falsified by:</strong> If comparable spoken corpora show no transatlantic difference in mitigation rates, or if British sources show the mitigation collocations earlier than American sources, the asymmetry hypothesis fails.</p>
+<p><strong>Derivation:</strong> N12, N13, E18</p>
+<h2 id="sec12"><span class="num">§13a</span>Rejected hypotheses</h2>
+<p><strong>Rejected:</strong> English actually is a native Germanic formation continuing the root *h₂eǵ- through Old English, with no Latin mediation.</p>
+<p><strong>Reason rejected:</strong> Old English shows no verb of this root in the required sense — the acan that is sometimes cited means 'to ache', and its affiliation with the root is disputed — the root has no derivatives in actual-, and the word's shape is Latin actu- plus -al plus -ly, with no Germanic stem or sound correspondences. The falsification condition for native descent — a Germanic stem and regular Germanic phonology — is met against it.</p>
+<p><strong>Rejected:</strong> English actual was borrowed only from Latin actualis, with no French channel.</p>
+<p><strong>Reason rejected:</strong> Old French actuel is attested with the French reflex -el of Latin -ālis, and Middle English spellings in -el show the French channel in the record. The condition that would support a Latin-only route — absence of French forms and of -el spellings — is not met.</p>
+<p><strong>Rejected:</strong> English actually is a direct borrowing of Latin actualiter, not an -ly formation.</p>
+<p><strong>Reason rejected:</strong> The English form ends in native -ly, not in Latin -iter, and no English form actualiter is borrowed as the ordinary adverb. The morphological condition for direct borrowing is met against it; actualiter can at most have reinforced the -ly formation.</p>
+<p><strong>Rejected:</strong> Modern English actually continues French actuellement in form and sense.</p>
+<p><strong>Reason rejected:</strong> French actuellement means 'at present, currently', while English actually means 'in fact, contrary to expectation'; the English form has -ly, not French -ment. The semantic and morphological conditions for direct continuation are met against it.</p>
+<p><strong>Rejected:</strong> The counterexpectational use of actually is borrowed from French actuellement.</p>
+<p><strong>Reason rejected:</strong> French actuellement is temporal and does not code counterexpectation; French uses en fait and en réalité for the corrective sense. The condition for a French source — a French counterexpectational adverb of the same form — is not met.</p>
+<p><strong>Rejected:</strong> Latin actualis was built by adding -ālis directly to the nominative noun actus (yielding *actusālis) rather than to the noun stem actu-.</p>
+<p><strong>Reason rejected:</strong> The suffix -ālis attaches to a stem, and the parallel adjectives manuālis (manus, stem manu-), spirituālis (spiritus, stem spiritu-), and rītuālis (rītus, stem rītu-) show that the stem vowel -u- of the fourth-declension noun is retained before -ālis. Adding -ālis directly to the nominative actus would yield *actusālis, which is not the observed form; the observed form reflects the noun stem actu-.</p>
+<p><strong>Rejected:</strong> The PIE root is <em>h₁eǵ- or </em>h₃eǵ- rather than *h₂eǵ-.</p>
+<p><strong>Reason rejected:</strong> Latin a- and Greek ἀ- reflect the a-colouring of <em>h₂; </em>h₁ would yield e-colouring and <em>h₃ o-colouring, and no Anatolian cognate supporting either rival is attested in the record used here. The vowel-colouring condition is met against </em>h₁ and *h₃.</p>
+<p><strong>Rejected:</strong> The <ll> in actually represents a geminate consonant.</p>
+<p><strong>Reason rejected:</strong> English has no contrastive geminate /lː/, the pronunciation has a single /l/, and single <l> spellings are recorded in the word's early history. The phonetic condition for gemination is met against it.</p>
+<h2 id="sec13"><span class="num">§14</span>Conclusion</h2>
+<p>The history of English actually is a descent series with a semantic overlay, and the two must be reported separately because they are warranted differently. The formal backbone is regular at every step: PIE <em>h₂eǵ- 'drive, lead, set in motion' is continued by Latin agere (laryngeal loss and a-colouring); the perfect-participle stem act-, with Lachmann's law lengthening, is the base of actus; the -ālis adjective actualis is built on the noun stem actu- of actus, with -ālis suffixed to actu- (actu- + -ālis &gt; Latin actuālis), not to the bare act- stem (which would give </em>actālis) or to the nominative actus; actualis reaches English through Old French actuel with French -el and through learned Latin with -al, the two channels converging on one English shape, their shares unrecoverable from the spellings; the adverb is the -ly formation on actual, with Medieval Latin actualiter as a possible formal and collocational reinforcement rather than a morphological source. The English word is therefore loan material, not inherited material: Old English offers no reliable reflex of the root in this sense — the form usually cited, acan, means 'ache' and its affiliation is disputed — so nothing Germanic feeds into actual, and the Romance and Germanic branches — French actuel and actuellement, German aktuell, Spanish actual and actualmente — are parallel developments, not sources. What makes the word interesting is not this backbone but what happens on it. Latin actus acquired the value of Greek ἐνέργεια and potentia the value of δύναμις by conceptual translation, sense-for-sense rather than morpheme-for-morpheme, and it was within the resulting actus/potentia opposition that actualis specialized to 'belonging to what is in act, actual as opposed to potential', with actualiter as its regular adverb. That opposition then travelled in formulaic form — in actu signato and in actu exercito, actus purus, gratia actualis, and later in English law's actual notice against constructive notice and actual bodily harm, and in philosophy's actual world, actuality operator and actualism — and it is these phrases, not the philosophical prose, that kept the technical value alive after the metaphysics was forgotten. The semantic trajectory that follows is a chain of independently attestable states, each with its own mechanism and its own increment: 'in act, in deed' opposed to intention or name, formed by adverbial suffixation; 'in reality, in fact' opposed to appearance, by broadening with a change of the opposed term; 'as it happens, contrary to expectation', by conventionalization of an invited inference, at which point the word becomes a sentence adverb; turn-initial other-correction, by interactional scope narrowing binding the value to the addressee's preceding turn; and then two branches from that corrective stage rather than a single line — mitigation under face-work, where the proposition need not contradict anything at all, and self-repair, where the target of correction becomes the speaker's own prior utterance and a postposed slot is conventionalized. The branching is a substantive claim, not a presentational convenience: the two uses are not confined to disjoint environments, and a speaker can mitigate while self-repairing. The phonology is short and fully rule-governed — vowel shortening in a closed syllable, yod coalescence of /tj/ to /tʃ/, schwa syncope, deaffrication in rapid speech — and it leaves the modern word in a visible double tension with its own spelling, <ct> for a coalesced palatal and <ll> for a single /l/. Two things should be said plainly about what this reconstruction does not settle. First, the chronological order of the branches is undated: the claim that corrective actually precedes both mitigation and self-repair is a structural inference from the network, and it is exposed in the hypotheses as a dated-corpus bet rather than asserted. Second, the weight of the Arabic-Hebrew channel in shaping the scholastic formulae of actualis is not determined here; the Arabic al-quwwa/al-fiʿl and the Hebrew kōaḥ/pōʿal certainly carried the distinction and certainly fed it back into Latin through translations made from Arabic and Hebrew, but whether they shaped the Latin formulae or only reinforced them cannot be read off the forms, and the reconstruction claims only the reinforcement. What the word finally teaches is the disjunction between etymology and meaning: the same Latin adjective settled into a temporal value in French, German and Spanish and into a veridical and then interactional value in English, so that actuel and actually, formally the closest of cognates, are systematic false friends. The formal chain predicts the shared shape and the shared core, and predicts nothing about the modern discourse functions — which are the product of English-internal semantic and pragmatic change and must be reconstructed as such.</p>
+<div class="foot">批次 <code>actually</code> · 由 <code>src/display/paper.py</code> 生成 · 展示层初版（第 2 步粗版）· 置信度评分留待评估层</div>
+</article>
+</div>
+<script>
+const links=[...document.querySelectorAll('.toc a')];
+const heads=links.map(a=>document.getElementById(a.dataset.id)).filter(Boolean);
+const io=new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(!e.isIntersecting) return;
+    const id=e.target.id;
+    links.forEach(a=>a.classList.toggle('on',a.dataset.id===id));
+  });
+},{rootMargin:'-15% 0px -70% 0px'});
+heads.forEach(h=>io.observe(h));
+document.getElementById('tocToggle').addEventListener('click',()=>{
+  document.getElementById('toc').classList.toggle('open');
+});
+</script>
+</body>
+</html>

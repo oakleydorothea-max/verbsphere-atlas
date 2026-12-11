@@ -1,0 +1,59 @@
+[
+  {
+    "meta": {
+      "id": "motel",
+      "uuid": "a21c0c87-51f3-493a-874f-3cdcd614f4ff",
+      "sort": "144345000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "motel",
+        "motels"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "mo*tel",
+      "prs": [
+        {
+          "mw": "mō-ˈtel",
+          "sound": {
+            "audio": "motel001",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}an establishment which provides lodging and parking and in which the rooms are usually accessible from an outdoor parking area"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "et": [
+      [
+        "text",
+        "blend of {it}motor{/it} and {it}hotel{/it}"
+      ]
+    ],
+    "date": "1925",
+    "shortdef": [
+      "an establishment which provides lodging and parking and in which the rooms are usually accessible from an outdoor parking area"
+    ]
+  }
+]

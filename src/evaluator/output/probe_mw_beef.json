@@ -1,0 +1,721 @@
+[
+  {
+    "meta": {
+      "id": "beef:1",
+      "uuid": "5320b4f1-0573-4a3e-81d6-872136bcc85d",
+      "sort": "021469000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "beef",
+        "beefs",
+        "beeves"
+      ],
+      "offensive": false
+    },
+    "hom": 1,
+    "hwi": {
+      "hw": "beef",
+      "prs": [
+        {
+          "mw": "ˈbēf",
+          "sound": {
+            "audio": "beef0001",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "noun",
+    "ins": [
+      {
+        "il": "plural",
+        "if": "beefs",
+        "prs": [
+          {
+            "mw": "ˈbēfs",
+            "sound": {
+              "audio": "beef0002",
+              "ref": "c",
+              "stat": "1"
+            }
+          }
+        ]
+      },
+      {
+        "il": "or",
+        "if": "beeves",
+        "prs": [
+          {
+            "mw": "ˈbēvz",
+            "sound": {
+              "audio": "beef0003",
+              "ref": "c",
+              "stat": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}the flesh of an adult domestic bovine (such as a steer or cow) used as food"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}an ox, cow, or bull in a full-grown or nearly full-grown state"
+                  ]
+                ],
+                "sdsense": {
+                  "sd": "especially",
+                  "dt": [
+                    [
+                      "text",
+                      "{bc}a steer or cow fattened for food "
+                    ],
+                    [
+                      "vis",
+                      [
+                        {
+                          "t": "quality Texas {it}beeves{/it}"
+                        },
+                        {
+                          "t": "a herd of good {wi}beef{/wi}"
+                        }
+                      ]
+                    ]
+                  ]
+                }
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a dressed carcass of a beef animal"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "3",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}muscular flesh {bc}{sx|brawn||}"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "4",
+                "ins": [
+                  {
+                    "il": "plural",
+                    "if": "beefs"
+                  }
+                ],
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|complaint||}"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "art": {
+      "artid": "beef",
+      "capt": "beef 2b: {it}A{/it} wholesale cuts, {it}1{/it} shank, {it}2{/it} round with rump and shank cut off, {it}3{/it} rump, {it}4{/it} sirloin, {it}5{/it} short loin, {it}6{/it} flank, {it}7{/it} rib, {it}8{/it} chuck, {it}9{/it} plate, {it}10{/it} brisket, {it}11{/it} shank, {it}B{/it} retail cuts, {it}a{/it} heel pot roast, {it}b{/it} round steak, {it}c{/it} rump roast, {it}d{/it} sirloin steak, {it}e{/it} pinbone steak, {it}f{/it} short ribs, {it}g{/it} porterhouse, {it}h{/it} T-bone, {it}i{/it} club steak, {it}j{/it} flank steak, {it}k{/it} rib roast, {it}l{/it} blade rib roast, {it}m{/it} plate, {it}n{/it} brisket, {it}o{/it} crosscut shank, {it}p{/it} arm pot roast, {it}q{/it} boneless neck, {it}r{/it} blade roast"
+    },
+    "et": [
+      [
+        "text",
+        "Middle English, from Anglo-French {it}beof, bef{/it} ox, beef, from Latin {it}bov-, bos{/it} head of cattle {ma}{mat|cow|}{/ma}"
+      ]
+    ],
+    "date": "13th century{ds||1||}",
+    "shortdef": [
+      "the flesh of an adult domestic bovine (such as a steer or cow) used as food",
+      "an ox, cow, or bull in a full-grown or nearly full-grown state; especially : a steer or cow fattened for food",
+      "a dressed carcass of a beef animal"
+    ]
+  },
+  {
+    "meta": {
+      "id": "beef:2",
+      "uuid": "c6f6adfe-3fac-4cea-9b4c-ca7e673bacee",
+      "sort": "021470000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "beef",
+        "beefed",
+        "beefing",
+        "beefs"
+      ],
+      "offensive": false
+    },
+    "hom": 2,
+    "hwi": {
+      "hw": "beef"
+    },
+    "fl": "verb",
+    "ins": [
+      {
+        "if": "beefed"
+      },
+      {
+        "if": "beef*ing"
+      },
+      {
+        "if": "beefs"
+      }
+    ],
+    "def": [
+      {
+        "vd": "transitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to increase or add substance, strength, or power to "
+                  ],
+                  [
+                    "uns",
+                    [
+                      [
+                        [
+                          "text",
+                          "usually used with {it}up{/it} "
+                        ],
+                        [
+                          "vis",
+                          [
+                            {
+                              "t": "… money to {wi}beef{/wi} up its staff of professional economists …",
+                              "aq": {
+                                "auth": "John Fischer"
+                              }
+                            }
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      },
+      {
+        "vd": "intransitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|complain||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "always {wi}beefing{/wi} about something"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "et": [
+      [
+        "text",
+        "verbal derivative of {et_link|beef:1|beef:1}"
+      ]
+    ],
+    "date": "1860{ds|t|||}",
+    "shortdef": [
+      "to increase or add substance, strength, or power to —usually used with up",
+      "complain"
+    ]
+  },
+  {
+    "meta": {
+      "id": "beeves",
+      "uuid": "1dbb9323-2e5e-470d-b85d-78b23e4b0f02",
+      "sort": "021514000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "beef",
+        "beeves"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "beeves"
+    },
+    "cxs": [
+      {
+        "cxl": "plural of",
+        "cxtis": [
+          {
+            "cxt": "beef"
+          }
+        ]
+      }
+    ],
+    "shortdef": []
+  },
+  {
+    "meta": {
+      "id": "beef bourguignon",
+      "uuid": "72c9385f-96fc-419e-8fa5-fede8c064db9",
+      "sort": "021472000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "beef Bourguignon",
+        "beef Bourguignons",
+        "beef Burgundies",
+        "beef Burgundy",
+        "beef bourguignon",
+        "beef bourguignons",
+        "beef burgundies",
+        "beef burgundy"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "beef bourguignon"
+    },
+    "vrs": [
+      {
+        "vl": "or less commonly",
+        "va": "beef burgundy"
+      },
+      {
+        "vl": "or",
+        "va": "beef Bourguignon"
+      },
+      {
+        "vl": "or",
+        "va": "beef Burgundy"
+      }
+    ],
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a dish consisting of beef cooked in red wine and especially {d_link|Burgundy|burgundy:1} typically with onions and often mushrooms {bc}{sx|boeuf bourguignon||}"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1899",
+    "shortdef": [
+      "a dish consisting of beef cooked in red wine and especially Burgundy typically with onions and often mushrooms : boeuf bourguignon"
+    ]
+  },
+  {
+    "meta": {
+      "id": "beef cattle",
+      "uuid": "02cb4545-0cdb-4840-98a0-3a7dec8440ad",
+      "sort": "021474000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "beef cattle"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "beef cattle"
+    },
+    "fl": "plural noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}cattle developed primarily for the efficient production of meat and marked by capacity for rapid growth, heavy well-fleshed body, and stocky build"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1758",
+    "shortdef": [
+      "cattle developed primarily for the efficient production of meat and marked by capacity for rapid growth, heavy well-fleshed body, and stocky build"
+    ]
+  },
+  {
+    "meta": {
+      "id": "beef Stroganoff",
+      "uuid": "42b3d9d8-f416-4550-b8ef-44cde27e909f",
+      "sort": "021479000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "beef Stroganoff",
+        "beef Stroganoffs"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "beef Stro*ga*noff",
+      "prs": [
+        {
+          "mw": "-ˈstrō-gə-ˌnȯf",
+          "sound": {
+            "audio": "beefs01w",
+            "ref": "c",
+            "stat": "1"
+          }
+        },
+        {
+          "mw": "-ˈstrȯ-"
+        }
+      ]
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}beef sliced thin and cooked in a sour-cream sauce"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "et": [
+      [
+        "text",
+        "probably from {it}Stroganov{/it}, surname of a prominent line of Russian nobility"
+      ]
+    ],
+    "date": "1932",
+    "shortdef": [
+      "beef sliced thin and cooked in a sour-cream sauce"
+    ]
+  },
+  {
+    "meta": {
+      "id": "beef Wellington",
+      "uuid": "49d39a95-7460-4231-a39c-e79259565ec1",
+      "sort": "021480000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "beef Wellington",
+        "beef Wellingtons"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "beef Wel*ling*ton",
+      "prs": [
+        {
+          "mw": "-ˈwe-liŋ-tən",
+          "sound": {
+            "audio": "beefw01w",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a fillet of beef covered with pâté de foie gras and baked in a casing of pastry"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "et": [
+      [
+        "text",
+        "probably from the name {it}Wellington{/it}"
+      ]
+    ],
+    "date": "1930",
+    "shortdef": [
+      "a fillet of beef covered with pâté de foie gras and baked in a casing of pastry"
+    ]
+  },
+  {
+    "meta": {
+      "id": "beef up",
+      "uuid": "f3560426-c04d-469b-9792-6d0c334b62ad",
+      "sort": "351014000",
+      "src": "ld",
+      "section": "idioms",
+      "stems": [
+        "beef up",
+        "beefed up",
+        "beefing up",
+        "beefs up"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "beef up"
+    },
+    "fl": "verb",
+    "ins": [
+      {
+        "if": "beefed up"
+      },
+      {
+        "if": "beef*ing up"
+      },
+      {
+        "if": "beefs up"
+      }
+    ],
+    "def": [
+      {
+        "sls": [
+          "informal"
+        ],
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to add weight, strength, or power to (something) "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "Security around the city will be {it}beefed up{/it} during the event."
+                      },
+                      {
+                        "t": "a politician looking to {it}beef{/it} his image {it}up{/it}"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "shortdef": [
+      "to add weight, strength, or power to (something)"
+    ]
+  },
+  {
+    "meta": {
+      "id": "chipped beef",
+      "uuid": "d8704bb2-d72a-4c3b-93c8-1f47c9f837aa",
+      "sort": "032867000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "chipped beef",
+        "chipped beefs"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "chipped beef",
+      "prs": [
+        {
+          "mw": "ˈchip(t)-",
+          "sound": {
+            "audio": "chippe01",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}smoked dried beef sliced thin"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1833",
+    "shortdef": [
+      "smoked dried beef sliced thin"
+    ]
+  },
+  {
+    "meta": {
+      "id": "Kobe beef",
+      "uuid": "c88feae2-d794-4d9e-8f93-b89e9329a661",
+      "sort": "120770000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "Kobe",
+        "Kobe beef",
+        "Kobe beefs",
+        "Kobe beeves"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "Ko*be beef",
+      "prs": [
+        {
+          "mw": "ˈkō-bē-",
+          "sound": {
+            "audio": "kobe_b01",
+            "ref": "c",
+            "stat": "1"
+          }
+        },
+        {
+          "mw": "-ˌbā-"
+        }
+      ]
+    },
+    "vrs": [
+      {
+        "vl": "or less commonly",
+        "va": "Kobe"
+      }
+    ],
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}highly marbled premium beef from Japanese {d_link|Wagyu|Wagyu} cattle of the Kobe region of southern {d_link|Honshu|Honshu:g} that is noted for exceptional tenderness and flavor"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "et": [
+      [
+        "text",
+        "{it}Kobe{/it}, Japan"
+      ]
+    ],
+    "date": "1889",
+    "shortdef": [
+      "highly marbled premium beef from Japanese Wagyu cattle of the Kobe region of southern Honshu that is noted for exceptional tenderness and flavor"
+    ]
+  }
+]

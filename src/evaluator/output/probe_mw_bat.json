@@ -1,0 +1,878 @@
+[
+  {
+    "meta": {
+      "id": "bat:1",
+      "uuid": "23220e4c-91e5-4b1e-8316-466dee669d49",
+      "sort": "021024000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "bat",
+        "bats"
+      ],
+      "offensive": false
+    },
+    "hom": 1,
+    "hwi": {
+      "hw": "bat",
+      "prs": [
+        {
+          "mw": "ˈbat",
+          "sound": {
+            "audio": "bat00001",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a stout solid stick {bc}{sx|club||}"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a sharp blow {bc}{sx|stroke||}"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "3 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a usually wooden implement used for hitting the ball in various games"
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a paddle used in various games (such as table tennis)"
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "c",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}the short whip used by a jockey"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "4 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|batsman||}, {sx|batter||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "a right-handed {wi}bat{/wi}"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a turn at batting "
+                  ],
+                  [
+                    "uns",
+                    [
+                      [
+                        [
+                          "text",
+                          "usually used in the phrase {it}at bat{/it}"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "c",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}hitting ability "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "we need his {wi}bat{/wi} in the lineup"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "5",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|batt||}"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "6",
+                "sls": [
+                  "British"
+                ],
+                "dt": [
+                  [
+                    "text",
+                    "{bc}rate of speed {bc}{sx|gait||}"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "7",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a drinking spree {bc}{sx|binge||}"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "dxnls": [
+      "see also {dxt|go to bat for||}, {dxt|off one's own bat||}, {dxt|off the bat||}"
+    ],
+    "et": [
+      [
+        "text",
+        "Middle English, from Old English {it}batt{/it}"
+      ]
+    ],
+    "date": "before 12th century{ds||1||}",
+    "shortdef": [
+      "a stout solid stick : club",
+      "a sharp blow : stroke",
+      "a usually wooden implement used for hitting the ball in various games"
+    ]
+  },
+  {
+    "meta": {
+      "id": "bat:2",
+      "uuid": "aa117139-e047-4c0c-b2bb-b326bfd3e33b",
+      "sort": "021025000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "bat",
+        "bats",
+        "batted",
+        "batting"
+      ],
+      "offensive": false
+    },
+    "hom": 2,
+    "hwi": {
+      "hw": "bat"
+    },
+    "fl": "verb",
+    "ins": [
+      {
+        "if": "bat*ted"
+      },
+      {
+        "if": "bat*ting"
+      }
+    ],
+    "def": [
+      {
+        "vd": "transitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to strike or hit with or as if with a bat"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to advance (a base runner) by batting"
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to have a batting average of"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "3",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to discuss at length {bc}consider in detail"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      },
+      {
+        "vd": "intransitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to strike or hit a ball with a bat"
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to take one's turn at bat"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to wander aimlessly"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "13th century{ds|t|1||}",
+    "shortdef": [
+      "to strike or hit with or as if with a bat",
+      "to advance (a base runner) by batting",
+      "to have a batting average of"
+    ]
+  },
+  {
+    "meta": {
+      "id": "bat:3",
+      "uuid": "8b85e35b-9a38-4dc4-aba8-60237ffa9e03",
+      "sort": "021026000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "bat",
+        "bats"
+      ],
+      "offensive": false
+    },
+    "hom": 3,
+    "hwi": {
+      "hw": "bat"
+    },
+    "fl": "noun",
+    "ins": [
+      {
+        "il": "plural",
+        "if": "bats"
+      }
+    ],
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}any of a widely distributed order (Chiroptera) of nocturnal usually frugivorous or insectivorous flying mammals that have wings formed from four elongated digits of the forelimb covered by a cutaneous membrane and that have adequate visual capabilities but often rely on echolocation"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "dxnls": [
+      "see also {dxt|bats in the belfry|bats in the belfry|}"
+    ],
+    "et": [
+      [
+        "text",
+        "probably alteration of Middle English {it}bakke{/it}, of Scandinavian origin; akin to Old Swedish natt{it}bakka{/it} bat"
+      ]
+    ],
+    "date": "1580",
+    "shortdef": [
+      "any of a widely distributed order (Chiroptera) of nocturnal usually frugivorous or insectivorous flying mammals that have wings formed from four elongated digits of the forelimb covered by a cutaneous membrane and that have adequate visual capabilities but often rely on echolocation"
+    ]
+  },
+  {
+    "meta": {
+      "id": "bat:4",
+      "uuid": "92776933-65a8-423c-97f9-ae32c2b96153",
+      "sort": "021027000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "bat",
+        "bats",
+        "batted",
+        "batting"
+      ],
+      "offensive": false
+    },
+    "hom": 4,
+    "hwi": {
+      "hw": "bat"
+    },
+    "fl": "verb",
+    "ins": [
+      {
+        "if": "bat*ted"
+      },
+      {
+        "if": "bat*ting"
+      }
+    ],
+    "def": [
+      {
+        "vd": "transitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to wink especially in surprise or emotion "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "never {it}batted{/it} an eye"
+                      }
+                    ]
+                  ]
+                ],
+                "sdsense": {
+                  "sd": "also",
+                  "dt": [
+                    [
+                      "text",
+                      "{bc}{sx|flutter||} "
+                    ],
+                    [
+                      "vis",
+                      [
+                        {
+                          "t": "{it}batted{/it} his eyelashes"
+                        }
+                      ]
+                    ]
+                  ]
+                }
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "et": [
+      [
+        "text",
+        "probably alteration of {et_link|bate:2|bate:2}"
+      ]
+    ],
+    "date": "circa 1787",
+    "shortdef": [
+      "to wink especially in surprise or emotion; also : flutter"
+    ]
+  },
+  {
+    "meta": {
+      "id": "BAT",
+      "uuid": "16006867-631c-4724-95d3-ca1b6816ab87",
+      "sort": "021028000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "BAT"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "BAT"
+    },
+    "fl": "abbreviation",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "bachelor of arts in teaching"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "shortdef": [
+      "bachelor of arts in teaching"
+    ]
+  },
+  {
+    "meta": {
+      "id": "batt",
+      "uuid": "9eb9641d-8fd5-4405-884c-50b2f6877d26",
+      "sort": "021083000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "bat",
+        "batt",
+        "batts"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "batt",
+      "prs": [
+        {
+          "mw": "ˈbat",
+          "sound": {
+            "audio": "batt0001",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|batting|batting:1|2}"
+                  ]
+                ],
+                "sdsense": {
+                  "sd": "also",
+                  "dt": [
+                    [
+                      "text",
+                      "{bc}an often square piece of {a_link|batting}"
+                    ]
+                  ]
+                }
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "circa 1847",
+    "shortdef": [
+      "batting; also : an often square piece of batting"
+    ]
+  },
+  {
+    "meta": {
+      "id": "bat-eared fox",
+      "uuid": "6224b0a4-e64c-4c49-b05b-82876df84f28",
+      "sort": "021036000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "bat-eared fox",
+        "bat-eared foxes"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "bat-eared fox",
+      "prs": [
+        {
+          "mw": "ˈbat-ˌird-",
+          "sound": {
+            "audio": "batea01w",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a large-eared yellowish-gray fox ({it}Otocyon megalotis{/it}) that inhabits arid unforested areas of eastern and southern Africa"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1930",
+    "shortdef": [
+      "a large-eared yellowish-gray fox (Otocyon megalotis) that inhabits arid unforested areas of eastern and southern Africa"
+    ]
+  },
+  {
+    "meta": {
+      "id": "bat girl",
+      "uuid": "b292b1cc-3fcc-47ff-92ae-495cc868043c",
+      "sort": "021041000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "bat girl",
+        "bat girls"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "bat girl"
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a girl or woman employed to look after the equipment (such as bats) of a baseball team"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1937",
+    "shortdef": [
+      "a girl or woman employed to look after the equipment (such as bats) of a baseball team"
+    ]
+  },
+  {
+    "meta": {
+      "id": "bat mitzvah:1",
+      "uuid": "1bcb78b9-95c9-4927-9054-cae8abe7d123",
+      "sort": "021074000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "Bas Mitzvahs",
+        "bat mitzvah",
+        "Bat Mitzvah",
+        "Bat Mitzvahs",
+        "bas mitzvah",
+        "bas mitzvahs",
+        "Bas Mitzvah",
+        "bat mitzvahs",
+        "bath mitzvah"
+      ],
+      "offensive": false
+    },
+    "hom": 1,
+    "hwi": {
+      "hw": "bat mitz*vah",
+      "prs": [
+        {
+          "mw": "bät-ˈmits-və",
+          "sound": {
+            "audio": "batmi01w",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "vrs": [
+      {
+        "vl": "or",
+        "va": "Bat Mitzvah"
+      },
+      {
+        "vl": "or less commonly",
+        "va": "bas mitz*vah",
+        "prs": [
+          {
+            "mw": "bäs-ˈmits-və",
+            "sound": {
+              "audio": "basmi01w",
+              "ref": "c",
+              "stat": "1"
+            }
+          }
+        ]
+      },
+      {
+        "vl": "or",
+        "va": "Bas Mitzvah"
+      }
+    ],
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a Jewish girl who at 12 or more years of age assumes religious responsibilities"
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}the initiatory ceremony recognizing a girl as a bat mitzvah"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "et": [
+      [
+        "text",
+        "Hebrew {it}bath mişwāh{/it}, literally, daughter of the (divine) law"
+      ]
+    ],
+    "date": "1910{ds||1||}",
+    "shortdef": [
+      "a Jewish girl who at 12 or more years of age assumes religious responsibilities",
+      "the initiatory ceremony recognizing a girl as a bat mitzvah"
+    ]
+  },
+  {
+    "meta": {
+      "id": "bat mitzvah:2",
+      "uuid": "d4ab596b-e76e-4a30-ab09-1cdbab75fe1a",
+      "sort": "021075000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "bas mitzvah",
+        "bas mitzvahed",
+        "bas mitzvahing",
+        "bas mitzvahs",
+        "bat mitzvah",
+        "bat mitzvahed",
+        "bat mitzvahing",
+        "bat mitzvahs"
+      ],
+      "offensive": false
+    },
+    "hom": 2,
+    "hwi": {
+      "hw": "bat mitzvah"
+    },
+    "vrs": [
+      {
+        "vl": "or less commonly",
+        "va": "bas mitzvah"
+      }
+    ],
+    "fl": "verb",
+    "ins": [
+      {
+        "if": "bat mitz*vahed"
+      },
+      {
+        "il": "also",
+        "if": "bas mitz*vahed"
+      },
+      {
+        "if": "bat mitz*vah*ing"
+      },
+      {
+        "il": "also",
+        "if": "bas mitz*vah*ing"
+      }
+    ],
+    "def": [
+      {
+        "vd": "transitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to administer the ceremony of bat mitzvah to"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1949",
+    "shortdef": [
+      "to administer the ceremony of bat mitzvah to"
+    ]
+  }
+]

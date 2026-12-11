@@ -1,0 +1,98 @@
+[
+  {
+    "word_id": "spirit_3",
+    "spelling": "spirit",
+    "pos": "n.",
+    "gloss": "soul, mind, supernatural being, essence, distilled alcohol",
+    "label": "从呼吸到烈酒：spirit 的灵性之旅",
+    "sub": "一个呼吸的词，如何变成灵魂、鬼魂和烈酒。",
+    "word_level": "A",
+    "publishing_level": "FULL",
+    "card_count": 4,
+    "root_ids": [
+      "lat-spirare"
+    ],
+    "generated_at": "2026-08-15T08:07:30Z",
+    "file": "spirit_3.json"
+  },
+  {
+    "word_id": "expire_1",
+    "spelling": "expire",
+    "pos": "v.",
+    "gloss": "to die; to come to an end; to breathe out (rare)",
+    "label": "从呼出一口气到过期失效",
+    "sub": "expire 的故事：一个关于呼吸如何变成终结的词。",
+    "word_level": "A",
+    "publishing_level": "FULL",
+    "card_count": 4,
+    "root_ids": [
+      "lat-spirare"
+    ],
+    "generated_at": "2026-08-15T07:00:04Z",
+    "file": "expire_1.json"
+  },
+  {
+    "word_id": "salient_2",
+    "spelling": "salient",
+    "pos": "adj.",
+    "gloss": "most noticeable or important; projecting outward",
+    "label": "从跳跃到显著：一个会跳的词",
+    "sub": "salient 脱胎于拉丁语 salire（跳），曾指“向前跃出”，最终变成今天“最醒目、最重要”的意思。",
+    "word_level": "A",
+    "publishing_level": "FULL",
+    "card_count": 4,
+    "root_ids": [
+      "lat-salire"
+    ],
+    "generated_at": "2026-08-15T06:50:00Z",
+    "file": "salient_2.json"
+  },
+  {
+    "word_id": "spirit_2",
+    "spelling": "spirit",
+    "pos": "n.",
+    "gloss": "mind, disposition; soul, essence; supernatural being; (pl.) mood; (pl.) alcohol",
+    "label": "从呼吸到精神：spirit 的真正主角",
+    "sub": "一个词根吹出灵魂、幽灵、精神与烈酒——但今天最常用的，其实是“精神”。",
+    "word_level": "A",
+    "publishing_level": "FULL",
+    "card_count": 4,
+    "root_ids": [
+      "lat-spirare"
+    ],
+    "generated_at": "2026-08-15T06:00:00Z",
+    "file": "spirit_2.json"
+  },
+  {
+    "word_id": "salient_1",
+    "spelling": "salient",
+    "pos": "adj.",
+    "gloss": "most noticeable or important; projecting outward",
+    "label": "从跳跃到显著：一个会跳的词",
+    "sub": "salient 脱胎于拉丁语 salire（跳），曾指“向前跃出”，最终变成今天“最醒目、最重要”的意思。",
+    "word_level": "A",
+    "publishing_level": "FULL",
+    "card_count": 4,
+    "root_ids": [
+      "lat-salire"
+    ],
+    "generated_at": "2026-08-15T04:52:43Z",
+    "file": "salient_1.json"
+  },
+  {
+    "word_id": "spirit_1",
+    "spelling": "spirit",
+    "pos": "n.",
+    "gloss": "soul, mind, supernatural being, essence, alcohol",
+    "label": "从呼吸到烈酒：spirit 的四种灵魂",
+    "sub": "同一个拉丁词根，如何吹出灵魂、幽灵、精神与酒精四重含义。",
+    "word_level": "A",
+    "publishing_level": "FULL",
+    "card_count": 4,
+    "root_ids": [
+      "lat-spirare"
+    ],
+    "generated_at": "2026-08-15T04:49:06Z",
+    "file": "spirit_1.json"
+  }
+]

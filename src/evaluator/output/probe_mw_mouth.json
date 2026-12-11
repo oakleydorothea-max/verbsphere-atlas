@@ -1,0 +1,1268 @@
+[
+  {
+    "meta": {
+      "id": "mouth:1",
+      "uuid": "a9c6204b-baff-4e55-bfa0-7b94bde17630",
+      "sort": "144507000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "by mouth",
+        "every time I open my mouth",
+        "every time he opens his mouth",
+        "every time one opens one's mouth",
+        "every time she opens her mouth",
+        "every time they open their mouth",
+        "every time they open their mouths",
+        "every time we open our mouth",
+        "every time we open our mouths",
+        "every time you open your mouth",
+        "every time you open your mouths",
+        "mouth",
+        "mouthed",
+        "mouther",
+        "mouthers",
+        "mouthing",
+        "mouthlike",
+        "mouths",
+        "watch her mouth",
+        "watch his mouth",
+        "watch my mouth",
+        "watch one's mouth",
+        "watch our mouth",
+        "watch their mouth",
+        "watch your mouth"
+      ],
+      "offensive": false
+    },
+    "hom": 1,
+    "hwi": {
+      "hw": "mouth",
+      "prs": [
+        {
+          "mw": "ˈmau̇th",
+          "sound": {
+            "audio": "mouth001",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "noun",
+    "ins": [
+      {
+        "il": "plural",
+        "if": "mouths",
+        "prs": [
+          {
+            "mw": "ˈmau̇t͟hz",
+            "sound": {
+              "audio": "mouth002",
+              "ref": "c",
+              "stat": "1"
+            }
+          },
+          {
+            "l": "also",
+            "mw": "ˈmau̇z",
+            "sound": {
+              "audio": "mouse003",
+              "ref": "c",
+              "stat": "1"
+            }
+          },
+          {
+            "mw": "ˈmau̇ths",
+            "pun": ";",
+            "sound": {
+              "audio": "mouth003",
+              "ref": "c",
+              "stat": "1"
+            }
+          },
+          {
+            "l": "in synecdochic compounds like \"blabbermouths\"",
+            "mw": "ˈmau̇ths",
+            "l2": "is more frequent"
+          }
+        ]
+      }
+    ],
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}the natural opening through which food passes into the body of an animal and which in {d_link|vertebrates|vertebrate:1} is typically bounded externally by the lips and internally by the {d_link|pharynx|pharynx} and encloses the tongue, gums, and teeth "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "Don't talk with your {wi}mouth{/wi} full."
+                      },
+                      {
+                        "t": "wiped his {wi}mouth{/wi} after eating {gloss}=wiped his lips and the surrounding area{/gloss}"
+                      },
+                      {
+                        "t": "The medication is taken {phrase}by mouth{/phrase}."
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|grimace||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "made a {wi}mouth{/wi}"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "c",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}an individual requiring food "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "had too many {wi}mouths{/wi} to feed"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|voice||}, {sx|speech||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "finally gave {wi}mouth{/wi} to her feelings"
+                      },
+                      {
+                        "t": "He says something stupid {phrase}every time he opens his mouth{/phrase}. {gloss}=every time he speaks{/gloss}"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|mouthpiece||3a} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "… he is the {wi}mouth{/wi} … of the House in its relations with the Crown …",
+                        "aq": {
+                          "auth": "T. E. May"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "pseq",
+              [
+                [
+                  "sense",
+                  {
+                    "sn": "c (1)",
+                    "dt": [
+                      [
+                        "text",
+                        "{bc}a tendency to excessive talk "
+                      ],
+                      [
+                        "vis",
+                        [
+                          {
+                            "t": "He is not all {wi}mouth{/wi}. … He gets results.",
+                            "aq": {
+                              "source": "{it}Time{/it}"
+                            }
+                          }
+                        ]
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "sense",
+                  {
+                    "sn": "(2)",
+                    "dt": [
+                      [
+                        "text",
+                        "{bc}saucy or disrespectful language {bc}{sx|impudence||} "
+                      ],
+                      [
+                        "vis",
+                        [
+                          {
+                            "t": "Just don't take any {wi}mouth{/wi} from him.",
+                            "aq": {
+                              "auth": "Jackson Burgess"
+                            }
+                          }
+                        ]
+                      ]
+                    ]
+                  }
+                ],
+                [
+                  "sense",
+                  {
+                    "sn": "(3)",
+                    "dt": [
+                      [
+                        "text",
+                        "{bc}an unpleasant or offensive way of talking "
+                      ],
+                      [
+                        "vis",
+                        [
+                          {
+                            "t": "has quite a {wi}mouth{/wi} on him"
+                          },
+                          {
+                            "t": "told her to {phrase}watch her mouth{/phrase} {gloss}=to not use offensive language or say offensive things{/gloss}"
+                          }
+                        ]
+                      ],
+                      [
+                        "text",
+                        " {dx}see also {dxt|blabbermouth||}, {dxt|loudmouth||}, {dxt|motormouth||}{/dx}"
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "bs",
+              {
+                "sense": {
+                  "sn": "3",
+                  "dt": [
+                    [
+                      "text",
+                      "{bc}something that resembles a mouth especially in affording entrance or exit: such as"
+                    ]
+                  ]
+                }
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}the place where a stream or river enters a larger body of water"
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}the surface opening of an underground cavity {dx_def}see {dxt|cavity||1}{/dx_def} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "the {wi}mouth{/wi} of a well/cave"
+                      },
+                      {
+                        "t": "the {wi}mouth{/wi} of a volcano"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "c",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}the opening of a container "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "the {wi}mouth{/wi} of a bottle"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "d",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}an opening in the side of an organ flue pipe"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "uros": [
+      {
+        "ure": "mouth*like",
+        "prs": [
+          {
+            "mw": "ˈmau̇th-ˌlīk",
+            "sound": {
+              "audio": "mouth004",
+              "ref": "c",
+              "stat": "1"
+            }
+          }
+        ],
+        "fl": "adjective"
+      }
+    ],
+    "dxnls": [
+      "see also {dxt|from the horse's mouth||}, {dxt|put one's foot in one's mouth||}, {dxt|run one's mouth||}, {dxt|to have a big mouth||}"
+    ],
+    "et": [
+      [
+        "text",
+        "Middle English, going back to Old English {it}mūþ,{/it} going back to Germanic {it}*munþa-{/it} (whence also Old Frisian {it}mūth, mund{/it} \"mouth,\" Old Saxon {it}mūth,{/it} Middle Dutch {it}mont,{/it} Old High German {it}munt,{/it} Old Icelandic {it}munnr,{/it} Gothic {it}munþs{/it}), going back to dialectal Indo-European {it}*mn̥t-,{/it} whence also Welsh {it}mant{/it} \"mouth, jaw, mandible,\" Latin {it}mentum{/it} \"chin\""
+      ],
+      [
+        "et_snote",
+        [
+          [
+            "t",
+            "This etymon is limited to Celtic, Italic, and Germanic, though a relation with Hittite {it}mēni-, mēna-{/it} \"face, cheek\" has also been suggested. The form {it}*mn̥t-{/it} has been taken as a verbal adjective of the base {it}*men-{/it} (or {it}*min-{/it}) seen in Latin {it}ēminēre{/it} \"to stick out, protrude,\" but apparently nowhere else in Indo-European (see {et_link|minatory|minatory})."
+          ]
+        ]
+      ]
+    ],
+    "date": "before 12th century{ds||1|a|}",
+    "shortdef": [
+      "the natural opening through which food passes into the body of an animal and which in vertebrates is typically bounded externally by the lips and internally by the pharynx and encloses the tongue, gums, and teeth",
+      "grimace",
+      "an individual requiring food"
+    ]
+  },
+  {
+    "meta": {
+      "id": "mouth:2",
+      "uuid": "9371d354-c345-4bf3-a12a-a34aa9a1d449",
+      "sort": "144508000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "mouth",
+        "mouther",
+        "mouthers"
+      ],
+      "offensive": false
+    },
+    "hom": 2,
+    "hwi": {
+      "hw": "mouth",
+      "prs": [
+        {
+          "mw": "ˈmau̇t͟h",
+          "sound": {
+            "audio": "mouth005",
+            "ref": "c",
+            "stat": "1"
+          }
+        },
+        {
+          "l": "also",
+          "mw": "ˈmau̇th",
+          "sound": {
+            "audio": "mouth001",
+            "ref": "c",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "verb",
+    "ins": [
+      {
+        "if": "mouthed"
+      },
+      {
+        "if": "mouth*ing"
+      },
+      {
+        "if": "mouths"
+      }
+    ],
+    "def": [
+      {
+        "vd": "transitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|speak||}, {sx|pronounce||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "The admonition, so glibly {wi}mouthed{/wi} by so many people …",
+                        "aq": {
+                          "auth": "Edna Ferber"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to utter bombastically {bc}{sx|declaim||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "… had departed, wrathful, {wi}mouthing{/wi} declarations of war.",
+                        "aq": {
+                          "auth": "P. G. Wodehouse"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "c",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to repeat without comprehension or sincerity "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "always {wi}mouthing{/wi} platitudes"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "d",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to form soundlessly with the lips "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "the librarian {wi}mouthed{/wi} the word \"quiet\""
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "e",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to utter indistinctly {bc}{sx|mumble||} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "{wi}mouthed{/wi} his words"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to take into the mouth"
+                  ]
+                ],
+                "sdsense": {
+                  "sd": "especially",
+                  "dt": [
+                    [
+                      "text",
+                      "{bc}{sx|eat||}"
+                    ]
+                  ]
+                }
+              }
+            ]
+          ]
+        ]
+      },
+      {
+        "vd": "intransitive verb",
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to talk pompously {bc}{sx|rant||} "
+                  ],
+                  [
+                    "uns",
+                    [
+                      [
+                        [
+                          "text",
+                          "often used with {it}off{/it} "
+                        ],
+                        [
+                          "vis",
+                          [
+                            {
+                              "t": "She's always {wi}mouthing{/wi} off about how much better she could run the company."
+                            }
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to talk insolently or impudently "
+                  ],
+                  [
+                    "uns",
+                    [
+                      [
+                        [
+                          "text",
+                          "usually used with {it}off{/it} "
+                        ],
+                        [
+                          "vis",
+                          [
+                            {
+                              "t": "got in trouble for {wi}mouthing{/wi} off to the teacher"
+                            }
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to move the mouth especially so as to make faces"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "uros": [
+      {
+        "ure": "mouth*er",
+        "fl": "noun"
+      }
+    ],
+    "et": [
+      [
+        "text",
+        "Middle English {it}mouthen,{/it} derivative of {it}mouth{/it} {et_link|mouth:1|mouth:1}"
+      ]
+    ],
+    "date": "14th century{ds|t|1|a|}",
+    "shortdef": [
+      "speak, pronounce",
+      "to utter bombastically : declaim",
+      "to repeat without comprehension or sincerity"
+    ]
+  },
+  {
+    "meta": {
+      "id": "mouth breather",
+      "uuid": "6b4380a0-5361-4bbd-8b02-b58e7e01679f",
+      "sort": "144508500",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "mouth breather",
+        "mouth breathers",
+        "mouth-breather",
+        "mouth-breathers",
+        "mouthbreather",
+        "mouthbreathers"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "mouth breather"
+    },
+    "vrs": [
+      {
+        "vl": "or",
+        "va": "mouth-breath*er",
+        "prs": [
+          {
+            "mw": "ˈmau̇t͟h-ˌbrē-t͟hər",
+            "sound": {
+              "audio": "mouth01m",
+              "ref": "m",
+              "stat": "1"
+            }
+          }
+        ]
+      },
+      {
+        "vl": "or less commonly",
+        "va": "mouth*breath*er"
+      }
+    ],
+    "fl": "noun",
+    "ins": [
+      {
+        "il": "plural",
+        "if": "mouth breathers"
+      },
+      {
+        "il": "or",
+        "if": "mouth-breath*ers"
+      },
+      {
+        "il": "also",
+        "if": "mouth*breath*ers"
+      }
+    ],
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a person who breathes mostly through the mouth rather than the nose "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "He suffered from a deviated septum and was a chronic {wi}mouth breather{/wi}.",
+                        "aq": {
+                          "auth": "Michael Chabon"
+                        }
+                      },
+                      {
+                        "t": "Estimates on the number of people who are {wi}mouth-breathers{/wi} vary. However, according to sleep expert James Nestor … as many as half of the population are affected.",
+                        "aq": {
+                          "auth": "Luke Chafer"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2",
+                "sls": [
+                  "slang"
+                ],
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a crude, stupid person "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "… a {wi}mouth breather{/wi} with ugly glasses and greasy flat hair …",
+                        "aq": {
+                          "auth": "Owen Gleiberman"
+                        }
+                      },
+                      {
+                        "t": "The plane is muggy and crowded. I'm next to a {wi}mouthbreather{/wi} playing some … game on his iPad with the volume all the way up.",
+                        "aq": {
+                          "auth": "John Caleb Grenn"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1877{ds||1||}",
+    "shortdef": [
+      "a person who breathes mostly through the mouth rather than the nose",
+      "a crude, stupid person"
+    ]
+  },
+  {
+    "meta": {
+      "id": "mouth guard",
+      "uuid": "e8b1fdeb-cce7-4ea1-8322-ddea722fd1a9",
+      "sort": "144512500",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "mouth guard",
+        "mouth guards",
+        "mouthguard",
+        "mouthguards"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "mouth guard"
+    },
+    "vrs": [
+      {
+        "vl": "or",
+        "va": "mouth*guard",
+        "prs": [
+          {
+            "mw": "ˈmau̇th-ˌgärd",
+            "sound": {
+              "audio": "mouthguard",
+              "ref": "owl",
+              "stat": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "fl": "noun",
+    "ins": [
+      {
+        "il": "plural",
+        "if": "mouth guards"
+      },
+      {
+        "il": "or",
+        "if": "mouth*guards"
+      }
+    ],
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "sn": "1",
+                "sls": [
+                  "sports"
+                ],
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a protective typically plastic device placed inside the mouth that covers the teeth and gums and often the lips and is worn especially during a contact sport (such as football, hockey, or boxing) to prevent injuries to the mouth or teeth "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "Clamping down on his blue {wi}mouth guard{/wi}, he patrolled the area in front of the Virginia goal with the swagger and menace of a middle linebacker.",
+                        "aq": {
+                          "auth": "John Walters"
+                        }
+                      },
+                      {
+                        "t": "Although the NBA does not mandate {wi}mouthguards{/wi}, many stars, including [Stephen] Curry, wear them voluntarily to prevent dental injuries.",
+                        "aq": {
+                          "auth": "Aidin Vaziri"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              "sense",
+              {
+                "sn": "2 a",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a removable dental appliance that covers the upper or lower teeth and is worn typically at night to minimize the negative effects of various oral issues (such as {d_link|bruxism|bruxism}) "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "… {wi}mouth guards{/wi} are not designed to prevent clenching or grinding, but they do redistribute the forces exerted while grinding and thus help protect teeth.",
+                        "aq": {
+                          "source": "{it}UC Berkeley Wellness Letter{/it}"
+                        }
+                      }
+                    ]
+                  ],
+                  [
+                    "ca",
+                    {
+                      "intro": "called also",
+                      "cats": [
+                        {
+                          "cat": "night guard"
+                        }
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ],
+            [
+              "sense",
+              {
+                "sn": "b",
+                "dt": [
+                  [
+                    "text",
+                    "{bc}a similar device that prevents airway obstruction to treat snoring or {d_link|sleep apnea|sleep apnea} "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "You may be a candidate for an oral appliance, fitted by a dentist experienced in treating sleep apnea. It's a {wi}mouthguard{/wi} that repositions the lower jaw, tongue and uvula …",
+                        "aq": {
+                          "source": "{it}The Toronto Star{/it}"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1936{ds||1||}",
+    "shortdef": [
+      "a protective typically plastic device placed inside the mouth that covers the teeth and gums and often the lips and is worn especially during a contact sport (such as football, hockey, or boxing) to prevent injuries to the mouth or teeth",
+      "a removable dental appliance that covers the upper or lower teeth and is worn typically at night to minimize the negative effects of various oral issues (such as bruxism) —called also night guard",
+      "a similar device that prevents airway obstruction to treat snoring or sleep apnea"
+    ]
+  },
+  {
+    "meta": {
+      "id": "mouth harp",
+      "uuid": "e176a7f1-8cc3-4179-b7d0-e0dfb16a741a",
+      "sort": "144513000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "mouth harp",
+        "mouth harps",
+        "mouth organ"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "mouth harp"
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|harmonica||1}"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1892",
+    "shortdef": [
+      "harmonica"
+    ]
+  },
+  {
+    "meta": {
+      "id": "mouth hook",
+      "uuid": "4e033ce9-e98d-404d-8cf4-8815c9c3d6fa",
+      "sort": "144514000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "mouth hook",
+        "mouth hooks"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "mouth hook"
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}one of a pair of hooked larval mouthparts of some dipteran flies that function as jaws"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1935",
+    "shortdef": [
+      "one of a pair of hooked larval mouthparts of some dipteran flies that function as jaws"
+    ]
+  },
+  {
+    "meta": {
+      "id": "mouth organ",
+      "uuid": "ca4a4b3f-a670-4354-be66-2f0639a2d448",
+      "sort": "144515000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "mouth organ",
+        "mouth organs"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "mouth organ"
+    },
+    "fl": "noun",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}{sx|harmonica||1}"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1847",
+    "shortdef": [
+      "harmonica"
+    ]
+  },
+  {
+    "meta": {
+      "id": "mouth-to-mouth",
+      "uuid": "1410ed2a-95f1-429c-8dbe-5cab0d6c5373",
+      "sort": "144518000",
+      "src": "collegiate",
+      "section": "alpha",
+      "stems": [
+        "mouth-to-mouth"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "mouth-to-mouth",
+      "prs": [
+        {
+          "mw": "ˈmau̇th-tü-ˈmau̇th",
+          "sound": {
+            "audio": "mouth-to-mouth",
+            "ref": "owl",
+            "stat": "1"
+          }
+        }
+      ]
+    },
+    "fl": "adjective",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}of, relating to, or being a method of artificial respiration in which the rescuer's mouth is placed tightly over the victim's mouth in order to force air into the victim's lungs by blowing forcefully enough every few seconds to inflate them"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "date": "1909",
+    "shortdef": [
+      "of, relating to, or being a method of artificial respiration in which the rescuer's mouth is placed tightly over the victim's mouth in order to force air into the victim's lungs by blowing forcefully enough every few seconds to inflate them"
+    ]
+  },
+  {
+    "meta": {
+      "id": "mouth off",
+      "uuid": "d7b707fe-3992-4fa0-b169-802ebd95309e",
+      "sort": "360402000",
+      "src": "ld",
+      "section": "idioms",
+      "stems": [
+        "mouth off",
+        "mouthed off",
+        "mouthing off",
+        "mouths off"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "mouth off"
+    },
+    "fl": "verb",
+    "ins": [
+      {
+        "if": "mouthed off"
+      },
+      {
+        "if": "mouth*ing off"
+      },
+      {
+        "if": "mouths off"
+      }
+    ],
+    "def": [
+      {
+        "sls": [
+          "informal"
+        ],
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}to talk in a loud, unpleasant, or rude way "
+                  ],
+                  [
+                    "vis",
+                    [
+                      {
+                        "t": "He got in trouble again for {it}mouthing off{/it} to his teacher."
+                      },
+                      {
+                        "t": "She's always {it}mouthing off{/it} about how much better she could run the company herself."
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "shortdef": [
+      "to talk in a loud, unpleasant, or rude way"
+    ]
+  },
+  {
+    "meta": {
+      "id": "mouth of the river",
+      "uuid": "10cebc77-50fa-461d-94eb-dcf61f5ecbf5",
+      "sort": "360403000",
+      "src": "ld",
+      "section": "idioms",
+      "stems": [
+        "mouth of the river"
+      ],
+      "offensive": false
+    },
+    "hwi": {
+      "hw": "mouth of the river"
+    },
+    "fl": "noun phrase",
+    "def": [
+      {
+        "sseq": [
+          [
+            [
+              "sense",
+              {
+                "dt": [
+                  [
+                    "text",
+                    "{bc}the place where the river enters the ocean"
+                  ]
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    ],
+    "shortdef": [
+      "the place where the river enters the ocean"
+    ]
+  }
+]

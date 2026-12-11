@@ -1,0 +1,35 @@
+{
+  "schema_version": "6.1",
+  "root_id": "lat-salire",
+  "root_form": "salire",
+  "root_gloss": "to jump, leap",
+  "root_language": "Latin",
+  "root_language_code": "lat",
+  "root_pie": "*sel-",
+  "root_pie_gloss": "to spring, jump",
+  "notes": "Latin salire 'to jump, leap' descends from PIE *sel- 'to spring' (via a zero-grade + -i- form). Cognates include Greek hallomai 'I leap'.",
+  "shared_upstream": [
+    {
+      "node_id": "ine-pro-sel",
+      "language": "PIE",
+      "lang_code": "ine-pro",
+      "time_period": "~ 4000–2500 BCE",
+      "word_form": "*sel-",
+      "meaning": "to spring, jump",
+      "derivation_type": "ORIGIN",
+      "source_confidence": "RECONSTRUCTED",
+      "first_attested": null
+    },
+    {
+      "node_id": "lat-salire",
+      "language": "Latin",
+      "lang_code": "lat",
+      "time_period": "~ 1st century BCE",
+      "word_form": "salire",
+      "meaning": "to jump, leap",
+      "derivation_type": "INHERITED",
+      "source_confidence": "ATTESTED",
+      "first_attested": "~ 1st century BCE"
+    }
+  ]
+}

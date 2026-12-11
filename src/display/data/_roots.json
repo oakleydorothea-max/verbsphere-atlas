@@ -1,0 +1,59 @@
+{
+  "lat-salire": {
+    "root_id": "lat-salire",
+    "root_form": "salire",
+    "root_gloss": "to jump, leap",
+    "root_language": "Latin",
+    "root_language_code": "lat",
+    "root_pie": "*sel-",
+    "root_pie_gloss": "to spring, jump",
+    "shared_upstream": [
+      {
+        "node_id": "ine-pro-sel",
+        "language": "PIE",
+        "lang_code": "ine-pro",
+        "time_period": "~ 4000–2500 BCE",
+        "word_form": "*sel-",
+        "meaning": "to spring, jump",
+        "derivation_type": "ORIGIN",
+        "source_confidence": "RECONSTRUCTED",
+        "first_attested": null
+      },
+      {
+        "node_id": "lat-salire",
+        "language": "Latin",
+        "lang_code": "lat",
+        "time_period": "~ 1st century BCE",
+        "word_form": "salire",
+        "meaning": "to jump, leap",
+        "derivation_type": "INHERITED",
+        "source_confidence": "ATTESTED",
+        "first_attested": "~ 1st century BCE"
+      }
+    ],
+    "notes": "Latin salire 'to jump, leap' descends from PIE *sel- 'to spring' (via a zero-grade + -i- form). Cognates include Greek hallomai 'I leap'."
+  },
+  "lat-spirare": {
+    "root_id": "lat-spirare",
+    "root_form": "spirare",
+    "root_gloss": "to breathe, blow",
+    "root_language": "Latin",
+    "root_language_code": "lat",
+    "root_pie": null,
+    "root_pie_gloss": null,
+    "shared_upstream": [
+      {
+        "node_id": "lat-spirare",
+        "language": "Latin",
+        "lang_code": "lat",
+        "time_period": "~ 1st century BCE",
+        "word_form": "spirare",
+        "meaning": "to breathe, blow",
+        "derivation_type": "ORIGIN",
+        "source_confidence": "ATTESTED",
+        "first_attested": "~ 1st century BCE"
+      }
+    ],
+    "notes": "Latin spirare 'to breathe, blow' has no secure PIE ancestor. de Vaan (2008) treats it as likely onomatopoeic (imitative of breathing/whistling), so no reconstruction is given. root_pie is null as the honest default rather than a guessed form."
+  }
+}

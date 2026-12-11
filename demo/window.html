@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>window — VerbSphere reconstruction</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f2ece0'/%3E%3Cpath d='M9 22 L16 10 L23 22' stroke='%23a94a2b' stroke-width='2.2' fill='none' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='10' r='2.6' fill='%232b6f69'/%3E%3Ccircle cx='9' cy='22' r='2.6' fill='%236a55a3'/%3E%3Ccircle cx='23' cy='22' r='2.6' fill='%23a4802a'/%3E%3C/svg%3E">
+<style>/* VerbSphere · 论文版（学术版）样式
+   形状借自一套学术论文版式（parchment 羊皮纸主题），
+   配色与字号为本项目自定。零外部依赖：不引 Google Fonts，只用系统衬线字体。 */
+
+:root{
+  --page:#f2ece0; --surface:#fffdf8; --surface2:#f8f2e6; --surface3:#efe7d8;
+  --fg:#1d1b17; --fg-soft:#4a453d; --muted:#7d766a;
+  --rule:#ded4c1; --rule-soft:#eae1d0;
+  --accent:#9c3d1c; --accent-2:#1f5f59; --accent-soft:#f5e3d9;
+  --shadow:0 1px 2px rgba(60,42,15,.07), 0 10px 34px rgba(60,42,15,.06);
+  --font-body:Georgia,'Times New Roman','Songti SC',serif;
+  --font-ui:system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:ui-monospace,Menlo,Consolas,monospace;
+  --e-G:#a94a2b; --e-M:#2b6f69; --e-B:#6a55a3; --e-C:#a4802a; --e-S:#28619f; --e-P:#8b8474;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--page);color:var(--fg);font-family:var(--font-body);
+     font-size:16.5px;line-height:1.72;-webkit-font-smoothing:antialiased}
+
+/* ── 布局：左侧目录 + 正文 ── */
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:0;max-width:1500px;margin:0 auto}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+     padding:26px 18px 40px;border-right:1px solid var(--rule);font-family:var(--font-ui)}
+.toc h2{font-family:var(--font-ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+        color:var(--muted);margin:0 0 12px}
+.toc a{display:block;color:var(--fg-soft);text-decoration:none;font-size:13.5px;
+       padding:4px 8px;border-radius:6px;line-height:1.4}
+.toc a:hover{background:var(--surface2);color:var(--accent)}
+.toc a.sub{padding-left:22px;font-size:12.5px;color:var(--muted)}
+.toc a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+article{padding:44px 56px 120px;min-width:0}
+
+/* ── 页头 ── */
+.lead{margin-bottom:34px;padding-bottom:26px;border-bottom:2px solid var(--rule)}
+.eyebrow{font-family:var(--font-ui);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+         color:var(--muted);margin-bottom:10px}
+h1{font-size:2.35rem;line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+h1 .w{font-style:italic;color:var(--accent)}
+.meta{font-family:var(--font-ui);font-size:12.5px;color:var(--muted);
+      display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px}
+.meta b{color:var(--fg-soft);font-weight:600}
+
+/* ── 摘要 ── */
+.abstract{background:var(--surface);border:1px solid var(--rule);border-left:4px solid var(--accent);
+          border-radius:10px;padding:20px 24px;margin:26px 0 8px;box-shadow:var(--shadow)}
+.abstract .cap{font-family:var(--font-ui);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+               color:var(--accent);margin-bottom:8px}
+.abstract p{margin:0;font-size:15.5px;color:var(--fg-soft);text-align:justify;line-height:1.72}
+.abstract p + p{margin-top:11px;text-indent:1.6em}
+
+/* ── 正文 ── */
+h2{font-size:1.5rem;margin:52px 0 14px;padding-top:10px;border-top:1px solid var(--rule-soft);letter-spacing:-.01em}
+h2 .num{font-family:var(--font-ui);font-size:.62em;color:var(--accent);letter-spacing:.06em;
+        display:block;margin-bottom:4px;font-weight:700}
+h3{font-size:1.12rem;margin:30px 0 10px;color:var(--fg)}
+h4{font-size:1rem;margin:22px 0 8px;color:var(--fg-soft)}
+p{margin:0 0 15px;text-align:justify;hyphens:auto;text-indent:1.6em;line-height:1.78}
+h2 + p,h3 + p,h4 + p,.abstract p,li p,td p,blockquote p{text-indent:0}
+ul,ol{margin:0 0 16px;padding-left:26px}
+li{margin:0 0 7px}
+strong{color:var(--fg);font-weight:700}
+em{font-style:italic}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface2);
+     padding:1px 5px;border-radius:4px;border:1px solid var(--rule-soft)}
+pre{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;
+    overflow-x:auto;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:var(--fg-soft)}
+pre code{background:none;border:0;padding:0;font-size:inherit}
+blockquote{margin:0 0 16px;padding:10px 18px;border-left:3px solid var(--accent-2);
+           background:var(--surface2);border-radius:0 8px 8px 0;color:var(--fg-soft);font-size:15px}
+blockquote p{margin:0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+a:hover{border-bottom-color:var(--accent)}
+
+/* ── 表格 ── */
+.tbl{overflow-x:auto;margin:0 0 20px;border:1px solid var(--rule);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-family:var(--font-ui)}
+th{text-align:left;background:var(--surface3);color:var(--fg);font-weight:600;
+   padding:9px 12px;border-bottom:1px solid var(--rule);white-space:nowrap;
+   position:sticky;top:0;font-size:12.5px}
+td{padding:8px 12px;border-bottom:1px solid var(--rule-soft);vertical-align:top;color:var(--fg-soft)}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:var(--surface2)}
+td code{white-space:nowrap}
+
+/* ── 图 ── */
+.figure{margin:24px 0 30px;background:var(--surface);border:1px solid var(--rule);
+        border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.figure .cap{font-family:var(--font-ui);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+             color:var(--muted);margin-bottom:12px}
+.figure svg{display:block;height:auto;width:100%;max-width:1126px}
+.figscroll{overflow-x:auto;padding-bottom:8px}
+.swipe{display:none;font-family:var(--font-ui);font-size:11.5px;color:var(--muted);
+       letter-spacing:.08em;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-family:var(--font-ui);font-size:12px}
+.legend span{display:flex;align-items:center;gap:6px;color:var(--fg-soft)}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+
+/* ── 页脚 ── */
+.foot{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);
+      font-family:var(--font-ui);font-size:12px;color:var(--muted)}
+
+/* 打印 / 导出 PDF：图缩到页宽，别被裁掉 */
+@media print{
+  .figscroll{overflow:visible}
+  .figscroll svg{width:100%!important;height:auto!important;max-width:100%}
+  .toc{display:none}
+  .wrap{grid-template-columns:1fr}
+  article{padding:0}
+  h2{break-after:avoid}
+  .figure,.abstract,table{break-inside:avoid}
+}
+
+/* ── 窄屏 ── */
+@media(max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  .toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);
+       padding:16px 18px;max-height:none}
+  .toc a{display:none}
+  .toc.open a{display:block}
+  .toc h2{cursor:pointer;margin:0}
+  article{padding:24px 20px 80px}
+  h1{font-size:1.7rem}
+  body{font-size:16px}
+}
+
+/* 窄屏下图缩到全宽会小到看不清 → 保持原尺寸，横向滑动，并给一行提示 */
+@media(max-width:700px){
+  .figscroll svg{max-width:none;width:auto}
+  .swipe{display:block}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" id="toc">
+<h2 id="tocToggle">目录 · Contents</h2>
+<a href="#sec1" data-id="sec1" class="">§1 The object of reconstruction</a><a href="#sec2" data-id="sec2" class="">§2 Evidence, scope, and degrees of certainty</a><a href="#sec3" data-id="sec3" class="">§3 Earliest reconstructible ancestor: PIE h₂weh₁- &#x27;to blow&#x27; and PIE h₃ekʷ- &#x27;to see&#x27; (the two roots of the compound etymon ON vindauga)</a><a href="#sec4" data-id="sec4" class="">§4–8 Derivational &amp; transmission chain</a><a href="#sec5" data-id="sec5" class="">§5 Cross-disciplinary interface</a><a href="#sTheLatinscri5" data-id="sTheLatinscri5" class="sub">The Latin scriptural and ecclesiastical station: fenestra and the windows of heaven</a><a href="#sThearchitect5" data-id="sThearchitect5" class="sub">The architectural, glazing and fiscal register</a><a href="#sTheperceptua5" data-id="sTheperceptua5" class="sub">The perceptual and philosophical topos: the eyes as windows</a><a href="#sTheanatomica5" data-id="sTheanatomica5" class="sub">The anatomical and medical station: fenestra ovalis and radiological windowing</a><a href="#sThecomputing5" data-id="sThecomputing5" class="sub">The computing and signal-processing register</a><a href="#sec6" data-id="sec6" class="">§7 Borrowing &amp; transmission</a><a href="#sec7" data-id="sec7" class="">§9 Semantic trajectory</a><a href="#sec8" data-id="sec8" class="">§10 Phonological &amp; orthographic development</a><a href="#sec9" data-id="sec9" class="">§11 Formal network model</a><a href="#s111Nodeinven9" data-id="s111Nodeinven9" class="sub">§11.1 Node inventory</a><a href="#s112Edgetypes9" data-id="s112Edgetypes9" class="sub">§11.2 Edge types used</a><a href="#s113Edgelist9" data-id="s113Edgelist9" class="sub">§11.3 Edge list</a><a href="#s114Graphcomp9" data-id="s114Graphcomp9" class="sub">§11.4 Graph (computed from the edge list — no model participation)</a><a href="#s115Centralit9" data-id="s115Centralit9" class="sub">§11.5 Centrality and paths (computed, reproducible)</a><a href="#sec10" data-id="sec10" class="">§12 Collateral family</a><a href="#sec11" data-id="sec11" class="">§13 Hypotheses</a><a href="#sH1TheMiddleL11" data-id="sH1TheMiddleL11" class="sub">H1 — The Middle Low German (Hanseatic) co-channel in the transmission of windowe</a><a href="#sH2OldEnglish11" data-id="sH2OldEnglish11" class="sub">H2 — Old English windēage as an independent native formation</a><a href="#sH3Theexocent11" data-id="sH3Theexocent11" class="sub">H3 — The exocentric body-part schema as a systematic architectural mapping</a><a href="#sH4Whetherthe11" data-id="sH4Whetherthe11" class="sub">H4 — Whether the glazed sense was borrowed ready-made or developed in English</a><a href="#sH5Thetempora11" data-id="sH5Thetempora11" class="sub">H5 — The temporal &#x27;window&#x27; as a technical-register innovation of the twentieth century</a><a href="#sH6Thegraphic11" data-id="sH6Thegraphic11" class="sub">H6 — The graphical-interface window as a deliberate coinage within an explicit desktop metaphor</a><a href="#sH7Irishfuinn11" data-id="sH7Irishfuinn11" class="sub">H7 — Irish fuinneog as a direct Viking-age loan from Old Norse</a><a href="#sH8Thepaneofg11" data-id="sH8Thepaneofg11" class="sub">H8 — The &#x27;pane of glass&#x27; sense as a late, post-medieval development</a><a href="#sH9Atwostageg11" data-id="sH9Atwostageg11" class="sub">H9 — A two-stage, geographically ordered replacement of the native and Latin aperture terms</a><a href="#sH10Theeyesar11" data-id="sH10Theeyesar11" class="sub">H10 — The &#x27;eyes are the windows of the soul&#x27; topos entering English through French moralist prose</a><a href="#sec12" data-id="sec12" class="">§13a Rejected hypotheses</a><a href="#sec13" data-id="sec13" class="">§14 Conclusion</a>
+</nav>
+<article>
+<div class="lead">
+  <div class="eyebrow">VerbSphere · Atlas · 论文版</div>
+  <h1><span class="w">window</span> — a reconstruction</h1>
+  <div class="meta"><span>词 <b>window · noun</b></span><span>schema <b>0.3</b></span><span>prompt <b>GENERATION-PROMPT-v0.3</b></span><span>生成于 <b>2026-12-11 10:43:34</b></span><span>规模 <b>47 节点 · 56 边 · 10 假设 · 8 被否</b></span></div>
+</div>
+<div class="abstract"><div class="cap">Abstract · 摘要</div><p>English *window* is a borrowed compound, and its history can be told in full only by keeping the two constituent stems, the act of composition, the act of borrowing, and the subsequent semantic stratification apart. The first constituent descends from PIE *h₂weh₁- &#x27;to blow&#x27; through the participial formation *h₂wéh₁n̥ts, PGmc *windaz and Old Norse *vindr*, with Latin *ventus*, Sanskrit *vāta-* and Hittite *ḫūwant-* anchoring the reconstruction and the Hittite form warranting the laryngeal.</p><p>The second descends from PIE *h₃ekʷ- &#x27;to see&#x27; through the dual formation *h₃ókʷih₁, PGmc *augō and Old Norse *auga*, with Greek ὄσσε, Latin *oculus* and Sanskrit *ákṣi-* as the cognate set; the dual is neutralized in Germanic, and Greek alone preserves it. The two stems meet in Old Norse *vindauga*, an exocentric (bahuvrihi) compound literally &#x27;wind-eye&#x27;, naming the unglazed aperture by the wind that passes through it and by its being the building&#x27;s &#x27;eye&#x27;, and instantiating the productive Germanic body-part compound schema.</p><p>English does not inherit this word: the hereditary reflex of Old English *ēage* is *eye*, so native descent would have yielded a *windeye*-type form, not *windowe*, and the vowel of the Middle English noun is the regular adaptation of the Norse diphthong. The transmission is multi-channel rather than linear — a direct Norse loan of the Danelaw period supplies the modern word; Middle Low German *windoge* may have reinforced or paralleled it, with the relative contribution uncertain; the Latin channel, through the Old English learned borrowing *fenester*, supplied a displaced competitor and later a separate technical stratum; and a calque channel supplied the scriptural &#x27;windows of heaven&#x27;, which carries a Latin image on a Norse-derived word.</p><p>The semantic trajectory is resolved into seven independently attestable stages, each with a named mechanism: exocentric compound lexicalization (aperture), part-for-whole metonymy (glazed window), invited inference (openable sash), container-for-contained metonymy (pane), functional metonymy (shop display), conceptual metaphor within the desktop model (computer window), and spatial-to-temporal metaphor (window of opportunity, launch window).</p><p>The formal history is rule-governed at every step — loanword substitution, checked-syllable retention of short *i*, Middle English schwa loss, the GOAT reflex of the Middle English diphthong with its British and American split, post-tonic reduction — and the conservative spelling stands in real tension with the reduced pronunciation of compounds. Specialized registers are treated as ordered stations: the Latin scriptural and ecclesiastical, the architectural, glazing and fiscal, the perceptual topos of the eyes as windows of the soul, the anatomical and radiological, and the computing and signal-processing.</p><p>The collateral family records that cognation and translation run on separate tracks: English *window* and German *Fenster* translate each other without being cognate, while English *window* and Swedish *vindöga* are cognate although the ordinary Swedish word is *fönster*. Ten hypotheses are advanced, each with a stated evidence source and a stated refuting pattern, and eight competing accounts — native descent, Latin ancestry, *wind-door* folk etymology, reversed Norse chronology, English-to-Norse direction, a biblical source for the topos, a German calque for the computing sense, and a pane-first original sense — are rejected on stated grounds.</p><p>Unresolved points are recorded rather than smoothed over: the status of Old English *windēage*, the relation of Middle Low German *windoge*, the exact Vulgate witness for the *fenestrae caeli* collocation, the date of the glazed sense relative to the borrowing, and the transmission route of the perceptual topos. The backbone root carries its own falsification condition; the article&#x27;s contribution is the exhaustiveness of the stratification, not a verdict on any single link.</p></div>
+<h2 id="sec1"><span class="num">§1</span>The object of reconstruction</h2>
+<p>The object of reconstruction is not merely the modern English noun window as a isolated lexeme, but the historical compound whose two constituents are independently reconstructible: Old Norse vindauga, literally 'wind-eye', formed from vindr 'wind' and auga 'eye'. The reconstruction therefore has two formal backbones that converge in the Old Norse compound. The first backbone runs from the Proto-Indo-European root <em>h₂weh₁- 'to blow' through the participial formation </em>h₂wéh₁n̥ts and Proto-Germanic <em>windaz to Old Norse vindr. The second runs from the Proto-Indo-European root </em>h₃ekʷ- 'to see' through the dual formation <em>h₃ókʷih₁ and Proto-Germanic </em>augō to Old Norse auga. Old Norse vindauga is the point at which these two inherited stems are joined in an exocentric compound naming an aperture by the wind that passes through it and by its being the 'eye' of the building. The word then enters English by borrowing during the Norse-influenced Middle English period, not by direct Old English descent. The reconstruction must also account for the semantic trajectory of the borrowed noun from aperture to glazed window and onward to its modern specialized senses, and for the coexistence of native Old English terms such as ēagþȳrel and windēage and the Latin loan fenester, all of which competed for the same semantic slot before windowe became the ordinary English word.</p>
+<p><strong>Functions:</strong> identify the compound etymon of English window and its two immediate Old Norse constituents, trace the first constituent to the Proto-Indo-European wind-word and the second to the Proto-Indo-European eye-word, distinguish genetic inheritance from borrowing in the passage from Old Norse to Middle English, account for the semantic passage from an unglazed aperture to a glazed fitting, a pane, a display window, a computer viewport and a temporal interval, situate English window within the Germanic and Indo-European cognate sets that anchor the reconstruction, separate the native Old English aperture terms, the Latin loan fenester and the Norse-derived windowe as competing historical designations</p>
+<h2 id="sec2"><span class="num">§2</span>Evidence, scope, and degrees of certainty</h2>
+<p>The reconstruction rests on three classes of evidence. First, the comparative method supplies the Indo-European and Germanic pre-forms: the wind-word set includes Latin ventus, Sanskrit vāta- and Hittite ḫūwant-, while the eye-word set includes Greek ὄσσε, Latin oculus and Sanskrit ákṣi-. The Hittite form is a principal warrant for the laryngeal in the wind-root, though its exact stem class and normalization are marked unverified in the record. Second, the Old Norse compound vindauga is attested as the ordinary noun for an opening that admits light and air, and its Scandinavian continuations—Icelandic vindauga, Norwegian vindu, Danish vindue, Faroese vindeyga and the archaic or dialectal Swedish vindöga—show the formal development of the compound within North Germanic. Third, the English evidence is documentary: Middle English windowe and its spelling variants, the Scots winnock, and the modern English noun with its pronunciation variants. The evidential gaps are real and are stated in the record rather than concealed. The rare Old English gloss form windēage is structurally identical to the Norse compound, but whether it is an independent native formation or an anglicization under Norse influence is disputed. Middle Low German windoge attests the same compound in a West Germanic written record, but whether it is a Norse loan or an independent formation is unresolved. The chronology of the semantic stages is inferred from dated collocations and from the material history of glazing; the stages are not equally documented at every period. The reconstruction therefore does not rest on a single decisive attestation but on the convergence of comparative, dialectal, documentary and semantic evidence, with the unresolved points explicitly marked.</p>
+<blockquote>
+<p>backbone: PIE <em>h₂weh₁- 'to blow' &gt; </em>h₂wéh₁n̥ts &gt; PGmc <em>windaz &gt; ON vindr; PIE </em>h₃ekʷ- 'to see' &gt; <em>h₃ókʷih₁ &gt; PGmc </em>augō &gt; ON auga; ON vindr + auga &gt; ON vindauga 'wind-eye' &gt; ME windowe (Norse loan) &gt; ModE window.</p>
+</blockquote>
+<h2 id="sec3"><span class="num">§3</span>Earliest reconstructible ancestor: PIE h₂weh₁- &#x27;to blow&#x27; and PIE h₃ekʷ- &#x27;to see&#x27; (the two roots of the compound etymon ON vindauga)</h2>
+<p><em>('to blow' and 'to see'; the compound is literally 'wind-eye', an aperture named by the wind that passes through it and by its being the 'eye' of the building)</em></p>
+<p>Window has no single monomorphemic root. Its backbone is a compound whose two constituents are independently reconstructible Indo-European roots. The first is <em>h₂weh₁- 'to blow', the source of the participial formation </em>h₂wéh₁n̥ts 'the blowing one', which is continued by PGmc <em>windaz and ON vindr. The second is </em>h₃ekʷ- 'to see', the source of the dual formation <em>h₃ókʷih₁ 'the two eyes', continued by PGmc </em>augō and ON auga. Old Norse vindauga joins these two inherited stems in an exocentric compound. The root claim is therefore compound and dual: it asserts both the wind-root ancestry of the first element and the eye-root ancestry of the second, and it asserts that the Old Norse compound is the immediate etymon of English window. The falsification condition is correspondingly compound: evidence against either root, or evidence that vindauga is not a compound of vindr and auga, would refute the backbone.</p>
+<p><strong>Falsified by:</strong> If a Scandinavian manuscript or epigraphic witness were found in which vindauga is not analysable as a compound of the attested vindr 'wind' and auga 'eye', or if the comparative set for 'wind' required a proto-form not derivable from <em>h₂weh₁- (for example a Hittite or Italic reflex with a different initial laryngeal), then the first root would not hold; if the eye-word set required a root other than </em>h₃ekʷ- (for example if Greek ὄσσε, Latin oculus and Sanskrit ákṣi- could not be matched under regular sound laws to the same root), then the second root would not hold.</p>
+<h2 id="sec4"><span class="num">§4–8</span>Derivational &amp; transmission chain</h2>
+<p><strong>1. PIE *h₂wéh₁n̥ts</strong> ('the blowing one', wind) — <code>PIE *h₂weh₁- → PIE *h₂wéh₁n̥ts</code></p>
+<p>The wind-word begins as a participial derivative of the root <em>h₂weh₁- 'to blow'. The formation </em>h₂wéh₁n̥ts names the wind as 'the blowing one'. This is a morphological derivation, not a semantic shift: the participial suffix supplies the agentive sense, and the resulting formation is lexicalized as the ordinary noun for 'wind' in the daughter branches.</p>
+<p><strong>2. PGmc *windaz</strong> (wind) — <code>PIE *h₂wéh₁n̥ts → PGmc *windaz</code></p>
+<p>PGmc <em>windaz descends from the PIE participle by a sequence of regular sound laws. The laryngeal is lost before the syllabic nasal; the nasal vocalizes to </em>un; the vowel raises before nasal plus consonant; Grimm's law gives <em>-þ-, which Verner's law voices to </em>-d- under the accentual condition; final <em>-s becomes </em>-z. The participial formation is lexicalized as a noun, so that the formal descent is regular and the category shift is lexical rather than phonological.</p>
+<p><strong>3. Old Norse vindr</strong> (wind) — <code>PGmc *windaz → Old Norse vindr</code></p>
+<p>Old Norse vindr is the regular North Germanic reflex of PGmc <em>windaz. Final </em>-z undergoes rhotacism to *-r, and the medial vowel is lost. The form is the first element of the later compound vindauga, where it appears in the stem form vind-.</p>
+<p><strong>4. PIE *h₃ókʷih₁</strong> ('the two eyes') — <code>PIE *h₃ekʷ- → PIE *h₃ókʷih₁</code></p>
+<p>The eye-word begins with the root <em>h₃ekʷ- 'to see'. A dual formation </em>h₃ókʷih₁ 'the two eyes' is built on the o-grade of the root with the dual ending *-ih₁. This is a morphological derivation. The dual formation is the immediate pre-form of the Germanic eye-word, while Latin oculus and Sanskrit ákṣi- are independent suffixed derivatives of the same root.</p>
+<p><strong>5. PGmc *augō</strong> (eye) — <code>PIE *h₃ókʷih₁ → PGmc *augō</code></p>
+<p>PGmc <em>augō continues the PIE dual formation with the dual category neutralized. The laryngeals are lost, the o-grade vowel becomes PGmc </em>a, and the dual ending <em>-ih₁ becomes </em>-ō. The resulting form is a neuter singular, not a dual. This is a genetic development with a categorical reinterpretation: the formal reflex of a dual becomes the ordinary singular word for 'eye'.</p>
+<p><strong>6. Old Norse auga</strong> (eye) — <code>PGmc *augō → Old Norse auga</code></p>
+<p>Old Norse auga is the regular North Germanic reflex of PGmc <em>augō. The final long vowel is shortened to </em>-a*. The form supplies the head of the compound vindauga.</p>
+<p><strong>7. Old Norse vindauga</strong> ('wind-eye', aperture admitting light and air) — <code>Old Norse vindr and Old Norse auga → Old Norse vindauga</code></p>
+<p>Old Norse vindauga joins vindr 'wind' and auga 'eye' in an exocentric compound. The first member appears in the stem form vind-, and auga supplies the head. The compound is a bahuvrihi: it names an object by a salient characteristic, literally 'having a wind-eye'. The formation is not a one-off metaphor but an instance of the productive Germanic exocentric body-part compound schema, the same pattern that produces formations such as barefoot and longlegs. Semantically, vindauga lexicalizes the aperture sense: the unglazed opening in a wall or roof that admits light and air. The compound names that aperture by the wind that passes through it and by its being the 'eye' of the building.</p>
+<p><strong>8. Middle English windowe</strong> (window) — <code>Old Norse vindauga → Middle English windowe</code></p>
+<p>Middle English windowe is a Norse loan, not a native English formation. The Old Norse compound enters English during the period of Norse settlement and influence. The ON ending <em>-a</em> is replaced by Middle English <em>-e</em>, and the medial consonantism is adapted to English phonology. The spelling variants windowe, wyndowe, windoȝe and wyndewe show the word being fitted to English inflection and orthography. At this stage the word denotes the aperture, and it competes with native terms such as ēagþȳrel and windēage and with the Latin loan fenester.</p>
+<p><strong>9. Modern English window</strong> (window) — <code>Middle English windowe → Modern English window</code></p>
+<p>Modern English window continues Middle English windowe by regular phonological and orthographic development. The final unstressed <em>-e</em> is lost in the later Middle English period; the final <em>-w</em> is vocalized; and the spelling is normalized to <window>. The modern noun inherits the aperture sense and the later glazed-window sense, and it becomes the ordinary English word for the object after the native and Latin competitors fall away.</p>
+<p><strong>10. Modern English window — phonological forms</strong> (the pronunciation variants /ˈwɪndəʊ/, /ˈwɪndoʊ/ and reduced /ˈwɪndə/) — <code>Modern English window → Modern English window — phonological forms</code></p>
+<p>The modern pronunciation variants realize the Middle English form under later English vowel changes. The sequence /-ɔwə/ develops to the GOAT vowel /-oʊ/. British English has /ˈwɪndəʊ/, American English has /ˈwɪndoʊ/, and unstressed positions and compounds such as window-sill show reduction to /ˈwɪndə/. The orthographic form <window> is conservative relative to the reduced pronunciation, and that tension between spelling and pronunciation is part of the modern evidence.</p>
+<h2 id="sec5"><span class="num">§5</span>Cross-disciplinary interface</h2>
+<h3 id="sTheLatinscri5">The Latin scriptural and ecclesiastical station: fenestra and the windows of heaven</h3>
+<p>The first specialized tradition through which the concept of the window passed is the Latin scriptural register. Latin fenestra is the ordinary Latin word for an aperture and the etymon of German Fenster, Dutch venster and French fenêtre. In the Latin Bible the word is used of the apertures of the sky in the flood narrative, and the traditional collocation cited for this is fenestrae caeli, 'the windows of heaven'. A doubt must be recorded here rather than suppressed: the Vulgate text of Genesis 7:11 that is usually quoted reads cataractae caeli apertae sunt, 'the cataracts of heaven were opened', not fenestrae caeli, so the exact Latin witness for the fenestrae caeli collocation should be checked against a critical Vulgate edition before it is treated as the direct model of the English phrase [unverified]. What is not in doubt is that English Bibles render the Hebrew phrase with the everyday noun window — 'the windows of heaven' — although the Latin model, on either reading, supplies a different lexical item (cataracta or fenestra). This is a conceptual translation, not a genetic one: the celestial-aperture image is carried over into English, but the word that carries it is window, a Norse loan, not a reflex of the Latin term. A second, purely lexical channel of the same Latin word is Old English fenester, a learned or ecclesiastical borrowing of fenestra which glosses the Latin word in Old English texts and competes with the native ēagþȳrel and windēage for the ordinary sense. The English window of the Bible is therefore not the descendant of the Latin word but a calque of a Latin collocation built on a different etymon — the clearest case in this word's history where conceptual transmission and genetic transmission run on separate tracks and must not be conflated.</p>
+<h3 id="sThearchitect5">The architectural, glazing and fiscal register</h3>
+<p>The second specialized tradition is the architectural, glazing and fiscal register of the building trade. Here the glazed-aperture sense is institutionalized in compounds and phrases that name a window by its mechanism, its position, its shape or its tax status: bay window, sash window, casement window, oriel window, dormer window, rose window, lancet window, French window, picture window, fanlight, clerestory, and the window tax. Each of these instantiates the core opposition of the word — a bounded aperture in a wall that admits light and air and frames a view. Sash window and casement window name the mechanism of the closure: a sash window is a glazed frame that slides in grooves, a casement window a frame hung on hinges. Oriel window and dormer window name the position of the aperture: an oriel projects from an upper storey and is carried on corbels, a dormer sits in the slope of a roof. Rose window and lancet window name the shape and tracery of the opening, the one circular and the other a pointed arch. French window names a glazed door treated as a window, fanlight the semicircular glazed panel above a door, and clerestory the upper range of windows in a nave or hall, from clear storey. The window tax, the English levy on apertures in force from the late seventeenth to the mid-nineteenth century, shows the same object entering the fiscal register: the tax was assessed on the number of windows in a house, so that the aperture became a taxable unit of property, and the blocked and blind windows of the period are its material trace [unverified as to the regional detail of the blocked-window evidence]. These are not decorative examples. Each collocation fixes a distinct sub-sense of the word and shows how a single inherited noun is partitioned by the trades that use it, so that the architectural register is where the glazed-aperture sense is most finely discriminated.</p>
+<h3 id="sTheperceptua5">The perceptual and philosophical topos: the eyes as windows</h3>
+<p>The third tradition is the perceptual and philosophical one, where the aperture sense is extended to the faculty of sight: 'the eyes are the windows of the soul', and the shorter 'windows of the soul'. The topos is old and widespread in European letters; its attribution to any single author is unreliable and is marked unverified here [unverified]. Its structural interest for the etymology is that it reverses the direction of the metaphor that produced vindauga. In the Norse compound a body-part noun, 'eye', names the architectural aperture: the window is the building's eye. In the topos the architectural noun names the body part: the eye is the soul's window. The two metaphors run in opposite directions over the same pair of concepts, and the topos is not a descendant of the compound but an independent later extension of the borrowed noun into the vocabulary of perception. The same extension supplies the modern critical idioms in which a text, a painting or a biography is 'a window on' a period or a mind, and it is the bridge by which the word enters the discourse of epistemology and of art criticism without ever losing the bounded-frame image.</p>
+<h3 id="sTheanatomica5">The anatomical and medical station: fenestra ovalis and radiological windowing</h3>
+<p>The fourth tradition is anatomical and medical nomenclature, where Latin fenestra survives as a term of art and is calqued into English. The inner ear has a fenestra vestibuli or fenestra ovalis, the oval window, and a fenestra cochleae or fenestra rotunda, the round window; these terms are Latin, not reflexes of window, but English renders them with window, so that the anatomical register is a calqued one. Radiology and imaging add a further technical sense: the display of a CT or MR image uses window width and window level, and the process is called windowing, because the operator selects a bounded range of attenuation values — a window — through which the larger data set is viewed. Surgery speaks of an aortopulmonary window, and echocardiography of an aortic or subcostal window, meaning the acoustic aperture through which a structure can be imaged. Here the word's core opposition, a bounded frame that reveals a portion of a larger whole, is doing precise technical work, and it is the same opposition that later underlies the graphical-interface sense. The continuity is semantic, not genetic: the anatomical and radiological uses are new applications of the borrowed noun, not survivals of the Old Norse compound.</p>
+<h3 id="sThecomputing5">The computing and signal-processing register</h3>
+<p>The fifth tradition is computing and signal processing. In graphical user interfaces a window is a bounded rectangular region through which part of a document or application is seen; the register has its own derivational family — window manager, windowing system, pop-up window, dialog window, to minimize or maximize a window, to window a document. In signal processing the same noun names a weighting function applied to a finite segment of a signal — a Hann window, a Hamming window, a Blackman window — and the verb to window means to apply such a function, the operation being called windowing. Both uses are metaphorical extensions of the aperture sense: the graphical window is an aperture onto a larger document, and the signal-processing window is a bounded interval through which a longer signal is examined. They differ from the architectural sense in their material basis and in the fact that the metaphor is explicit in the technical literature, but they preserve the core opposition — a frame that bounds and reveals — intact, and they extend the same spatial-to-bounded-region mapping that the temporal 'window of opportunity' extends in the opposite direction.</p>
+<h2 id="sec6"><span class="num">§7</span>Borrowing &amp; transmission</h2>
+<p>The word crossed a language boundary, and it crossed it by more than one channel; the channels must be enumerated separately because the record does not reduce them to a single linear route. The indispensable channel is the direct one: Old Norse vindauga was borrowed into Middle English during the period of Norse settlement and influence, first in the Danelaw and the north, and the borrowed form windowe — with the spelling variants wyndowe, windoȝe and wyndewe — was fitted to English inflection by replacing the Norse ending -a with Middle English -e and adapting the medial consonantism. This is the channel that supplies the modern English word, and it is a lexical borrowing, not a native descent: Old English had its own aperture terms, ēagþȳrel 'eye-hole' and the rare windēage, and neither of them is the ancestor of window. The Old English gloss form windēage is structurally identical to the Norse compound, and the record does not settle whether it is an independent native formation, an anglicization under Norse influence, or a scribal rendering of the Norse word; the semantic reinforcement between the two forms is therefore real, but its direction cannot be fixed [unverified]. A second channel is Middle Low German windoge, which attests the same compound in a West Germanic written record. Whether the Middle Low German form is itself a Norse loan or an independent West Germanic formation is unresolved, and whether it supplied, reinforced or merely paralleled the Middle English word in the Hanseatic trading towns cannot be determined from the present evidence; the honest statement is that the English word reflects Norse vindauga, Middle Low German windoge, or both, and that the relative contribution of the two channels is uncertain. A third channel is the learned Latin one, and it is a channel of a different kind. Old English fenester is a learned or ecclesiastical borrowing of Latin fenestra and competed with the native terms for the ordinary sense before being displaced by windowe; the same donor later supplied a quite separate stratum of English technical vocabulary — fenestration, defenestration, fenestral, fenestella — which entered through written and technical Latin in the early modern period and has no continuity with the Old English loan. A fourth channel is conceptual rather than lexical: the Latin scriptural collocation rendered in English as 'the windows of heaven' is a calque, and the notable fact is that the calque uses the Norse-derived noun rather than a reflex of fenestra, so that the borrowing channel and the calque channel have different donors and different outputs. The transmission of the same etymon into other languages follows the same multi-channel pattern: Norse vindauga was borrowed into Irish as fuinneog and into Scottish Gaelic as uinneag during the Viking age, while Latin fenestra supplied German Fenster, Dutch venster, French fenêtre and Welsh ffenestr, so that the ordinary word for 'window' in the Germanic and Celtic languages is either the Norse compound or the Latin loan and only rarely both in open competition. The relative weight of the channels in English is therefore: the Norse loan is the source of the modern word; the Middle Low German channel is possibly present and cannot be separated from it; the Latin channel supplied a displaced Old English competitor and a later technical stratum but not the ordinary noun; and the calque channel supplied a scriptural collocation built on the Norse loan.</p>
+<h2 id="sec7"><span class="num">§9</span>Semantic trajectory</h2>
+<p><strong>S1 — aperture admitting light and air</strong></p>
+<p>The first independently attestable stage is the unglazed opening in a wall or roof, named by its function of admitting light and air. The transition that produces it is lexicalization under exocentric (bahuvrihi) compound semantics: Old Norse vindauga does not predicate 'wind' or 'eye' of an object but names the aperture by the wind that passes through it and by its being the building's 'eye'; the same aperture sense is lexicalized by Old English ēagþȳrel 'eye-hole' and by the rare Old English windēage. Constructed example: 'A small vindauga in the roof let in light and let out smoke.' The increment relative to the literal compound constituents is that the compound ceases to denote an attribute ('wind-eye') and denotes a concrete architectural object, the opening itself.</p>
+<p><strong>S2 — glazed window</strong></p>
+<p>The second stage is the light-transmitting closure fitted with glass, which becomes the defining part of the aperture as glazing spreads in the later Middle Ages. The transition is metonymy, specifically part for whole: the glazed closure, a constituent part of the aperture, stands for the whole window. Example: 'The window was fitted with leaded glass so that the room could be heated.' The increment is that the aperture is no longer defined merely as a hole that admits light and air; it is now defined by the glass closure that admits light while restricting air, and the glass becomes the part that must be present for the object to count as a window. The dating of this stage is material-historical and is inferred from the spread of glazing, not from a single dated lexical event.</p>
+<p><strong>S3 — openable sash or frame</strong></p>
+<p>The third stage is the movable frame as an artefact in its own right, the sense activated by sash windows and by such predications as 'open the window' and 'the window is stuck'. The transition is a focal shift by invited inference: because the glazed closure can be opened, the operable sash becomes the salient part of the object, and predications about opening, closing, sticking and painting select the frame rather than the aperture or the glass. Example: 'Open the window; the room is stifling.' The increment is that the noun now denotes a movable constructed fitting, not only the glazed closure or the opening that the fitting fills.</p>
+<p><strong>S4 — pane, sheet of glass</strong></p>
+<p>The fourth stage is the glass itself as a countable object, as in 'the ball broke a window'. This stage branches from S3, not from the immediately preceding list entry; the ordering of this list is expository, not a claim that every later stage derives from the one before it. The transition is metonymy, container for contained: the frame stands for the glass it holds. Example: 'The ball broke a window.' The increment is that the noun can denote a single sheet or pane of glass, an object distinct from the frame that carries it and from the aperture that the glass closes.</p>
+<p><strong>S5 — shop or display window</strong></p>
+<p>The fifth stage is a window used for the display of goods, the source of 'window shopping', 'window dressing' and 'to window-shop'. This stage likewise branches from S3, not from S4. The transition is functional metonymy: a window used for display is named for that function, and the commercial frontage is picked out from the general architectural aperture. Example: 'She stopped to look at the dresses in the shop window.' The increment is that the noun denotes a specialized commercial installation, an aperture or glazed frontage whose purpose is to show goods to passers-by rather than simply to admit light and air.</p>
+<p><strong>S6 — computer window</strong></p>
+<p>The sixth stage is the rectangular viewport of a graphical user interface, a bounded region through which part of a larger document or application is seen. This stage branches from S3. The transition is conceptual metaphor inside the desktop model: a screen viewport is understood as a window onto a larger document, so the physical aperture sense is mapped onto a virtual bounded region. Example: 'Minimize the window to see the desktop.' The increment is that the noun now denotes a non-physical interface object, defined by its frame and by what it reveals, not by glass, wall or wind.</p>
+<p><strong>S7 — window of time</strong></p>
+<p>The seventh stage is a bounded interval within which something can be done or observed: 'window of opportunity', 'launch window', medical 'window period', and the window of a radar or missile engagement. This stage branches from S1 rather than from S3. The transition is spatial-to-temporal metaphor: a bounded opening through which something passes becomes a bounded interval during which something can pass or be done. Example: 'The launch window closes at noon.' The increment is that the noun denotes a period, not a place, and the 'opening' is defined by temporal limits rather than by a physical frame or aperture.</p>
+<p><em>(sentence-function section N/A — Window is a concrete noun; removing it from a sentence removes a referent (the aperture, pane, display, viewport or interval), not a discourse function such as mitigation, self-repair, negation or turn-taking.)</em></p>
+<h2 id="sec8"><span class="num">§10</span>Phonological &amp; orthographic development</h2>
+<p>The formal history of the word divides into loanword adaptation, regular English sound change, and orthographic normalization, and each step can be named. The Norse input was vindauga, stressed on the first element, with a short vowel in vind- and a diphthong plus voiced velar fricative in auga. The borrowing into Middle English is segmental substitution rather than sound change: Norse v- was matched by English /w-/ in wind, the Norse sequence au plus ɣ was adapted as Middle English /ɔw/, and the Norse ending -a was replaced by Middle English -e /-ə/, giving a Middle English form of the shape /ˈwindɔwə/. The first syllable keeps the regular short reflex of Proto-Germanic <em>i: the syllable was checked by the /nd/ cluster, so that Middle English open-syllable lengthening did not apply, and the modern /ɪ/ of the first syllable is the regular outcome. Germanic initial stress on the compound is preserved, which is why the second element is post-tonic and therefore subject to reduction. The English developments are then regular: the loss of final unstressed -e (Middle English schwa loss, 14th–15th c.) gives /ˈwindɔw/; the Middle English diphthong written <ow>, phonetically [ɔu̯], was monophthongized and raised in the Great Vowel Shift chain to the ancestor of the modern GOAT vowel, from which the British [əʊ] and the American [oʊ] later diverge. The orthography tells a partly independent story. Middle English spellings such as windowe, wyndowe, windoȝe and wyndewe show the word being fitted to English scribal conventions, with the yogh of windoȝe a variant grapheme whose phonetic interpretation in this position is debated [unverified]; the modern spelling <window> is a normalization in which <ow> is fixed for the GOAT vowel and the final -e is dropped. There is a real tension between spelling and pronunciation: the spelling is conservative, preserving a full <ow> where the pronunciation reduces to schwa in compounds such as window-sill and windowpane and in rapid speech, and the <w> of the second element is not a separate consonant but part of the vowel digraph. The attested variants are the British /ˈwɪndəʊ/, the American /ˈwɪndoʊ/, and the reduced /ˈwɪndə/ of unstressed positions and compounds, and the plural windows /ˈwɪndəʊz/ shows the regular voicing of the plural suffix after a vowel. It would be false to say that the word shows no irregular sound change; the positive statement is that every phonological step here is rule-governed — loanword substitution, checked-syllable retention of short </em>i, Middle English schwa loss, the regular GOAT reflex of the Middle English diphthong, and the regular reduction of a post-tonic syllable — and that the only non-phonological step is the lexical selection of the Norse form over its native and Latin competitors, which belongs to borrowing and diffusion, not to sound law. The divergent Scots branch shows what happens when the rules apply differently: Scots winnock loses the intervocalic dental and assimilates the final syllable to the Scots -ock ending, which is a separate phonological history rather than a variant pronunciation of the standard word.</p>
+<h2 id="sec9"><span class="num">§11</span>Formal network model</h2>
+<h3 id="s111Nodeinven9">§11.1 Node inventory</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>label</th>
+<th>type</th>
+<th>definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>PIE *h₂weh₁-</td>
+<td>reconstructed root</td>
+<td>The Indo-European root 'to blow', reconstructed from the set <em>wind</em>, <em>ventus</em>, <em>vāta-</em>, Hittite <em>ḫūwant-</em>.</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>PIE *h₂wéh₁n̥ts</td>
+<td>reconstructed proto-form</td>
+<td>Participial formation on <em>h₂weh₁-</em>, 'the blowing one', conventionally reconstructed as the pre-form of the Germanic, Italic, Indo-Iranian and Anatolian words for 'wind'.</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>PGmc *windaz</td>
+<td>reconstructed proto-form</td>
+<td>The Proto-Germanic masculine a-stem 'wind', the immediate ancestor of ON <em>vindr</em> and OE <em>wind</em>.</td>
+</tr>
+<tr>
+<td>N4</td>
+<td>Latin ventus</td>
+<td>cognate form</td>
+<td>Latin 'wind'; with its short <em>e</em> it is the form that rules out a lengthened-grade reconstruction of the root vowel.</td>
+</tr>
+<tr>
+<td>N5</td>
+<td>Sanskrit vāta-</td>
+<td>cognate form</td>
+<td>Sanskrit 'wind', the Indo-Iranian reflex of the same participial formation.</td>
+</tr>
+<tr>
+<td>N6</td>
+<td>Hittite ḫūwant-</td>
+<td>cognate form</td>
+<td>Hittite 'wind', whose preserved laryngeal is one of the principal warrants for positing *h₂- in the root. [unverified as to exact stem class and normalization]</td>
+</tr>
+<tr>
+<td>N7</td>
+<td>PIE *h₃ekʷ-</td>
+<td>reconstructed root</td>
+<td>The Indo-European root 'to see', underlying the words for 'eye' across Greek, Latin, Indo-Iranian and Germanic.</td>
+</tr>
+<tr>
+<td>N8</td>
+<td>PIE *h₃ókʷih₁</td>
+<td>reconstructed proto-form</td>
+<td>A dual formation, 'the two eyes', on the o-grade of *h₃ekʷ-.</td>
+</tr>
+<tr>
+<td>N9</td>
+<td>Greek ὄσσε</td>
+<td>cognate form</td>
+<td>Greek dual 'the two eyes', whose <em>ss</em> reflects palatalized <em>kʷ before </em>i and which preserves the dual number that the Germanic forms have lost.</td>
+</tr>
+<tr>
+<td>N10</td>
+<td>Latin oculus</td>
+<td>cognate form</td>
+<td>Latin 'eye', a suffixed (<em>-lo-</em>) derivative of the root, not of the dual.</td>
+</tr>
+<tr>
+<td>N11</td>
+<td>Sanskrit ákṣi-</td>
+<td>cognate form</td>
+<td>Sanskrit 'eye', a suffixed derivative of the root with zero grade.</td>
+</tr>
+<tr>
+<td>N12</td>
+<td>PGmc *augō</td>
+<td>reconstructed proto-form</td>
+<td>The Proto-Germanic neuter 'eye', continuing the PIE dual with the dual category reinterpreted as a singular.</td>
+</tr>
+<tr>
+<td>N13</td>
+<td>Old Norse vindr</td>
+<td>attested form</td>
+<td>Old Norse 'wind', the regular North Germanic reflex of PGmc <em>windaz</em>.</td>
+</tr>
+<tr>
+<td>N14</td>
+<td>Old Norse auga</td>
+<td>attested form</td>
+<td>Old Norse 'eye', the regular North Germanic reflex of PGmc <em>augō</em>.</td>
+</tr>
+<tr>
+<td>N15</td>
+<td>Old Norse vindauga</td>
+<td>attested form</td>
+<td>Old Norse neuter compound, literally 'wind-eye', denoting the opening in a wall or roof that admits light and air; the etymon of English <em>window</em>.</td>
+</tr>
+<tr>
+<td>N16</td>
+<td>Icelandic vindauga</td>
+<td>cognate form</td>
+<td>Icelandic 'window', the direct and formally unchanged continuation of the Old Norse compound.</td>
+</tr>
+<tr>
+<td>N17</td>
+<td>Norwegian vindu</td>
+<td>cognate form</td>
+<td>Norwegian 'window', with medial syncope and final vowel reduction.</td>
+</tr>
+<tr>
+<td>N18</td>
+<td>Danish vindue</td>
+<td>cognate form</td>
+<td>Danish 'window', with weakened intervocalic consonant and reduced final vowel.</td>
+</tr>
+<tr>
+<td>N19</td>
+<td>Faroese vindeyga</td>
+<td>cognate form</td>
+<td>Faroese 'window', preserving the compound with the specifically Faroese reflex of 'eye' (<em>eyga</em>).</td>
+</tr>
+<tr>
+<td>N20</td>
+<td>Swedish vindöga</td>
+<td>cognate form</td>
+<td>Swedish 'window' surviving as an archaic/dialectal word beside the standard Middle Low German loan <em>fönster</em>.</td>
+</tr>
+<tr>
+<td>N21</td>
+<td>Old English wind</td>
+<td>attested form</td>
+<td>Old English 'wind', the regular West Germanic reflex of PGmc <em>windaz</em>.</td>
+</tr>
+<tr>
+<td>N22</td>
+<td>Old English ēage</td>
+<td>attested form</td>
+<td>Old English 'eye', the regular reflex of PGmc <em>augō</em> under Anglo-Frisian brightening and i-umlaut.</td>
+</tr>
+<tr>
+<td>N23</td>
+<td>Old English þȳrel</td>
+<td>attested form</td>
+<td>Old English 'hole, aperture, perforation', the ordinary native word for an opening and the head of several compounds for 'window'.</td>
+</tr>
+<tr>
+<td>N24</td>
+<td>Old English ēagþȳrel</td>
+<td>attested form</td>
+<td>Old English 'eye-hole, window', an endocentric compound of <em>ēage</em> and <em>þȳrel</em>; one of the native terms that the Norse loan displaced.</td>
+</tr>
+<tr>
+<td>N25</td>
+<td>Old English windēage</td>
+<td>attested form</td>
+<td>A rare Old English gloss form for 'window', structurally identical to ON <em>vindauga</em>; whether it is an independent native formation or an anglicization under Norse influence is disputed. [unverified as to attestation and distribution]</td>
+</tr>
+<tr>
+<td>N26</td>
+<td>Old English fenester</td>
+<td>attested form</td>
+<td>Old English 'window', a learned/ecclesiastical borrowing of Latin <em>fenestra</em> which competed with the native terms and was eventually displaced by the Norse-derived <em>windowe</em>.</td>
+</tr>
+<tr>
+<td>N27</td>
+<td>Middle Low German windoge</td>
+<td>attested form</td>
+<td>Middle Low German 'window', attesting the same compound in a West Germanic written record; whether it is a Norse loan or an independent formation is unresolved. [unverified]</td>
+</tr>
+<tr>
+<td>N28</td>
+<td>Latin fenestra</td>
+<td>attested form</td>
+<td>Latin 'window, opening', the etymon of German <em>Fenster</em>, Dutch <em>venster</em>, French <em>fenêtre</em>, and of English learned forms such as <em>defenestration</em>; also the Vulgate word in the collocation <em>fenestrae caeli</em>.</td>
+</tr>
+<tr>
+<td>N29</td>
+<td>German Fenster</td>
+<td>attested form</td>
+<td>German 'window', from Latin <em>fenestra</em>; the standard German word shows that the <em>wind-eye</em> type did not prevail south of the North Sea Germanic area.</td>
+</tr>
+<tr>
+<td>N30</td>
+<td>Dutch venster</td>
+<td>attested form</td>
+<td>Dutch 'window', likewise from Latin <em>fenestra</em>, standing beside the dialectal <em>windoog</em>-type forms.</td>
+</tr>
+<tr>
+<td>N31</td>
+<td>Irish fuinneog</td>
+<td>attested form</td>
+<td>Irish 'window', a Norse loan of the Viking age.</td>
+</tr>
+<tr>
+<td>N32</td>
+<td>Scottish Gaelic uinneag</td>
+<td>attested form</td>
+<td>Scottish Gaelic 'window', a Norse loan from the same period, with loss of initial <em>f-</em>.</td>
+</tr>
+<tr>
+<td>N33</td>
+<td>Middle English windowe</td>
+<td>attested form</td>
+<td>Middle English 'window' (also spelled <em>wyndowe</em>, <em>windoȝe</em>, <em>wyndewe</em>), the borrowed Norse compound adapted to English inflection and phonology.</td>
+</tr>
+<tr>
+<td>N34</td>
+<td>Scots winnock</td>
+<td>attested form</td>
+<td>Scots 'window', the regular Scots development of Middle English <em>windowe</em>, familiar from Burns.</td>
+</tr>
+<tr>
+<td>N35</td>
+<td>Modern English window</td>
+<td>lexeme</td>
+<td>The present-day English noun, whose orthographic form <window> is a normalization of the Middle English spellings.</td>
+</tr>
+<tr>
+<td>N36</td>
+<td>Modern English window — phonological forms</td>
+<td>phonological variant set</td>
+<td>The attested realizations /ˈwɪndəʊ/ (BrE), /ˈwɪndoʊ/ (AmE) and the reduced /ˈwɪndə/ in unstressed positions and compounds such as <em>window-sill</em>.</td>
+</tr>
+<tr>
+<td>N37</td>
+<td>S1 — aperture admitting light and air</td>
+<td>semantic stage</td>
+<td>The unglazed opening in a wall or roof, named by its function of letting in light and air; the sense borne by the Old English and Old Norse terms.</td>
+</tr>
+<tr>
+<td>N38</td>
+<td>S2 — glazed window</td>
+<td>semantic stage</td>
+<td>The light-transmitting closure fitted with glass, which becomes the defining part of the aperture as glazing spreads in the later Middle Ages.</td>
+</tr>
+<tr>
+<td>N39</td>
+<td>S3 — openable sash or frame</td>
+<td>semantic stage</td>
+<td>The movable frame as an artefact in its own right, the sense activated by sash windows and by such predications as <em>open the window</em> and <em>the window is stuck</em>.</td>
+</tr>
+<tr>
+<td>N40</td>
+<td>S4 — pane, sheet of glass</td>
+<td>semantic stage</td>
+<td>The glass itself as a countable object, as in <em>the ball broke a window</em>.</td>
+</tr>
+<tr>
+<td>N41</td>
+<td>S5 — shop or display window</td>
+<td>semantic stage</td>
+<td>A window used for the display of goods, source of <em>window shopping</em>, <em>window dressing</em> and <em>to window-shop</em>.</td>
+</tr>
+<tr>
+<td>N42</td>
+<td>S6 — computer window</td>
+<td>semantic stage</td>
+<td>The rectangular viewport of a graphical user interface, a bounded region through which part of a larger document or application is seen.</td>
+</tr>
+<tr>
+<td>N43</td>
+<td>S7 — window of time</td>
+<td>semantic stage</td>
+<td>A bounded interval within which something can be done or observed: <em>window of opportunity</em>, <em>launch window</em>, medical <em>window period</em>, the <em>window</em> of a radar or missile engagement.</td>
+</tr>
+<tr>
+<td>N44</td>
+<td>Germanic exocentric body-part compound schema</td>
+<td>morphological schema</td>
+<td>The productive Germanic pattern in which a body-part noun heads an exocentric (bahuvrihi) compound naming an object by a salient characteristic, as in <em>barefoot</em>, <em>longlegs</em>, and <em>wind-eye</em> itself.</td>
+</tr>
+<tr>
+<td>N45</td>
+<td>Architectural and glazing register</td>
+<td>register terminology set</td>
+<td>The building-trade collocations in which the glazed-aperture sense is institutionalized: <em>bay window</em>, <em>sash window</em>, <em>casement window</em>, <em>oriel window</em>, <em>rose window</em>, <em>fanlight</em>, <em>clerestory</em>, <em>lancet</em>, and the fiscal term <em>window tax</em>.</td>
+</tr>
+<tr>
+<td>N46</td>
+<td>"The eyes are the windows of the soul" topos</td>
+<td>conceptual topos</td>
+<td>The recurrent figure by which the eye, or the senses generally, are figured as apertures through which the mind looks out or is looked into; a metaphorical extension of the aperture sense into the vocabulary of perception.</td>
+</tr>
+<tr>
+<td>N47</td>
+<td>The biblical collocation "windows of heaven"</td>
+<td>calqued collocation</td>
+<td>The scriptural phrase of Genesis 7–8, rendering the Vulgate <em>fenestrae caeli</em>, in which English Bibles use <em>windows</em> although the Latin model uses <em>fenestra</em>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s112Edgetypes9">§11.2 Edge types used</h3>
+<p>G, M, B, C, R, S, P</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>type</th>
+<th>name</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G</td>
+<td>Genetic inheritance</td>
+<td>regular sound-change descent (PIE → Latin)</td>
+</tr>
+<tr>
+<td>M</td>
+<td>Morphological derivation</td>
+<td>affixation/compounding (actus + -ālis → actualis)</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Borrowing / lexical transmission</td>
+<td>cross-language borrowing (Latin → French → English)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Conceptual translation (calque)</td>
+<td>a concept from one tradition loaded onto an existing word (Greek energeia → Latin actus)</td>
+</tr>
+<tr>
+<td>R</td>
+<td>Semantic reinforcement</td>
+<td>a parallel form in another language models an independent development (Latin actualiter → English actually)</td>
+</tr>
+<tr>
+<td>S</td>
+<td>Semantic-pragmatic change</td>
+<td>meaning/pragmatics within a language (in fact → counterexpectation)</td>
+</tr>
+<tr>
+<td>P</td>
+<td>Phonological / orthographic development</td>
+<td>sound/spelling change (yod coalescence)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s113Edgelist9">§11.3 Edge list</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>id</th>
+<th>source</th>
+<th>target</th>
+<th>type</th>
+<th>mechanism</th>
+<th>interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>N1</td>
+<td>N2</td>
+<td>M</td>
+<td>suffixation of the PIE participial suffix <em>-n̥t-/-wont- to the root </em>h₂weh₁-*</td>
+<td><em>h₂wéh₁n̥ts</em> is a participial derivative of <em>h₂weh₁-</em>, naming the wind as 'the blowing one'.</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>N2</td>
+<td>N3</td>
+<td>G</td>
+<td>regular Proto-Germanic sound change: loss of the laryngeal before the syllabic nasal without compensatory lengthening, vocalization of <em>n̥ to </em>un, raising of <em>e to </em>i before nasal + consonant, Grimm's law (<em>t &gt; </em>þ) followed by Verner's law voicing to <em>-d- (the accent stood on the preceding syllable), and final </em>-s &gt; *-z</td>
+<td>PGmc <em>windaz</em> descends from PIE <em>h₂wéh₁n̥ts</em> by regular sound laws, with the participial formation lexicalized as a noun.</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>N2</td>
+<td>N4</td>
+<td>G</td>
+<td>Italic developments: <em>-n̥t- &gt; </em>-ent- with thematization in <em>-o-, and </em>w &gt; *v</td>
+<td>Latin <em>ventus</em> is the Italic reflex of the same PIE participle, and its short vowel constrains the reconstruction of the root.</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>N2</td>
+<td>N5</td>
+<td>G</td>
+<td>Indo-Iranian developments: <em>-n̥t- &gt; </em>-ant-, loss of final <em>-s with compensatory lengthening, and </em>w &gt; *v</td>
+<td>Sanskrit <em>vāta-</em> is the Indo-Iranian reflex of the same PIE participle.</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>N2</td>
+<td>N6</td>
+<td>G</td>
+<td>Anatolian retention: preservation of the laryngeal as ḫ and of the participial suffix *-wont-</td>
+<td>Hittite <em>ḫūwant-</em> is the Anatolian reflex and the form that most directly warrants the laryngeal in the reconstruction.</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>N3</td>
+<td>N13</td>
+<td>G</td>
+<td>North Germanic: rhotacism of final <em>-z &gt; </em>-r and loss of the medial vowel</td>
+<td>Old Norse <em>vindr</em> is the regular North Germanic reflex of PGmc <em>windaz</em>.</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>N3</td>
+<td>N21</td>
+<td>G</td>
+<td>West Germanic: loss of final *-az without rhotacism</td>
+<td>Old English <em>wind</em> is the regular West Germanic reflex of PGmc <em>windaz</em>.</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>N7</td>
+<td>N8</td>
+<td>M</td>
+<td>o-grade ablaut of the root plus the PIE dual ending *-ih₁</td>
+<td><em>h₃ókʷih₁</em> 'the two eyes' is a dual formation built on the root <em>h₃ekʷ-</em>.</td>
+</tr>
+<tr>
+<td>E9</td>
+<td>N7</td>
+<td>N10</td>
+<td>M</td>
+<td>root plus the *-lo- suffix, with Latin vowel and consonant developments</td>
+<td>Latin <em>oculus</em> is a suffixed derivative of the same root, formed independently of the dual.</td>
+</tr>
+<tr>
+<td>E10</td>
+<td>N7</td>
+<td>N11</td>
+<td>M</td>
+<td>root in zero grade plus the *-i- suffix</td>
+<td>Sanskrit <em>ákṣi-</em> is a suffixed derivative of the same root.</td>
+</tr>
+<tr>
+<td>E11</td>
+<td>N8</td>
+<td>N9</td>
+<td>G</td>
+<td>Greek developments: palatalization of <em>kʷ to </em>s before *i, loss of the laryngeal, and retention of the dual category</td>
+<td>Greek ὄσσε preserves the dual formation and is the principal warrant for reconstructing a dual.</td>
+</tr>
+<tr>
+<td>E12</td>
+<td>N8</td>
+<td>N12</td>
+<td>G</td>
+<td>loss of the laryngeals, <em>o &gt; PGmc </em>a, <em>-ih₁ &gt; </em>-ō, and reinterpretation of the dual as a neuter singular</td>
+<td>PGmc <em>augō</em> continues the PIE dual with the dual category neutralized.</td>
+</tr>
+<tr>
+<td>E13</td>
+<td>N12</td>
+<td>N14</td>
+<td>G</td>
+<td>North Germanic final long-vowel shortening (<em>-ō &gt; </em>-a*)</td>
+<td>Old Norse <em>auga</em> is the regular North Germanic reflex of PGmc <em>augō</em>.</td>
+</tr>
+<tr>
+<td>E14</td>
+<td>N12</td>
+<td>N22</td>
+<td>G</td>
+<td>Anglo-Frisian brightening followed by i-umlaut (<em>augō &gt; </em>ǣage &gt; <em>ēage</em>)</td>
+<td>Old English <em>ēage</em> is the regular West Germanic reflex of PGmc <em>augō</em>.</td>
+</tr>
+<tr>
+<td>E15</td>
+<td>N13</td>
+<td>N15</td>
+<td>M</td>
+<td>compounding: <em>vindr</em> in first-member position with the stem form <em>vind-</em></td>
+<td>Old Norse <em>vindr</em> supplies the first element of the compound <em>vindauga</em>.</td>
+</tr>
+<tr>
+<td>E16</td>
+<td>N14</td>
+<td>N15</td>
+<td>M</td>
+<td>compounding: <em>auga</em> as the head of an exocentric construction</td>
+<td>Old Norse <em>auga</em> supplies the head, so that the compound is a bahuvrihi whose literal sense is 'having a wind-eye'.</td>
+</tr>
+<tr>
+<td>E17</td>
+<td>N44</td>
+<td>N15</td>
+<td>M</td>
+<td>analogical formation after a productive word-formation schema (exocentric body-part compounding)</td>
+<td>The coinage of <em>vindauga</em> instantiates a Germanic compounding pattern rather than a one-off metaphor.</td>
+</tr>
+<tr>
+<td>E18</td>
+<td>N15</td>
+<td>N16</td>
+<td>G</td>
+<td>direct inheritance with orthographic fixation</td>
+<td>Icelandic <em>vindauga</em> continues the Old Norse compound formally unchanged.</td>
+</tr>
+<tr>
+<td>E19</td>
+<td>N15</td>
+<td>N17</td>
+<td>G</td>
+<td>medial syncope and final vowel reduction (<em>vindauga &gt; </em>vinduga &gt; vindu*)</td>
+<td>Norwegian <em>vindu</em> is the regular descendant of the Old Norse compound.</td>
+</tr>
+<tr>
+<td>E20</td>
+<td>N15</td>
+<td>N18</td>
+<td>G</td>
+<td>Danish consonant weakening: intervocalic <em>-g- &gt; </em>-w- &gt; ∅, with reduction of the final vowel</td>
+<td>Danish <em>vindue</em> is the regular descendant of the Old Norse compound.</td>
+</tr>
+<tr>
+<td>E21</td>
+<td>N15</td>
+<td>N19</td>
+<td>G</td>
+<td>Faroese diphthongization of ON <em>-auga &gt; </em>-eyga*</td>
+<td>Faroese <em>vindeyga</em> preserves the compound with the Faroese reflex of 'eye'.</td>
+</tr>
+<tr>
+<td>E22</td>
+<td>N15</td>
+<td>N20</td>
+<td>G</td>
+<td>Swedish vowel development <em>-auga &gt; </em>-öga<em>, with lexical retreat before the Middle Low German loan </em>fönster*</td>
+<td>Swedish <em>vindöga</em> continues the compound, but only as an archaic or dialectal word.</td>
+</tr>
+<tr>
+<td>E23</td>
+<td>N15</td>
+<td>N31</td>
+<td>B</td>
+<td>Norse loan into Irish during the Viking age, with substitution of Goidelic <em>f-</em> for ON <em>v-</em> and reduction of the unstressed final syllable</td>
+<td>Irish <em>fuinneog</em> is a Norse loan, not a native Celtic formation.</td>
+</tr>
+<tr>
+<td>E24</td>
+<td>N15</td>
+<td>N32</td>
+<td>B</td>
+<td>Norse loan into Scottish Gaelic, with loss of initial <em>f-</em> through lenition and generalization of the lenited form</td>
+<td>Scottish Gaelic <em>uinneag</em> is a Norse loan from the same period.</td>
+</tr>
+<tr>
+<td>E25</td>
+<td>N15</td>
+<td>N33</td>
+<td>B</td>
+<td>borrowing of ON <em>vindauga</em> into Middle English during the Danelaw period, with replacement of the ON ending <em>-a</em> by Middle English <em>-e</em> and adaptation of the medial consonantism</td>
+<td>Middle English <em>windowe</em> is a Norse loan, not a native English formation.</td>
+</tr>
+<tr>
+<td>E26</td>
+<td>N33</td>
+<td>N34</td>
+<td>G</td>
+<td>Scots: loss of the intervocalic dental and assimilation of the final syllable to the Scots <em>-ock</em> ending</td>
+<td>Scots <em>winnock</em> is the regular Scots descendant of Middle English <em>windowe</em>.</td>
+</tr>
+<tr>
+<td>E27</td>
+<td>N33</td>
+<td>N35</td>
+<td>G</td>
+<td>loss of final unstressed <em>-e</em> (Middle English schwa loss, 14th–15th c.), vocalization of final <em>-w</em>, and orthographic normalization to <window></td>
+<td>Modern English <em>window</em> continues Middle English <em>windowe</em> by regular phonological and orthographic development.</td>
+</tr>
+<tr>
+<td>E28</td>
+<td>N35</td>
+<td>N36</td>
+<td>P</td>
+<td>Modern English vowel developments: Middle English /-ɔwə/ &gt; /-oʊ/ (the GOAT vowel), the British/American split in that vowel, and reduction to schwa in unstressed compounds</td>
+<td>The modern pronunciation variants realize the Middle English form under later English vowel changes.</td>
+</tr>
+<tr>
+<td>E29</td>
+<td>N22</td>
+<td>N24</td>
+<td>M</td>
+<td>compounding: <em>ēage</em> in first-member position with its stem form</td>
+<td>Old English <em>ēage</em> supplies the first element of <em>ēagþȳrel</em>.</td>
+</tr>
+<tr>
+<td>E30</td>
+<td>N23</td>
+<td>N24</td>
+<td>M</td>
+<td>compounding: <em>þȳrel</em> 'hole' as the head</td>
+<td>Old English <em>þȳrel</em> supplies the head of <em>ēagþȳrel</em>, giving an endocentric compound 'eye-hole'.</td>
+</tr>
+<tr>
+<td>E31</td>
+<td>N21</td>
+<td>N25</td>
+<td>M</td>
+<td>compounding: <em>wind</em> in first-member position</td>
+<td>Old English <em>wind</em> supplies the first element of <em>windēage</em>.</td>
+</tr>
+<tr>
+<td>E32</td>
+<td>N22</td>
+<td>N25</td>
+<td>M</td>
+<td>compounding: <em>ēage</em> as the head</td>
+<td>Old English <em>ēage</em> supplies the head of <em>windēage</em>, producing a compound of exactly the Norse type.</td>
+</tr>
+<tr>
+<td>E33</td>
+<td>N15</td>
+<td>N25</td>
+<td>R</td>
+<td>semantic reinforcement: a structurally identical compound in the contact language models and stabilizes the native formation</td>
+<td>The Norse compound <em>vindauga</em> provides the model that reinforces the rare native <em>windēage</em>.</td>
+</tr>
+<tr>
+<td>E34</td>
+<td>N28</td>
+<td>N26</td>
+<td>B</td>
+<td>learned/ecclesiastical borrowing of Latin <em>fenestra</em> into Old English</td>
+<td>Old English <em>fenester</em> is a Latin loan belonging to the same semantic field as the native aperture terms.</td>
+</tr>
+<tr>
+<td>E35</td>
+<td>N28</td>
+<td>N29</td>
+<td>B</td>
+<td>borrowing of Latin <em>fenestra</em> into Old High German (<em>fenstar</em>), later affected by the High German consonant shift</td>
+<td>German <em>Fenster</em> is a Latin loan that occupies the semantic slot which <em>window</em> fills in English.</td>
+</tr>
+<tr>
+<td>E36</td>
+<td>N28</td>
+<td>N30</td>
+<td>B</td>
+<td>borrowing of Latin <em>fenestra</em> into Old Dutch</td>
+<td>Dutch <em>venster</em> is a Latin loan, the standard-language counterpart of the dialectal <em>windoog</em>-type forms.</td>
+</tr>
+<tr>
+<td>E37</td>
+<td>N15</td>
+<td>N27</td>
+<td>B</td>
+<td>contact transmission of the compound within the North Sea Germanic area; whether the Middle Low German form is a Norse loan or an independent West Germanic formation is unresolved</td>
+<td>Middle Low German <em>windoge</em> attests the same compound in a West Germanic written record.</td>
+</tr>
+<tr>
+<td>E38</td>
+<td>N28</td>
+<td>N47</td>
+<td>C</td>
+<td>conceptual translation (calque): the Vulgate collocation <em>fenestrae caeli</em> is rendered in English Bibles by 'the windows of heaven'</td>
+<td>The Latin scriptural collocation supplies the model for the English one, which is realized with <em>window</em> rather than with a reflex of <em>fenestra</em>.</td>
+</tr>
+<tr>
+<td>E39</td>
+<td>N37</td>
+<td>N38</td>
+<td>S</td>
+<td>metonymy (constituent for whole): the glazed closure becomes the defining part of the aperture</td>
+<td>The sense narrows from 'opening' to 'glazed opening'.</td>
+</tr>
+<tr>
+<td>E40</td>
+<td>N38</td>
+<td>N39</td>
+<td>S</td>
+<td>focal shift by invited inference: because the window can be opened, the operable sash becomes the salient part</td>
+<td>The sense shifts from the glazed closure to the movable frame that carries it.</td>
+</tr>
+<tr>
+<td>E41</td>
+<td>N39</td>
+<td>N40</td>
+<td>S</td>
+<td>metonymy (container for contained): the frame stands for the glass it holds</td>
+<td>The noun comes to denote a single sheet of glass.</td>
+</tr>
+<tr>
+<td>E42</td>
+<td>N39</td>
+<td>N41</td>
+<td>S</td>
+<td>functional metonymy: a window used for display is named for that function</td>
+<td>The noun comes to denote a shop's display frontage.</td>
+</tr>
+<tr>
+<td>E43</td>
+<td>N39</td>
+<td>N42</td>
+<td>S</td>
+<td>conceptual metaphor inside the desktop model: a screen viewport is a window onto a larger document</td>
+<td>The noun comes to denote a graphical-interface viewport.</td>
+</tr>
+<tr>
+<td>E44</td>
+<td>N37</td>
+<td>N43</td>
+<td>S</td>
+<td>spatial-to-temporal metaphor: a bounded opening through which something passes becomes a bounded interval</td>
+<td>The noun comes to denote an interval of opportunity, of launch, or of observation.</td>
+</tr>
+<tr>
+<td>E45</td>
+<td>N15</td>
+<td>N37</td>
+<td>S</td>
+<td>exocentric (bahuvrihi) compound semantics: 'wind-eye' names the aperture by what passes through it and by its being the 'eye' of the building</td>
+<td>Old Norse <em>vindauga</em> lexicalizes the aperture sense.</td>
+</tr>
+<tr>
+<td>E46</td>
+<td>N24</td>
+<td>N37</td>
+<td>S</td>
+<td>endocentric compound semantics with a body-part metaphor: 'eye-hole' names the aperture as the hole that lets the eye see out</td>
+<td>Old English <em>ēagþȳrel</em> lexicalizes the same aperture sense by a native formation.</td>
+</tr>
+<tr>
+<td>E47</td>
+<td>N25</td>
+<td>N37</td>
+<td>S</td>
+<td>parallel native compounding of the same semantic type</td>
+<td>Old English <em>windēage</em> lexicalizes the aperture sense with native material.</td>
+</tr>
+<tr>
+<td>E48</td>
+<td>N26</td>
+<td>N37</td>
+<td>S</td>
+<td>loan meaning: the Latin loan denotes the same aperture</td>
+<td>Old English <em>fenester</em> denotes the aperture and competes with the native terms for the same sense.</td>
+</tr>
+<tr>
+<td>E49</td>
+<td>N33</td>
+<td>N38</td>
+<td>S</td>
+<td>semantic specialization as glazing becomes standard in Middle English buildings</td>
+<td>Middle English <em>windowe</em> comes to denote the glazed window.</td>
+</tr>
+<tr>
+<td>E50</td>
+<td>N35</td>
+<td>N39</td>
+<td>S</td>
+<td>lexicalization of the operable-sash sense by the modern lexeme</td>
+<td>Modern English <em>window</em> denotes the openable fitting.</td>
+</tr>
+<tr>
+<td>E51</td>
+<td>N35</td>
+<td>N40</td>
+<td>S</td>
+<td>lexicalization of the pane sense</td>
+<td>Modern English <em>window</em> can denote a sheet of glass.</td>
+</tr>
+<tr>
+<td>E52</td>
+<td>N35</td>
+<td>N41</td>
+<td>S</td>
+<td>lexicalization of the display sense</td>
+<td>Modern English <em>window</em> denotes a shop display.</td>
+</tr>
+<tr>
+<td>E53</td>
+<td>N35</td>
+<td>N42</td>
+<td>S</td>
+<td>lexicalization of the graphical-interface sense</td>
+<td>Modern English <em>window</em> denotes a screen viewport.</td>
+</tr>
+<tr>
+<td>E54</td>
+<td>N35</td>
+<td>N43</td>
+<td>S</td>
+<td>lexicalization of the temporal sense</td>
+<td>Modern English <em>window</em> denotes a bounded interval.</td>
+</tr>
+<tr>
+<td>E55</td>
+<td>N35</td>
+<td>N45</td>
+<td>M</td>
+<td>compound and phrase formation within a specialized register</td>
+<td>These collocations instantiate the glazed-aperture sense as a term of building and taxation.</td>
+</tr>
+<tr>
+<td>E56</td>
+<td>N35</td>
+<td>N46</td>
+<td>S</td>
+<td>metaphorical extension of the aperture sense to the faculty of perception</td>
+<td>The topos 'the eyes are the windows of the soul' extends the aperture sense into the vocabulary of perception.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="s114Graphcomp9">§11.4 Graph (computed from the edge list — no model participation)</h3>
+<div class="figure"><div class="cap">Figure 1 · 形式网络（47 节点 / 56 边，按最长路分层；把鼠标停在线上看这条边的机制）</div><div class="figscroll"><svg width="1126" height="1178.0" viewBox="0 0 1126 1178.0" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif"><defs><marker id="arwG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a94a2b"/></marker><marker id="arwM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b6f69"/></marker><marker id="arwB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6a55a3"/></marker><marker id="arwC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a4802a"/></marker><marker id="arwS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#28619f"/></marker><marker id="arwP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b8474"/></marker></defs><path d="M262,50.0 C312.0,50.0 264.0,50.0 314,50.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E1 · morphological 形态 · suffixation of the PIE participial suffix *-n̥t-/-wont- to the root *h₂weh₁-*</title></path><path d="M530,50.0 C580.0,50.0 532.0,50.0 582,50.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E2 · genetic 发生 · regular Proto-Germanic sound change: loss of the laryngeal before the syllabic nasal without compensatory lengthening, vocalizati…</title></path><path d="M530,50.0 C580.0,50.0 532.0,92.0 582,92.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E3 · genetic 发生 · Italic developments: *-n̥t- &gt; *-ent- with thematization in *-o-, and *w &gt; *v</title></path><path d="M530,50.0 C580.0,50.0 532.0,134.0 582,134.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E4 · genetic 发生 · Indo-Iranian developments: *-n̥t- &gt; *-ant-, loss of final *-s with compensatory lengthening, and *w &gt; *v</title></path><path d="M530,50.0 C580.0,50.0 532.0,176.0 582,176.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E5 · genetic 发生 · Anatolian retention: preservation of the laryngeal as ḫ and of the participial suffix *-wont-</title></path><path d="M798,50.0 C848.0,50.0 800.0,50.0 850,50.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E6 · genetic 发生 · North Germanic: rhotacism of final *-z &gt; *-r and loss of the medial vowel</title></path><path d="M798,50.0 C848.0,50.0 800.0,134.0 850,134.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E7 · genetic 发生 · West Germanic: loss of final *-az without rhotacism</title></path><path d="M262,92.0 C312.0,92.0 264.0,92.0 314,92.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E8 · morphological 形态 · o-grade ablaut of the root plus the PIE dual ending *-ih₁</title></path><path d="M262,92.0 C312.0,92.0 264.0,134.0 314,134.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E9 · morphological 形态 · root plus the *-lo- suffix, with Latin vowel and consonant developments</title></path><path d="M262,92.0 C312.0,92.0 264.0,176.0 314,176.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E10 · morphological 形态 · root in zero grade plus the *-i- suffix</title></path><path d="M530,92.0 C580.0,92.0 532.0,218.0 582,218.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E11 · genetic 发生 · Greek developments: palatalization of *kʷ to *s before *i, loss of the laryngeal, and retention of the dual category</title></path><path d="M530,92.0 C580.0,92.0 532.0,260.0 582,260.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E12 · genetic 发生 · loss of the laryngeals, *o &gt; PGmc *a, *-ih₁ &gt; *-ō, and reinterpretation of the dual as a neuter singular</title></path><path d="M798,260.0 C848.0,260.0 800.0,92.0 850,92.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E13 · genetic 发生 · North Germanic final long-vowel shortening (*-ō &gt; *-a*)</title></path><path d="M798,260.0 C848.0,260.0 800.0,176.0 850,176.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E14 · genetic 发生 · Anglo-Frisian brightening followed by i-umlaut (*augō &gt; *ǣage &gt; *ēage*)</title></path><path d="M1066,50.0 C1136,528.0 780,528.0 850,470.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E15 · morphological 形态 · compounding: *vindr* in first-member position with the stem form *vind-*</title></path><path d="M1066,92.0 C1136,528.0 780,528.0 850,470.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E16 · morphological 形态 · compounding: *auga* as the head of an exocentric construction</title></path><path d="M262,218.0 C526.6,218.0 585.4,470.0 850,470.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E17 · morphological 形态 · analogical formation after a productive word-formation schema (exocentric body-part compounding)</title></path><path d="M1066,470.0 C1136,528.0 512,528.0 582,470.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E18 · genetic 发生 · direct inheritance with orthographic fixation</title></path><path d="M1066,470.0 C1136,570.0 512,570.0 582,512.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E19 · genetic 发生 · medial syncope and final vowel reduction (*vindauga &gt; *vinduga &gt; vindu*)</title></path><path d="M1066,470.0 C1136,612.0 512,612.0 582,554.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E20 · genetic 发生 · Danish consonant weakening: intervocalic *-g- &gt; *-w- &gt; ∅, with reduction of the final vowel</title></path><path d="M1066,470.0 C1136,654.0 512,654.0 582,596.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E21 · genetic 发生 · Faroese diphthongization of ON *-auga &gt; *-eyga*</title></path><path d="M1066,470.0 C1136,696.0 512,696.0 582,638.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E22 · genetic 发生 · Swedish vowel development *-auga &gt; *-öga*, with lexical retreat before the Middle Low German loan *fönster*</title></path><path d="M1066,470.0 C1136,822.0 512,822.0 582,764.0" fill="none" stroke="#6a55a3" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwB)"><title>E23 · borrowing 借入 · Norse loan into Irish during the Viking age, with substitution of Goidelic *f-* for ON *v-* and reduction of the unstressed final…</title></path><path d="M1066,470.0 C1136,864.0 512,864.0 582,806.0" fill="none" stroke="#6a55a3" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwB)"><title>E24 · borrowing 借入 · Norse loan into Scottish Gaelic, with loss of initial *f-* through lenition and generalization of the lenited form</title></path><path d="M1066,470.0 C1136,906.0 512,906.0 582,848.0" fill="none" stroke="#6a55a3" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwB)"><title>E25 · borrowing 借入 · borrowing of ON *vindauga* into Middle English during the Danelaw period, with replacement of the ON ending *-a* by Middle Englis…</title></path><path d="M798,848.0 C868,906.0 244,906.0 314,470.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E26 · genetic 发生 · Scots: loss of the intervocalic dental and assimilation of the final syllable to the Scots *-ock* ending</title></path><path d="M798,848.0 C868,906.0 244,906.0 314,512.0" fill="none" stroke="#a94a2b" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwG)"><title>E27 · genetic 发生 · loss of final unstressed *-e* (Middle English schwa loss, 14th–15th c.), vocalization of final *-w*, and orthographic normalizati…</title></path><path d="M530,512.0 C600,570.0 -24,570.0 46,470.0" fill="none" stroke="#8b8474" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwP)"><title>E28 · phonological 语音 · Modern English vowel developments: Middle English /-ɔwə/ &gt; /-oʊ/ (the GOAT vowel), the British/American split in that vowel, and …</title></path><path d="M1066,176.0 C1136,570.0 780,570.0 850,512.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E29 · morphological 形态 · compounding: *ēage* in first-member position with its stem form</title></path><path d="M262,134.0 C526.6,134.0 585.4,512.0 850,512.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E30 · morphological 形态 · compounding: *þȳrel* &#x27;hole&#x27; as the head</title></path><path d="M1066,134.0 C1136,738.0 512,738.0 582,680.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E31 · morphological 形态 · compounding: *wind* in first-member position</title></path><path d="M1066,176.0 C1136,738.0 512,738.0 582,680.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E32 · morphological 形态 · compounding: *ēage* as the head</title></path><path d="M1066,470.0 C1136,738.0 512,738.0 582,680.0" fill="none" stroke="#8b8474" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwR)"><title>E33 · R · semantic reinforcement: a structurally identical compound in the contact language models and stabilizes the native formation</title></path><path d="M262,176.0 C312.0,176.0 264.0,218.0 314,218.0" fill="none" stroke="#6a55a3" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwB)"><title>E34 · borrowing 借入 · learned/ecclesiastical borrowing of Latin *fenestra* into Old English</title></path><path d="M262,176.0 C312.0,176.0 264.0,260.0 314,260.0" fill="none" stroke="#6a55a3" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwB)"><title>E35 · borrowing 借入 · borrowing of Latin *fenestra* into Old High German (*fenstar*), later affected by the High German consonant shift</title></path><path d="M262,176.0 C312.0,176.0 264.0,302.0 314,302.0" fill="none" stroke="#6a55a3" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwB)"><title>E36 · borrowing 借入 · borrowing of Latin *fenestra* into Old Dutch</title></path><path d="M1066,470.0 C1136,780.0 512,780.0 582,722.0" fill="none" stroke="#6a55a3" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwB)"><title>E37 · borrowing 借入 · contact transmission of the compound within the North Sea Germanic area; whether the Middle Low German form is a Norse loan or an…</title></path><path d="M262,176.0 C312.0,176.0 264.0,344.0 314,344.0" fill="none" stroke="#a4802a" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwC)"><title>E38 · conceptual 概念 · conceptual translation (calque): the Vulgate collocation *fenestrae caeli* is rendered in English Bibles by &#x27;the windows of heave…</title></path><path d="M530,554.0 C600,612.0 -24,612.0 46,512.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E39 · semantic 语义 · metonymy (constituent for whole): the glazed closure becomes the defining part of the aperture</title></path><path d="M262,512.0 C332,1032.0 -24,1032.0 46,974.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E40 · semantic 语义 · focal shift by invited inference: because the window can be opened, the operable sash becomes the salient part</title></path><path d="M262,974.0 C312.0,974.0 264.0,974.0 314,974.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E41 · semantic 语义 · metonymy (container for contained): the frame stands for the glass it holds</title></path><path d="M262,974.0 C312.0,974.0 264.0,1016.0 314,1016.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E42 · semantic 语义 · functional metonymy: a window used for display is named for that function</title></path><path d="M262,974.0 C312.0,974.0 264.0,1058.0 314,1058.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E43 · semantic 语义 · conceptual metaphor inside the desktop model: a screen viewport is a window onto a larger document</title></path><path d="M530,554.0 C600,612.0 -24,612.0 46,554.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E44 · semantic 语义 · spatial-to-temporal metaphor: a bounded opening through which something passes becomes a bounded interval</title></path><path d="M1066,470.0 C1136,612.0 244,612.0 314,554.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E45 · semantic 语义 · exocentric (bahuvrihi) compound semantics: &#x27;wind-eye&#x27; names the aperture by what passes through it and by its being the &#x27;eye&#x27; of …</title></path><path d="M1066,512.0 C1136,612.0 244,612.0 314,554.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E46 · semantic 语义 · endocentric compound semantics with a body-part metaphor: &#x27;eye-hole&#x27; names the aperture as the hole that lets the eye see out</title></path><path d="M798,680.0 C868,738.0 244,738.0 314,554.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E47 · semantic 语义 · parallel native compounding of the same semantic type</title></path><path d="M530,218.0 C600,612.0 244,612.0 314,554.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E48 · semantic 语义 · loan meaning: the Latin loan denotes the same aperture</title></path><path d="M798,848.0 C868,906.0 -24,906.0 46,512.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E49 · semantic 语义 · semantic specialization as glazing becomes standard in Middle English buildings</title></path><path d="M530,512.0 C600,1032.0 -24,1032.0 46,974.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E50 · semantic 语义 · lexicalization of the operable-sash sense by the modern lexeme</title></path><path d="M530,512.0 C600,1032.0 244,1032.0 314,974.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E51 · semantic 语义 · lexicalization of the pane sense</title></path><path d="M530,512.0 C600,1074.0 244,1074.0 314,1016.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E52 · semantic 语义 · lexicalization of the display sense</title></path><path d="M530,512.0 C600,1116.0 244,1116.0 314,1058.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E53 · semantic 语义 · lexicalization of the graphical-interface sense</title></path><path d="M530,512.0 C600,612.0 -24,612.0 46,554.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E54 · semantic 语义 · lexicalization of the temporal sense</title></path><path d="M530,512.0 C600,654.0 -24,654.0 46,596.0" fill="none" stroke="#2b6f69" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwM)"><title>E55 · morphological 形态 · compound and phrase formation within a specialized register</title></path><path d="M530,512.0 C600,696.0 -24,696.0 46,638.0" fill="none" stroke="#28619f" stroke-width="1.6" stroke-opacity=".75" marker-end="url(#arwS)"><title>E56 · semantic 语义 · metaphorical extension of the aperture sense to the faculty of perception</title></path><g><title>The Indo-European root &#x27;to blow&#x27;, reconstructed from the set *wind*, *ventus*, *vāta-*, Hittite *ḫūwant-*.</title><rect x="46" y="34.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="50.0" font-size="10.5" fill="#7d766a">N1 · reconstructed root</text><text x="56" y="61.0" font-size="11.5" fill="#1d1b17">PIE *h₂weh₁-</text></g><g><title>Participial formation on *h₂weh₁-*, &#x27;the blowing one&#x27;, conventionally reconstructed as the pre-form of the Germanic, Italic, Indo-Iranian and Anatolian words for &#x27;wind&#x27;.</title><rect x="314" y="34.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="50.0" font-size="10.5" fill="#7d766a">N2 · reconstructed proto-form</text><text x="324" y="61.0" font-size="11.5" fill="#1d1b17">PIE *h₂wéh₁n̥ts</text></g><g><title>The Proto-Germanic masculine a-stem &#x27;wind&#x27;, the immediate ancestor of ON *vindr* and OE *wind*.</title><rect x="582" y="34.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="50.0" font-size="10.5" fill="#7d766a">N3 · reconstructed proto-form</text><text x="592" y="61.0" font-size="11.5" fill="#1d1b17">PGmc *windaz</text></g><g><title>Latin &#x27;wind&#x27;; with its short *e* it is the form that rules out a lengthened-grade reconstruction of the root vowel.</title><rect x="582" y="76.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="92.0" font-size="10.5" fill="#7d766a">N4 · cognate form</text><text x="592" y="103.0" font-size="11.5" fill="#1d1b17">Latin ventus</text></g><g><title>Sanskrit &#x27;wind&#x27;, the Indo-Iranian reflex of the same participial formation.</title><rect x="582" y="118.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="134.0" font-size="10.5" fill="#7d766a">N5 · cognate form</text><text x="592" y="145.0" font-size="11.5" fill="#1d1b17">Sanskrit vāta-</text></g><g><title>Hittite &#x27;wind&#x27;, whose preserved laryngeal is one of the principal warrants for positing *h₂- in the root. [unverified as to exact stem class and normalization]</title><rect x="582" y="160.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="176.0" font-size="10.5" fill="#7d766a">N6 · cognate form</text><text x="592" y="187.0" font-size="11.5" fill="#1d1b17">Hittite ḫūwant-</text></g><g><title>The Indo-European root &#x27;to see&#x27;, underlying the words for &#x27;eye&#x27; across Greek, Latin, Indo-Iranian and Germanic.</title><rect x="46" y="76.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="92.0" font-size="10.5" fill="#7d766a">N7 · reconstructed root</text><text x="56" y="103.0" font-size="11.5" fill="#1d1b17">PIE *h₃ekʷ-</text></g><g><title>A dual formation, &#x27;the two eyes&#x27;, on the o-grade of *h₃ekʷ-.</title><rect x="314" y="76.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="92.0" font-size="10.5" fill="#7d766a">N8 · reconstructed proto-form</text><text x="324" y="103.0" font-size="11.5" fill="#1d1b17">PIE *h₃ókʷih₁</text></g><g><title>Greek dual &#x27;the two eyes&#x27;, whose *ss* reflects palatalized *kʷ before *i and which preserves the dual number that the Germanic forms have lost.</title><rect x="582" y="202.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="218.0" font-size="10.5" fill="#7d766a">N9 · cognate form</text><text x="592" y="229.0" font-size="11.5" fill="#1d1b17">Greek ὄσσε</text></g><g><title>Latin &#x27;eye&#x27;, a suffixed (*-lo-*) derivative of the root, not of the dual.</title><rect x="314" y="118.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="134.0" font-size="10.5" fill="#7d766a">N10 · cognate form</text><text x="324" y="145.0" font-size="11.5" fill="#1d1b17">Latin oculus</text></g><g><title>Sanskrit &#x27;eye&#x27;, a suffixed derivative of the root with zero grade.</title><rect x="314" y="160.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="176.0" font-size="10.5" fill="#7d766a">N11 · cognate form</text><text x="324" y="187.0" font-size="11.5" fill="#1d1b17">Sanskrit ákṣi-</text></g><g><title>The Proto-Germanic neuter &#x27;eye&#x27;, continuing the PIE dual with the dual category reinterpreted as a singular.</title><rect x="582" y="244.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="260.0" font-size="10.5" fill="#7d766a">N12 · reconstructed proto-form</text><text x="592" y="271.0" font-size="11.5" fill="#1d1b17">PGmc *augō</text></g><g><title>Old Norse &#x27;wind&#x27;, the regular North Germanic reflex of PGmc *windaz*.</title><rect x="850" y="34.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="860" y="50.0" font-size="10.5" fill="#7d766a">N13 · attested form</text><text x="860" y="61.0" font-size="11.5" fill="#1d1b17">Old Norse vindr</text></g><g><title>Old Norse &#x27;eye&#x27;, the regular North Germanic reflex of PGmc *augō*.</title><rect x="850" y="76.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="860" y="92.0" font-size="10.5" fill="#7d766a">N14 · attested form</text><text x="860" y="103.0" font-size="11.5" fill="#1d1b17">Old Norse auga</text></g><g><title>Old Norse neuter compound, literally &#x27;wind-eye&#x27;, denoting the opening in a wall or roof that admits light and air; the etymon of English *window*.</title><rect x="850" y="454.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="860" y="470.0" font-size="10.5" fill="#7d766a">N15 · attested form</text><text x="860" y="481.0" font-size="11.5" fill="#1d1b17">Old Norse vindauga</text></g><g><title>Icelandic &#x27;window&#x27;, the direct and formally unchanged continuation of the Old Norse compound.</title><rect x="582" y="454.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="470.0" font-size="10.5" fill="#7d766a">N16 · cognate form</text><text x="592" y="481.0" font-size="11.5" fill="#1d1b17">Icelandic vindauga</text></g><g><title>Norwegian &#x27;window&#x27;, with medial syncope and final vowel reduction.</title><rect x="582" y="496.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="512.0" font-size="10.5" fill="#7d766a">N17 · cognate form</text><text x="592" y="523.0" font-size="11.5" fill="#1d1b17">Norwegian vindu</text></g><g><title>Danish &#x27;window&#x27;, with weakened intervocalic consonant and reduced final vowel.</title><rect x="582" y="538.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="554.0" font-size="10.5" fill="#7d766a">N18 · cognate form</text><text x="592" y="565.0" font-size="11.5" fill="#1d1b17">Danish vindue</text></g><g><title>Faroese &#x27;window&#x27;, preserving the compound with the specifically Faroese reflex of &#x27;eye&#x27; (*eyga*).</title><rect x="582" y="580.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="596.0" font-size="10.5" fill="#7d766a">N19 · cognate form</text><text x="592" y="607.0" font-size="11.5" fill="#1d1b17">Faroese vindeyga</text></g><g><title>Swedish &#x27;window&#x27; surviving as an archaic/dialectal word beside the standard Middle Low German loan *fönster*.</title><rect x="582" y="622.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="638.0" font-size="10.5" fill="#7d766a">N20 · cognate form</text><text x="592" y="649.0" font-size="11.5" fill="#1d1b17">Swedish vindöga</text></g><g><title>Old English &#x27;wind&#x27;, the regular West Germanic reflex of PGmc *windaz*.</title><rect x="850" y="118.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="860" y="134.0" font-size="10.5" fill="#7d766a">N21 · attested form</text><text x="860" y="145.0" font-size="11.5" fill="#1d1b17">Old English wind</text></g><g><title>Old English &#x27;eye&#x27;, the regular reflex of PGmc *augō* under Anglo-Frisian brightening and i-umlaut.</title><rect x="850" y="160.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="860" y="176.0" font-size="10.5" fill="#7d766a">N22 · attested form</text><text x="860" y="187.0" font-size="11.5" fill="#1d1b17">Old English ēage</text></g><g><title>Old English &#x27;hole, aperture, perforation&#x27;, the ordinary native word for an opening and the head of several compounds for &#x27;window&#x27;.</title><rect x="46" y="118.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="134.0" font-size="10.5" fill="#7d766a">N23 · attested form</text><text x="56" y="145.0" font-size="11.5" fill="#1d1b17">Old English þȳrel</text></g><g><title>Old English &#x27;eye-hole, window&#x27;, an endocentric compound of *ēage* and *þȳrel*; one of the native terms that the Norse loan displaced.</title><rect x="850" y="496.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="860" y="512.0" font-size="10.5" fill="#7d766a">N24 · attested form</text><text x="860" y="523.0" font-size="11.5" fill="#1d1b17">Old English ēagþȳrel</text></g><g><title>A rare Old English gloss form for &#x27;window&#x27;, structurally identical to ON *vindauga*; whether it is an independent native formation or an anglicization under Norse influence is disputed. [unverified as to attestation and…</title><rect x="582" y="664.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="680.0" font-size="10.5" fill="#7d766a">N25 · attested form</text><text x="592" y="691.0" font-size="11.5" fill="#1d1b17">Old English windēage</text></g><g><title>Old English &#x27;window&#x27;, a learned/ecclesiastical borrowing of Latin *fenestra* which competed with the native terms and was eventually displaced by the Norse-derived *windowe*.</title><rect x="314" y="202.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="218.0" font-size="10.5" fill="#7d766a">N26 · attested form</text><text x="324" y="229.0" font-size="11.5" fill="#1d1b17">Old English fenester</text></g><g><title>Middle Low German &#x27;window&#x27;, attesting the same compound in a West Germanic written record; whether it is a Norse loan or an independent formation is unresolved. [unverified]</title><rect x="582" y="706.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="722.0" font-size="10.5" fill="#7d766a">N27 · attested form</text><text x="592" y="733.0" font-size="11.5" fill="#1d1b17">Middle Low German windoge</text></g><g><title>Latin &#x27;window, opening&#x27;, the etymon of German *Fenster*, Dutch *venster*, French *fenêtre*, and of English learned forms such as *defenestration*; also the Vulgate word in the collocation *fenestrae caeli*.</title><rect x="46" y="160.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="176.0" font-size="10.5" fill="#7d766a">N28 · attested form</text><text x="56" y="187.0" font-size="11.5" fill="#1d1b17">Latin fenestra</text></g><g><title>German &#x27;window&#x27;, from Latin *fenestra*; the standard German word shows that the *wind-eye* type did not prevail south of the North Sea Germanic area.</title><rect x="314" y="244.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="260.0" font-size="10.5" fill="#7d766a">N29 · attested form</text><text x="324" y="271.0" font-size="11.5" fill="#1d1b17">German Fenster</text></g><g><title>Dutch &#x27;window&#x27;, likewise from Latin *fenestra*, standing beside the dialectal *windoog*-type forms.</title><rect x="314" y="286.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="302.0" font-size="10.5" fill="#7d766a">N30 · attested form</text><text x="324" y="313.0" font-size="11.5" fill="#1d1b17">Dutch venster</text></g><g><title>Irish &#x27;window&#x27;, a Norse loan of the Viking age.</title><rect x="582" y="748.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="764.0" font-size="10.5" fill="#7d766a">N31 · attested form</text><text x="592" y="775.0" font-size="11.5" fill="#1d1b17">Irish fuinneog</text></g><g><title>Scottish Gaelic &#x27;window&#x27;, a Norse loan from the same period, with loss of initial *f-*.</title><rect x="582" y="790.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="806.0" font-size="10.5" fill="#7d766a">N32 · attested form</text><text x="592" y="817.0" font-size="11.5" fill="#1d1b17">Scottish Gaelic uinneag</text></g><g><title>Middle English &#x27;window&#x27; (also spelled *wyndowe*, *windoȝe*, *wyndewe*), the borrowed Norse compound adapted to English inflection and phonology.</title><rect x="582" y="832.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="592" y="848.0" font-size="10.5" fill="#7d766a">N33 · attested form</text><text x="592" y="859.0" font-size="11.5" fill="#1d1b17">Middle English windowe</text></g><g><title>Scots &#x27;window&#x27;, the regular Scots development of Middle English *windowe*, familiar from Burns.</title><rect x="314" y="454.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="470.0" font-size="10.5" fill="#7d766a">N34 · attested form</text><text x="324" y="481.0" font-size="11.5" fill="#1d1b17">Scots winnock</text></g><g><title>The present-day English noun, whose orthographic form &lt;window&gt; is a normalization of the Middle English spellings.</title><rect x="314" y="496.0" width="216" height="32" rx="7" fill="#fffdf8" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="512.0" font-size="10.5" fill="#7d766a">N35 · lexeme</text><text x="324" y="523.0" font-size="11.5" fill="#1d1b17">Modern English window</text></g><g><title>The attested realizations /ˈwɪndəʊ/ (BrE), /ˈwɪndoʊ/ (AmE) and the reduced /ˈwɪndə/ in unstressed positions and compounds such as *window-sill*.</title><rect x="46" y="454.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="470.0" font-size="10.5" fill="#7d766a">N36 · phonological variant set</text><text x="56" y="481.0" font-size="11.5" fill="#1d1b17">Modern English window — phono…</text></g><g><title>The unglazed opening in a wall or roof, named by its function of letting in light and air; the sense borne by the Old English and Old Norse terms.</title><rect x="314" y="538.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="554.0" font-size="10.5" fill="#7d766a">N37 · semantic stage</text><text x="324" y="565.0" font-size="11.5" fill="#1d1b17">S1 — aperture admitting light…</text></g><g><title>The light-transmitting closure fitted with glass, which becomes the defining part of the aperture as glazing spreads in the later Middle Ages.</title><rect x="46" y="496.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="512.0" font-size="10.5" fill="#7d766a">N38 · semantic stage</text><text x="56" y="523.0" font-size="11.5" fill="#1d1b17">S2 — glazed window</text></g><g><title>The movable frame as an artefact in its own right, the sense activated by sash windows and by such predications as *open the window* and *the window is stuck*.</title><rect x="46" y="958.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="974.0" font-size="10.5" fill="#7d766a">N39 · semantic stage</text><text x="56" y="985.0" font-size="11.5" fill="#1d1b17">S3 — openable sash or frame</text></g><g><title>The glass itself as a countable object, as in *the ball broke a window*.</title><rect x="314" y="958.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="974.0" font-size="10.5" fill="#7d766a">N40 · semantic stage</text><text x="324" y="985.0" font-size="11.5" fill="#1d1b17">S4 — pane, sheet of glass</text></g><g><title>A window used for the display of goods, source of *window shopping*, *window dressing* and *to window-shop*.</title><rect x="314" y="1000.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="1016.0" font-size="10.5" fill="#7d766a">N41 · semantic stage</text><text x="324" y="1027.0" font-size="11.5" fill="#1d1b17">S5 — shop or display window</text></g><g><title>The rectangular viewport of a graphical user interface, a bounded region through which part of a larger document or application is seen.</title><rect x="314" y="1042.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="1058.0" font-size="10.5" fill="#7d766a">N42 · semantic stage</text><text x="324" y="1069.0" font-size="11.5" fill="#1d1b17">S6 — computer window</text></g><g><title>A bounded interval within which something can be done or observed: *window of opportunity*, *launch window*, medical *window period*, the *window* of a radar or missile engagement.</title><rect x="46" y="538.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="554.0" font-size="10.5" fill="#7d766a">N43 · semantic stage</text><text x="56" y="565.0" font-size="11.5" fill="#1d1b17">S7 — window of time</text></g><g><title>The productive Germanic pattern in which a body-part noun heads an exocentric (bahuvrihi) compound naming an object by a salient characteristic, as in *barefoot*, *longlegs*, and *wind-eye* itself.</title><rect x="46" y="202.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="218.0" font-size="10.5" fill="#7d766a">N44 · morphological schema</text><text x="56" y="229.0" font-size="11.5" fill="#1d1b17">Germanic exocentric body-part…</text></g><g><title>The building-trade collocations in which the glazed-aperture sense is institutionalized: *bay window*, *sash window*, *casement window*, *oriel window*, *rose window*, *fanlight*, *clerestory*, *lancet*, and the fiscal …</title><rect x="46" y="580.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="596.0" font-size="10.5" fill="#7d766a">N45 · register terminology set</text><text x="56" y="607.0" font-size="11.5" fill="#1d1b17">Architectural and glazing reg…</text></g><g><title>The recurrent figure by which the eye, or the senses generally, are figured as apertures through which the mind looks out or is looked into; a metaphorical extension of the aperture sense into the vocabulary of percepti…</title><rect x="46" y="622.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="56" y="638.0" font-size="10.5" fill="#7d766a">N46 · conceptual topos</text><text x="56" y="649.0" font-size="11.5" fill="#1d1b17">&quot;The eyes are the windows of …</text></g><g><title>The scriptural phrase of Genesis 7–8, rendering the Vulgate *fenestrae caeli*, in which English Bibles use *windows* although the Latin model uses *fenestra*.</title><rect x="314" y="328.0" width="216" height="32" rx="7" fill="#f8f2e6" stroke="#cdc3ae" stroke-width="1"/><text x="324" y="344.0" font-size="10.5" fill="#7d766a">N47 · calqued collocation</text><text x="324" y="355.0" font-size="11.5" fill="#1d1b17">The biblical collocation &quot;win…</text></g></svg></div><div class="swipe">← 图比屏幕宽，可左右滑动 →</div><div class="legend"><span><i style="background:#6a55a3"></i>borrowing 借入</span><span><i style="background:#a4802a"></i>conceptual 概念</span><span><i style="background:#a94a2b"></i>genetic 发生</span><span><i style="background:#2b6f69"></i>morphological 形态</span><span><i style="background:#8b8474"></i>phonological 语音</span><span><i style="background:#8b8474"></i>R</span><span><i style="background:#28619f"></i>semantic 语义</span></div></div><details><summary style="cursor:pointer;font-family:system-ui;font-size:12.5px;color:#7d766a;margin:6px 0 18px">▸ 看管线算出来的原始 ASCII 图（无模型参与）</summary><pre><code>L0  N1  PIE *h₂weh₁-
+L0  N7  PIE *h₃ekʷ- ▲
+L0  N23  Old English þȳrel
+L0  N28  Latin fenestra ▲
+L0  N44  Germanic exocentric body-part compound schema
+L1  N2  PIE *h₂wéh₁n̥ts ▲
+       ← N1 (M) [E1]
+L1  N8  PIE *h₃ókʷih₁ ▲
+       ← N7 (M) [E8]
+L1  N10  Latin oculus
+       ← N7 (M) [E9]
+L1  N11  Sanskrit ákṣi-
+       ← N7 (M) [E10]
+L1  N26  Old English fenester ▲
+       ← N28 (B) [E34]
+L1  N29  German Fenster
+       ← N28 (B) [E35]
+L1  N30  Dutch venster
+       ← N28 (B) [E36]
+L1  N47  The biblical collocation &quot;windows of heaven&quot;
+       ← N28 (C) [E38]
+L2  N3  PGmc *windaz ▲
+       ← N2 (G) [E2]
+L2  N4  Latin ventus
+       ← N2 (G) [E3]
+L2  N5  Sanskrit vāta-
+       ← N2 (G) [E4]
+L2  N6  Hittite ḫūwant-
+       ← N2 (G) [E5]
+L2  N9  Greek ὄσσε
+       ← N8 (G) [E11]
+L2  N12  PGmc *augō ▲
+       ← N8 (G) [E12]
+L3  N13  Old Norse vindr
+       ← N3 (G) [E6]
+L3  N14  Old Norse auga
+       ← N12 (G) [E13]
+L3  N21  Old English wind
+       ← N3 (G) [E7]
+L3  N22  Old English ēage
+       ← N12 (G) [E14]
+L4  N15  Old Norse vindauga ▲ ★
+       ← N13 (M) [E15]
+       ← N14 (M) [E16]
+       ← N44 (M) [E17]
+L4  N24  Old English ēagþȳrel ▲
+       ← N22 (M) [E29]
+       ← N23 (M) [E30]
+L5  N16  Icelandic vindauga
+       ← N15 (G) [E18]
+L5  N17  Norwegian vindu
+       ← N15 (G) [E19]
+L5  N18  Danish vindue
+       ← N15 (G) [E20]
+L5  N19  Faroese vindeyga
+       ← N15 (G) [E21]
+L5  N20  Swedish vindöga
+       ← N15 (G) [E22]
+L5  N25  Old English windēage
+       ← N21 (M) [E31]
+       ← N22 (M) [E32]
+       ← N15 (R) [E33]
+L5  N27  Middle Low German windoge
+       ← N15 (B) [E37]
+L5  N31  Irish fuinneog
+       ← N15 (B) [E23]
+L5  N32  Scottish Gaelic uinneag
+       ← N15 (B) [E24]
+L5  N33  Middle English windowe ▲
+       ← N15 (B) [E25]
+L6  N34  Scots winnock
+       ← N33 (G) [E26]
+L6  N35  Modern English window ▲
+       ← N33 (G) [E27]
+L6  N37  S1 — aperture admitting light and air ▲
+       ← N15 (S) [E45]
+       ← N24 (S) [E46]
+       ← N25 (S) [E47]
+       ← N26 (S) [E48]
+L7  N36  Modern English window — phonological forms
+       ← N35 (P) [E28]
+L7  N38  S2 — glazed window
+       ← N37 (S) [E39]
+       ← N33 (S) [E49]
+L7  N43  S7 — window of time
+       ← N37 (S) [E44]
+       ← N35 (S) [E54]
+L7  N45  Architectural and glazing register
+       ← N35 (M) [E55]
+L7  N46  &quot;The eyes are the windows of the soul&quot; topos
+       ← N35 (S) [E56]
+L8  N39  S3 — openable sash or frame
+       ← N38 (S) [E40]
+       ← N35 (S) [E50]
+L9  N40  S4 — pane, sheet of glass
+       ← N39 (S) [E41]
+       ← N35 (S) [E51]
+L9  N41  S5 — shop or display window
+       ← N39 (S) [E42]
+       ← N35 (S) [E52]
+L9  N42  S6 — computer window
+       ← N39 (S) [E43]
+       ← N35 (S) [E53]
+</code></pre></details>
+<p><em>47 nodes / 56 edges, 1 connected component(s). ▲ = cut vertex (deleting it splits the undirected graph; what each one detaches is listed in §11.5); ★ = highest betweenness. Levels = longest distance from a source node (cycles broken at back edges, listed in §11.5).</em></p>
+<h3 id="s115Centralit9">§11.5 Centrality and paths (computed, reproducible)</h3>
+<ul>
+<li><strong>Size.</strong> 47 nodes, 56 edges.</li>
+<li><strong>Connectivity.</strong> 1 connected component(s) on the undirected projection.</li>
+<li><strong>Most connected nodes.</strong> N15 (Old Norse vindauga; degree 14).</li>
+<li><strong>Highest betweenness (brokers between traditions).</strong> N15 (Old Norse vindauga; 0.6058), N37 (S1 — aperture admitting light and air; 0.3229), N33 (Middle English windowe; 0.2375), N35 (Modern English window; 0.2348), N12 (PGmc *augō; 0.2).</li>
+<li><strong>Cut vertices.</strong> 12 of 47 nodes, deleted, leave the undirected graph in more than one piece (each deletion recomputed).</li>
+<li><em>Load-bearing</em> — deletion splits the graph into at least two pieces of ≥ 2 nodes, so it separates two real sub-chains (piece sizes shown): N12 (PGmc <em>augō) → 41 | 5; N3 (PGmc </em>windaz) → 41 | 5; N37 (S1 — aperture admitting light and air) → 41 | 5; N26 (Old English fenester) → 42 | 4; N8 (PIE *h₃ókʷih₁) → 42 | 3 + 1.</li>
+<li><em>Terminal-branch nodes</em> — deletion only detaches nodes that no other edge passes through, so the descent chain survives without them: N2, N7, N15, N24, N28, N33, N35.</li>
+<li>Being a cut vertex is a property of the graph's shape — a long descent chain makes most of its nodes cut vertices. It is not evidence that the argument depends on those nodes.</li>
+<li><strong>Longest transmission path.</strong> N1 → N2 → N3 → N13 → N15 → N25 → N37 → N38 → N39 → N40 (9 edges, edge ids E1, E2, E6, E15, E33, E47, E39, E40, E41). On the cycle-free version of the graph there are 6 distinct paths from its first to its last node.</li>
+</ul>
+<p><em>All quantities above are computed by <code>src/network_metrics.py</code> from the edge list; nothing here is written by the generating model.</em></p>
+<h2 id="sec10"><span class="num">§12</span>Collateral family</h2>
+<p>The word's collateral family has three strata, and together they show how little etymology determines present meaning. The first stratum is the Scandinavian branch of the compound itself. Icelandic vindauga continues the Old Norse form unchanged; Faroese vindeyga preserves the compound with its own reflex of 'eye'; Norwegian vindu and Danish vindue show medial syncope, consonant weakening and final-vowel reduction; Swedish vindöga survives only as an archaic or dialectal word, the ordinary Swedish word being the Middle Low German loan fönster. The same etymon is therefore the everyday word in Icelandic, Faroese, Norwegian and Danish, a marginal word in Swedish, and absent from the standard language in German and Dutch, where Latin fenestra supplied Fenster and venster. German Windauge is attested as a technical term for a round or oculus window, but it is not the ordinary word [unverified]; the compound that became the English noun is thus central in one Germanic language and peripheral in another, which is exactly the kind of divergence that makes cognate material evidence about history rather than about present meaning. The second stratum is the fenestra family, the competitor that lost in English but won elsewhere: Latin fenestra gives German Fenster, Dutch venster, French fenêtre and Welsh ffenestr, and, through learned channels, the English technical words fenestration, defenestration, fenestral and fenestella, as well as the anatomical fenestra ovalis and fenestra rotunda, rendered in English as oval window and round window. The third stratum is the derivational family of the English noun itself: windowless, windowed and windowing; the architectural compounds window-sill, windowpane, window frame, window seat, window box, window blind, window screen, window ledge, bow window, bay window, dormer window, French window, picture window, rose window and lancet window; the commercial compounds window dressing, window shopping and the verb window-shop; and the technical compounds window manager, windowing system, pop-up window and window function. Beside these stand the cognate families of the two constituents, which anchor the reconstruction without determining the meaning of the compound: for 'wind', English wind, Latin ventus (whence ventilation and vent), Sanskrit vāta- and Hittite ḫūwant-; for 'eye', English eye, German Auge, Latin oculus (whence ocular and oculist), Greek ὄσσε and Sanskrit ákṣi-. Two divergences deserve explicit statement. English window and German Fenster are not cognates, although they translate each other. English window and Swedish vindöga are cognates, although the ordinary Swedish word is fönster. Cognation and translation run on separate tracks, and the collateral family is the record of that separation.</p>
+<p>Members: Old Norse vindauga, Icelandic vindauga, Faroese vindeyga, Norwegian vindu, Danish vindue, Swedish vindöga (archaic/dialectal), Swedish fönster (Middle Low German loan), Scots winnock, Irish fuinneog, Scottish Gaelic uinneag, Welsh ffenestr, Middle Low German windoge, German Fenster, German Windauge (technical, marginal), Dutch venster, Dutch windoog (dialectal), French fenêtre, Latin fenestra, English fenestration, English defenestration, English fenestral, English fenestella, English windowless, English windowed, English windowing, English window-sill, English windowpane, English window frame, English window seat, English window box, English window blind, English window screen, English window ledge, English bow window, English bay window, English dormer window, English French window, English picture window, English rose window, English lancet window, English window dressing, English window shopping, English window-shop, English window manager, English windowing system, English pop-up window, English window function, Old English ēagþȳrel, Old English windēage, Old English fenester, Latin ventus, Sanskrit vāta-, Hittite ḫūwant-, Greek ὄσσε, Latin oculus, Sanskrit ákṣi-</p>
+<h2 id="sec11"><span class="num">§13</span>Hypotheses</h2>
+<h3 id="sH1TheMiddleL11">H1 — The Middle Low German (Hanseatic) co-channel in the transmission of windowe</h3>
+<p>The frozen network records Middle Low German windoge (N27) as a West Germanic attestation of the same compound, and it marks the relation between that form and the English word as unresolved (E37). The hypothesis is that the Middle English word is not a single-donor Norse loan but a two-channel transmission: Old Norse vindauga carried into the Danelaw by settlement (E25), and Middle Low German windoge carried into eastern coastal England by Hanseatic trade, the two reinforcing one another in the Middle English period, with the relative contribution of the channels unrecoverable from the present record. The hypothesis is testable because the two channels predict different geographical signatures: Norse settlement predicts the north and north-west, Hanseatic trade the eastern ports. It should be marked [unverified] as to the Middle Low German chronology, since the dating of the earliest windoge documents is not established here.</p>
+<p><strong>Prediction:</strong> A survey of the dated quotation record of a historical dictionary of Middle English, mapped by the county or region of the transmitting manuscript, cross-checked against a survey of the earliest dated Middle Low German documentary forms in Hanseatic correspondence: if the earliest Middle English citations of windowe cluster in the eastern coastal and Hanseatic towns (King's Lynn, Norwich, Boston, London) rather than in the Norse-settled north-west, and if Middle Low German windoge occurs in dated Hanseatic documents at or before those citations, the two-channel hypothesis is confirmed.</p>
+<p><strong>Falsified by:</strong> If the earliest Middle English citations of windowe are concentrated in the Danelaw north and north-west and predate every dated Middle Low German attestation of windoge, the Middle Low German channel is unnecessary to account for the English form and the single-donor Norse account stands.</p>
+<p><strong>Derivation:</strong> N15, N27, N33, E25, E37</p>
+<h3 id="sH2OldEnglish11">H2 — Old English windēage as an independent native formation</h3>
+<p>The network records the rare Old English gloss form windēage (N25) as structurally identical to the Norse compound and leaves open whether it is an independent native formation or an anglicization under Norse influence (E31, E32, E33). The hypothesis is the stronger of the two: that windēage was coined inside Old English on native material — wind (N21) plus ēage (N22) — and that the contact relation ran the other way, the Norse compound reinforcing an already existing native form rather than generating it. The hypothesis is not a patriotic preference; it makes a datable prediction, since an independent native coinage must be found in manuscripts that predate the Norse settlement and that do not depend on a Latin model. It is marked [unverified] here because the attestation and distribution of windēage are recorded as uncertain.</p>
+<p><strong>Prediction:</strong> A search of Old English manuscript catalogues and gloss inventories: if windēage occurs in manuscripts dated before the Viking age, in texts not translated from Latin, in scriptoria outside the Danelaw, and with stable spelling across independent scribes, the independent-native hypothesis is confirmed. A complementary pattern in the same evidence would strengthen it: a native compound of wind plus ēage alongside the independently attested ēagþȳrel (N24) would show that the 'eye' + aperture compounding type was already available in Old English without Norse prompting.</p>
+<p><strong>Falsified by:</strong> If every attestation of windēage proves to be a glossarial rendering of Latin fenestra and to occur only in manuscripts from scriptoria with a Norse-connected provenance and a date after the Norse settlement, the independent-native hypothesis fails and the form is an anglicization of the Norse word.</p>
+<p><strong>Derivation:</strong> N21, N22, N24, N25, E31, E32, E33</p>
+<h3 id="sH3Theexocent11">H3 — The exocentric body-part schema as a systematic architectural mapping</h3>
+<p>The network derives vindauga from the Germanic exocentric body-part compound schema (N44, E17) and assigns auga the head position of a bahuvrihi (E16), with the compound semantics 'having a wind-eye' (E45). The hypothesis pushes this further: that the schema is not merely a formal pattern but the surface of a systematic conceptual mapping in which the building is construed as a body, so that the 'eye' of vindauga belongs to a set of inherited anatomical terms for structural parts — projections, ridges, spines, shoulders, feet — rather than being an isolated metaphor. On this account the compound's coinage was schema-driven and its semantics predictable from the schema, not a local poetic invention. This is a cross-disciplinary conjecture combining word-formation and the medieval 'body of the building' metaphor, and it is marked [unverified]: the systematic survey it requires has not been carried out here.</p>
+<p><strong>Prediction:</strong> A systematic survey of the medieval Germanic architectural lexicon — glossaries, building accounts and toponymic bynames — for body-part terms used of buildings: if body-part terms cluster in specific structural domains (apertures, projections, ridges, spines) and head exocentric compounds of the vindauga type in more than isolated instances, the schema-driven account is confirmed and vindauga is shown to belong to a productive set.</p>
+<p><strong>Falsified by:</strong> If such a survey showed that body-part terms in the medieval Germanic architectural lexicon are sporadic, non-clustering and never head exocentric compounds of this shape, the compound would be a one-off local metaphor and the systematic-mapping hypothesis would fail.</p>
+<p><strong>Derivation:</strong> N15, N44, E16, E17, E45</p>
+<h3 id="sH4Whetherthe11">H4 — Whether the glazed sense was borrowed ready-made or developed in English</h3>
+<p>The network separates S1 'aperture admitting light and air' (N37) from S2 'glazed window' (N38), with the transition ascribed to part-for-whole metonymy (E39) and the specialization of Middle English windowe to the glazed sense (E49). It does not fix the date of that specialization relative to the borrowing. The hypothesis is that the glazed sense was already available in the donor language, so that windowe entered English already capable of denoting a glazed closure, and the English evidence shows not a fresh semantic change but the inheritance of a Scandinavian specialization. The rival possibility — that windowe was borrowed as a word for the unglazed opening and acquired the glazed sense in England — is equally consistent with the frozen network, which is why the point is stated as a hypothesis rather than settled.</p>
+<p><strong>Prediction:</strong> Datable archaeological evidence for window glass in Scandinavian and English buildings, correlated with the dated collocations of each word: if glass is archaeologically attested in Norse buildings of the relevant period and if the saga corpus uses vindauga of openings described as glazed, the glazed sense was borrowed ready-made.</p>
+<p><strong>Falsified by:</strong> If the earliest Middle English collocations of windowe denote unglazed apertures — collocations with shutters, lattice, hole, or glosses of Latin fenestra in the aperture sense — and if glazing is archaeologically attested in English buildings only after those citations, the glazed sense developed in English after the borrowing and the ready-made hypothesis fails.</p>
+<p><strong>Derivation:</strong> N15, N26, N28, N33, N37, N38, E39, E48, E49</p>
+<h3 id="sH5Thetempora11">H5 — The temporal 'window' as a technical-register innovation of the twentieth century</h3>
+<p>The network derives S7 'window of time' (N43) directly from the aperture sense (N37) by spatial-to-temporal metaphor (E44), and it instances the sense with 'window of opportunity', 'launch window', medical 'window period' and the radar or missile 'window'. The hypothesis concerns the order of derivation within this set: that the temporal sense did not begin as a general political or business idiom but as a technical term of gunnery, aerospace and radar — the interval during which a target can be engaged or a launch executed — and that the general 'window of opportunity' is a later extension out of that technical register into public prose. On this account the direction of semantic spread is from the narrow technical interval to the broad evaluative one, which is the reverse of what a purely literary history would predict.</p>
+<p><strong>Prediction:</strong> A dated corpus of twentieth-century English periodicals and technical reports, coded by genre: if 'launch window', 'firing window' and radar 'window' occur first in military, aerospace and engineering publications, and 'window of opportunity' occurs first in political and journalistic prose only after those technical citations, the technical-register origin is confirmed and the direction of spread can be measured from first-attestation dates by genre.</p>
+<p><strong>Falsified by:</strong> If a general temporal use such as 'window of opportunity' is attested earlier, in nineteenth-century literary or political prose, than any technical ballistic, launch or radar use of window, the technical-register origin is refuted and the general sense must be primary.</p>
+<p><strong>Derivation:</strong> N35, N37, N43, E44</p>
+<h3 id="sH6Thegraphic11">H6 — The graphical-interface window as a deliberate coinage within an explicit desktop metaphor</h3>
+<p>The network derives the computing sense S6 (N42) from the movable-frame sense S3 (N39) by conceptual metaphor inside the desktop model (E43), and it records the later institutionalization of the sense in the computing register. The hypothesis is that this step was not a gradual semantic drift but a deliberate coinage: the designers of early graphical interfaces named the bounded viewport window in full awareness of the architectural metaphor, with the 'desktop' and 'window' imagery forming a single coherent model, and the term then spread downward from the technical literature into general English. If correct, the computing sense is a case of conscious terminological metaphor rather than of semantic change by use, and it should be documented as such in the early technical record.</p>
+<p><strong>Prediction:</strong> The documentary record of the coinage: dated technical reports, internal memoranda and user manuals from the institutions where the graphical interface was developed, from the 1970s and early 1980s, in which the term is either used with explicit metaphorical framing (a window onto a document, a desktop with windows on it) or is shown to displace an earlier term such as viewport or frame. If the earliest uses are confined to that literature and enter general dictionaries and newspapers only later, the deliberate-coinage hypothesis is confirmed.</p>
+<p><strong>Falsified by:</strong> If the graphical-interface sense of window is attested earlier, in non-computing display technology (oscilloscope, radar or microfilm-reader terminology), and passes into computing without an intervening, datable coinage, or if independent simultaneous coinages in several laboratories can be documented, the single deliberate-coinage hypothesis fails.</p>
+<p><strong>Derivation:</strong> N39, N42, N45, E43, E55</p>
+<h3 id="sH7Irishfuinn11">H7 — Irish fuinneog as a direct Viking-age loan from Old Norse</h3>
+<p>The network treats Irish fuinneog (N31) as a Norse loan of the Viking age, with substitution of Goidelic f- for Norse v- (E23), and it treats Scottish Gaelic uinneag (N32) as a loan of the same period (E24). The hypothesis isolates the Irish case, where the chronology is genuinely open: that fuinneog derives directly from Old Norse vindauga and not through Middle English windowe or Anglo-Norman intermediary. The two routes predict different phonologies — a direct Norse loan should adapt the initial v- and the unstressed final syllable exactly as the securely identified Norse loans into Irish do, while a Middle English intermediary should betray the English reduction of the ending.</p>
+<p><strong>Prediction:</strong> A comparison of the phonological adaptation of fuinneog with that of securely datable Norse loans into Irish (place names and legal vocabulary in the annals and the law tracts), together with the earliest manuscript attestations and their provenance: if fuinneog shows the same initial substitution and the same treatment of the unstressed final syllable as the secure Norse loans, and if its earliest attestations come from the Norse towns (Dublin, Waterford, Limerick), the direct-loan hypothesis is confirmed.</p>
+<p><strong>Falsified by:</strong> If fuinneog's earliest attestations are post-Norman and concentrated in Anglo-Norman areas, and if its phonology matches Middle English windowe more closely than it matches the secure Norse loans into Irish — for instance by preserving a medial consonantism found only in the English form — the direct Norse loan is refuted and an English or Anglo-Norman intermediary must be posited.</p>
+<p><strong>Derivation:</strong> N15, N31, N32, N33, E23, E24</p>
+<h3 id="sH8Thepaneofg11">H8 — The 'pane of glass' sense as a late, post-medieval development</h3>
+<p>The network derives S4 'pane, sheet of glass' (N40) from the movable-frame sense S3 (N39) by the metonymy of container for contained (E41), and it records the lexicalization of that sense in the modern noun (E51). The hypothesis fixes the chronology: that window denotes a sheet of glass only after large panes of plate or crown glass became ordinary in the post-medieval period, and that before that date English expressed the sheet by glass, light or pane, leaving window to the frame and the aperture. The chronology matters for the whole trajectory, because a late pane-sense shows that the noun's modern polysemy is stratified rather than inherited whole from the compound.</p>
+<p><strong>Prediction:</strong> A dated quotation record of English: if collocations in which window must denote the glass itself — 'a window of glass', or 'the window is broken' where the frame is stated to be unaffected — appear only after large panes became common, and if earlier texts use glass, light or pane for the sheet, the late-development hypothesis is confirmed.</p>
+<p><strong>Falsified by:</strong> If Middle English or early modern texts contain unambiguous instances of window denoting a sheet of glass — for example inventories counting windows as panes, or 'a window of glass' entered as a purchase item — the pane sense is older than the hypothesis allows and the late-development claim fails.</p>
+<p><strong>Derivation:</strong> N35, N39, N40, E41, E51</p>
+<h3 id="sH9Atwostageg11">H9 — A two-stage, geographically ordered replacement of the native and Latin aperture terms</h3>
+<p>The network places Middle English windowe (N33) in competition with Old English ēagþȳrel (N24, E46), the rare windēage (N25, E47) and the Latin loan fenester (N26, E48), the last being a learned borrowing (E34). The hypothesis is that the replacement was not simultaneous across the country: windowe established itself first in the north and east Midlands under Norse influence and spread southward, while fenester survived longest in southern and religious texts, so that the modern outcome records a diffusion process with a datable direction rather than a single act of lexical selection. The hypothesis is testable because a diffusion process leaves a stratigraphy in the quotation record that an instantaneous replacement would not.</p>
+<p><strong>Prediction:</strong> A dialectally mapped survey of the dated Middle English quotation record, together with surviving place-name and building-account material: if windowe's earliest citations are northern and east Midland and its southward spread is datable by county, while fenester's latest citations are southern and religious, the two-stage diffusion hypothesis is confirmed.</p>
+<p><strong>Falsified by:</strong> If windowe's earliest citations are southern or western, or evenly distributed at its first appearance, and if fenester disappears everywhere at approximately the same date rather than surviving longest in the south, the diffusion hypothesis fails and a single-period replacement must be assumed.</p>
+<p><strong>Derivation:</strong> N23, N24, N25, N26, N33, E25, E34, E46, E47, E48</p>
+<h3 id="sH10Theeyesar11">H10 — The 'eyes are the windows of the soul' topos entering English through French moralist prose</h3>
+<p>The network records the perceptual topos (N46) as a metaphorical extension of the aperture sense into the vocabulary of perception (E56), and it marks the attribution of the topos as unreliable. The hypothesis supplies a transmission route: that the formulation reached English not from a classical or scriptural source directly but through French moralist and devotional prose, where the eye as a fenêtre of the soul is attested in the early modern period, and that the earliest English occurrences depend on French texts. On this account the topos is a borrowing of a figure, not a native English development of the aperture sense — a conceptual transmission that runs alongside, and independently of, the genetic transmission of the noun.</p>
+<p><strong>Prediction:</strong> A dated quotation record of English and French: if the French formulation (les yeux sont les fenêtres de l'âme, or a close variant) is attested in dated French moralist prose before the earliest English occurrence of the window formulation, and if the earliest English occurrences stand in translated or directly derivative texts, transmission from French is confirmed.</p>
+<p><strong>Falsified by:</strong> If the English window formulation is attested before any French counterpart, or if its earliest occurrences are independent of French texts and stand in a native homiletic or scholastic tradition with its own Latin source, the French-transmission hypothesis fails and the topos must be accounted for within English or from a different donor.</p>
+<p><strong>Derivation:</strong> N15, N46, E56</p>
+<h2 id="sec12"><span class="num">§13a</span>Rejected hypotheses</h2>
+<p><strong>Rejected:</strong> Modern English window is the direct native descendant of an Old English compound, Old English windēage (or a lost native compound of the same shape) regularly becoming Middle English windowe and thence Modern English window.</p>
+<p><strong>Reason rejected:</strong> The hereditary English reflex of Old English ēage is eye, with the diphthong /aɪ/, as the same word shows in ēagþȳrel beside Modern English eye; a native compound would therefore have yielded a form of the <em>windeye type, not windowe. The attested Middle English form has /-ɔwə/, which is the regular adaptation of the Old Norse diphthong au plus ɣ in auga, and the Norse compound is attested earlier than any Middle English form and is morphologically transparent within Norse. The hypothesis's falsification condition — a phonological path from Old English ēage to Middle English -owe, or an attestation of a </em>windeye form — is not met, so native descent is rejected.</p>
+<p><strong>Rejected:</strong> English window descends from Latin fenestra, either directly or through the Old English learned borrowing fenester.</p>
+<p><strong>Reason rejected:</strong> Old English fenester continues in Middle English as fenester, whose expected modern outcome is a form of the <em>fenster or </em>fender type, not window; the two words coexist in Middle English with distinct distributions and neither's phonology fits the other; and the shape of windowe is accounted for entirely by the Norse compound, whose first element shows the Norse rhotacized vindr and whose second shows the Norse auga. The falsification condition — a regular sound correspondence linking Latin fenestra or Old English fenester to Modern English window — is not met, so the Latin ancestry is rejected.</p>
+<p><strong>Rejected:</strong> Window is a compound of wind and door, i.e. a 'wind-door', the second element having been altered or obscured.</p>
+<p><strong>Reason rejected:</strong> The second element of the etymon is Old Norse auga 'eye', which is attested as the head of vindauga and continues Proto-Germanic *augō; no Old Norse compound of vindr with 'door' is attested, and the modern vowel /oʊ/ continues the Old Norse diphthong au plus ɣ, whereas a second element 'door' would have given a different and much later shape (Modern English door has /ɔːr/, from Old English duru). The falsification condition — an attested Norse compound of vindr with 'door', or a vowel history matching 'door' — is not met, so the folk-etymological analysis is rejected.</p>
+<p><strong>Rejected:</strong> Old Norse vindauga is itself a loan from Middle English windowe or from Middle Low German windoge, rather than the source of them.</p>
+<p><strong>Reason rejected:</strong> The chronology is decisive: vindauga is attested in classical Old Norse prose before any Middle English windowe, and its morphology is native — the first element is vindr, showing the specifically Norse rhotacism of <em>-z to </em>-r, and the head is auga, showing the specifically Norse shortening of Proto-Germanic <em>-ō to </em>-a. A borrowed form would not display the native Norse sound changes. The falsification condition — a Middle English or Middle Low German form antedating the Norse one and having a shape from which the Norse phonology could be derived — is not met, so the reversal of direction is rejected.</p>
+<p><strong>Rejected:</strong> Old Norse vindauga is a loan from Old English, modelled on or calqued from a native Old English *windēage, with English supplying the compound and Norse borrowing it.</p>
+<p><strong>Reason rejected:</strong> The Old English form is rare and glossarial, while the Norse compound is the ordinary noun of the language; the head of the Norse compound is auga with Norse-specific phonology and not the Old English ēage, so the Norse form cannot be derived from the English one by sound law; and in this semantic field the attested direction of contact in the Danelaw is from Norse into English. The falsification condition — an Old English compound carrying the Norse phonology of the head and attested earlier than the Norse form — is not met, so the English-to-Norse direction is rejected.</p>
+<p><strong>Rejected:</strong> The topos 'the eyes are the windows of the soul' is a biblical quotation, taken over into English from a scriptural verse that uses the window image of the eye.</p>
+<p><strong>Reason rejected:</strong> The scriptural passages ordinarily adduced do not contain the window formulation: the verse commonly cited for the eye's role reads 'the light of the body is the eye', with no window; and the window collocation of the flood narrative is a different image, of apertures in the sky, rendered in the Latin tradition by cataractae caeli and by fenestrae caeli in the traditional citation, not by a phrase about eyes. The falsification condition — a verse containing the eyes-as-windows formulation — is not met, so the topos must be treated as a literary commonplace of separate origin, not as a quotation.</p>
+<p><strong>Rejected:</strong> The computing sense of window is a calque or loan translation from German Fenster, the German word for a graphical-interface viewport.</p>
+<p><strong>Reason rejected:</strong> German already possessed Fenster as its ordinary word for the architectural object, so no loan was needed to supply it; the graphical interface was developed in English-language research settings and the English term is documented in the English-language technical literature of the 1970s, whereas German data-processing vocabulary renders the English term rather than the reverse; and the English extension is internally motivated by the frame-that-reveals metaphor already present in the technical uses of window. The falsification condition — a German graphical-interface use of Fenster antedating the English use of window — is not met, so the calque-from-German hypothesis is rejected.</p>
+<p><strong>Rejected:</strong> The original sense of window was 'pane of glass', the architectural aperture sense being a later generalization from the sheet of glass.</p>
+<p><strong>Reason rejected:</strong> The earliest attestations denote the opening: Old Norse vindauga is used of an aperture admitting light and air, Middle English windowe competes directly with ēagþȳrel 'eye-hole' and with the Latin loan fenester for the same aperture sense, and glazing is materially later than the compound in both Scandinavia and England. The falsification condition — an attestation of window meaning a pane of glass in the earliest stratum of the record — is not met, so the pane-first hypothesis is rejected.</p>
+<h2 id="sec13"><span class="num">§14</span>Conclusion</h2>
+<p>The reconstruction of English <em>window</em> is the reconstruction of a compound, not of a simplex, and that single structural fact governs every result reported here. The noun has no monomorphemic Indo-European root behind it. It has two, and they converge only at the moment of composition in Old Norse. The first backbone runs from PIE <em>h₂weh₁- 'to blow' through the participial formation </em>h₂wéh₁n̥ts 'the blowing one' to PGmc <em>windaz and Old Norse </em>vindr<em>, a descent carried entirely by regular sound law — laryngeal loss before the syllabic nasal, vocalization of </em>n̥ to <em>un, raising before nasal plus consonant, Grimm's law and its Verner's law voicing, final </em>-s &gt; <em>-z, and North Germanic rhotacism. The second runs from PIE </em>h₃ekʷ- 'to see' through the dual formation <em>h₃ókʷih₁ 'the two eyes' to PGmc </em>augō and Old Norse <em>auga</em>, a descent in which a formally dual formation is reinterpreted as a neuter singular and the dual category is lost, Greek ὄσσε alone preserving the number that the Germanic branch neutralized. The two stems are joined in Old Norse <em>vindauga</em>, an exocentric (bahuvrihi) compound whose literal sense is 'having a wind-eye', and whose coinage instantiates the productive Germanic body-part compound schema rather than a local poetic invention. The semantic content of that composition — the aperture named by the wind that passes through it and by its being the building's 'eye' — is the first independently attestable stage of the word's meaning, and it is lexicalized independently by the native Old English <em>ēagþȳrel</em> 'eye-hole', by the rare <em>windēage</em>, and by the Latin loan <em>fenester</em>.</p>
+<p>The passage into English is a borrowing, and this is the point at which the reconstruction most easily goes wrong. Old English possessed its own aperture terms, and none of them is the ancestor of the modern word: the hereditary reflex of <em>ēage</em> is <em>eye</em> with the diphthong /aɪ/, so a native compound of the <em>windeye</em> type, not <em>windowe</em>, would be the expected outcome. The Middle English form has /-ɔwə/, the regular adaptation of the Norse diphthong <em>au</em> plus <em>ɣ</em>, and the Norse compound is attested earlier than any Middle English form and is morphologically transparent within Norse. The transmission is nevertheless not a single linear route. The direct Norse channel of the Danelaw supplies the modern word; Middle Low German <em>windoge</em> attests the same compound in a West Germanic written record and may have reinforced or paralleled it in the Hanseatic towns, with the relative contribution of the two channels unrecoverable from the present evidence; the Latin channel, through the Old English learned borrowing <em>fenester</em>, supplied a displaced competitor and later a separate technical stratum (<em>fenestration</em>, <em>defenestration</em>, the anatomical <em>fenestra ovalis</em> rendered as <em>oval window</em>); and the calque channel supplied the scriptural collocation 'the windows of heaven', which is the clearest case in the word's history where conceptual transmission and genetic transmission run on separate tracks — the image is carried over from a Latin model, but the word that carries it is the Norse loan, not a reflex of <em>fenestra</em>.</p>
+<p>The semantic trajectory is a stratified set of seven independently attestable stages rather than a list of dictionary senses, and each transition carries a named mechanism: exocentric compound lexicalization produces the unglazed aperture; part-for-whole metonymy produces the glazed closure as glazing spreads in the later Middle Ages; an invited inference from the fact that the closure can be opened produces the movable sash as an artefact in its own right; and from that sash three branches diverge by distinct mechanisms — container-for-contained metonymy to the pane, functional metonymy to the shop display, and conceptual metaphor inside the desktop model to the graphical-interface viewport — while a fourth branch runs from the aperture sense itself by spatial-to-temporal metaphor to the bounded interval of 'window of opportunity', the launch window and the radar window. The formal history is equally rule-governed and is stated positively rather than negatively: loanword substitution at the point of borrowing, retention of short <em>i</em> in a checked syllable, Middle English schwa loss, the regular GOAT reflex of the Middle English diphthong with its later British and American split, and regular reduction of the post-tonic syllable in compounds. The spelling is conservative relative to the pronunciation, and the divergence of Scots <em>winnock</em> shows a separate phonological history rather than a variant pronunciation.</p>
+<p>The specialized registers through which the noun passed are enumerated as stations in order, and each is distinguished as calqued, borrowed or independently extended rather than conflated into a single 'the word passed through philosophy'. The architectural and fiscal register discriminates the glazed-aperture sense most finely (<em>sash window</em>, <em>casement window</em>, <em>oriel window</em>, <em>rose window</em>, <em>lancet window</em>, <em>fanlight</em>, <em>clerestory</em>, and the <em>window tax</em> as the aperture made a taxable unit of property); the perceptual topos extends the aperture sense to the faculty of sight and reverses the direction of the metaphor that produced <em>vindauga</em>; the anatomical and radiological register re-applies the Latin term and then calques it into English; and the computing and signal-processing register preserves the frame-that-reveals opposition intact while changing its material basis. The collateral family records the decisive lesson: cognation does not determine translation. English <em>window</em> and German <em>Fenster</em> translate each other and are not cognates; English <em>window</em> and Swedish <em>vindöga</em> are cognates, and the ordinary Swedish word is <em>fönster</em>. The compound is central in Icelandic, Faroese, Norwegian and Danish, marginal in Swedish, and absent from standard German and Dutch, where Latin <em>fenestra</em> prevailed.</p>
+<p>Ten hypotheses are put forward, each as a bet with a stated evidence source and a stated pattern that would settle it, and none of them is a finding. Several unresolved points are recorded rather than concealed: whether the rare Old English <em>windēage</em> is an independent native formation or an anglicization under Norse influence; whether Middle Low German <em>windoge</em> is a Norse loan or an independent West Germanic formation; the exact Vulgate witness for the <em>fenestrae caeli</em> collocation, since the text of Genesis 7:11 usually quoted reads <em>cataractae caeli</em>; the date of the glazed sense relative to the borrowing; the route by which Irish <em>fuinneog</em> and Scottish Gaelic <em>uinneag</em> acquired the compound; and the transmission of the eyes-as-windows topos, whose attribution is unreliable. These are not concessions appended to a finished result. They are the places where the record genuinely stops, and they are what the hypotheses are for.</p>
+<p>The backbone root is a compound claim and carries a compound condition: if a Scandinavian witness were found in which <em>vindauga</em> is not analysable as <em>vindr</em> plus <em>auga</em>, or if the comparative set for 'wind' required a proto-form not derivable from <em>h₂weh₁-</em>, or if the eye-word set required a root other than <em>h₃ekʷ-</em>, the backbone would not hold. Nothing in the present record meets that condition. What the reconstruction establishes is therefore structural rather than celebratory: that a single modern noun can carry two independent Indo-European roots, a Germanic compounding schema, a Norse loan, a Latin calque, a Latin competitor that lost, and seven semantic stages, and that its present-day polysemy is the deposit of those strata rather than a fact about the object it names. Etymology does not determine meaning; it only shows how a word came to be available for the meanings it now has.</p>
+<div class="foot">批次 <code>window</code> · 由 <code>src/display/paper.py</code> 生成 · 展示层初版（第 2 步粗版）· 置信度评分留待评估层</div>
+</article>
+</div>
+<script>
+const links=[...document.querySelectorAll('.toc a')];
+const heads=links.map(a=>document.getElementById(a.dataset.id)).filter(Boolean);
+const io=new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(!e.isIntersecting) return;
+    const id=e.target.id;
+    links.forEach(a=>a.classList.toggle('on',a.dataset.id===id));
+  });
+},{rootMargin:'-15% 0px -70% 0px'});
+heads.forEach(h=>io.observe(h));
+document.getElementById('tocToggle').addEventListener('click',()=>{
+  document.getElementById('toc').classList.toggle('open');
+});
+</script>
+</body>
+</html>
