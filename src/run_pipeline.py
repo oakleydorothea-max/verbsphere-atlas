@@ -702,7 +702,7 @@ def main():
                 for _f in _fails:
                     print(f"    🔎 {_f['tag']}: {_f['detail']}")
                 for _w in _obs_warn:
-                    print(f"    🔎(to look at) {_w['tag']}: {_w['detail']}")
+                    print(f"    🔎 (worth a look) {_w['tag']}: {_w['detail']}")
             except Exception as _exc:                     # noqa: BLE001 — a broken checker must not block generation
                 report.append({"tag": tag, "stage": "doccheck", "status": "SKIP",
                                "why": repr(_exc)})
@@ -728,7 +728,7 @@ def main():
 
             print(f"\n  === {tag} result ===")
             print(f"  errors={len(errors)} warnings={len(warnings)} "
-                  f"observations={len(obs)} words={sm.word_count(md)} attempts={attempt + 1} times")
+                  f"observations={len(obs)} words={sm.word_count(md)} attempts={attempt + 1}")
             for e in errors:
                 print(f"    ❌ {e}")
             for w in warnings:
