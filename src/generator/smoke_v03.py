@@ -73,7 +73,7 @@ THRESHOLD_WARN = {
 # Meanwhile the 2026-10-10 A/B showed that under the same prompt nodes actually rose to 26/27 (thicker than v04's 20).
 # That is: what kept dropping was never "node thickness" but something else (stage count, mechanism = node-type labelling / E2 bijection rule).
 # Conclusion: the numbers themselves are an expired ruler; keeping them to watch the trend is fine, using them as a grading item is not.
-# The criterion is now "chain completeness + freeze consistency" (see notes/2026-10-11_门槛降级.md).
+# The criterion is now "chain completeness + freeze consistency" (relaxed from the earlier rule).
 # ⚠️ LESSONS #32 applies equally: these numbers exist only in the validator and must never flow back into the prompt.
 THRESHOLD_OBSERVE = {
     "nodes": 24,   # E2 network node count (reference line, print only; downgraded 2026-10-11)
@@ -521,7 +521,7 @@ def validate(entry, observations=None):
                             f"'{lab[:70]}' — one stage, one job (or state why they cannot be separated)")
 
     # ── C1 hard assertions (2026-10-30)────────────────────────
-    # Background (notes/2026-10-30_缺口清单与补法.md §C1): the prompt stated it and the validator checked it,
+    # Background (see the 2026-10-30 gap review): the prompt stated it and the validator checked it,
     # but what was checked **blocked nothing** (E1 only went into observations, blocks only got counted).
     # Here we add only the ones that **can be judged mechanically**; what cannot (E1 granularity, whether E3 forms are real) is honestly left to humans.
     def _names_tradition(text: str) -> list:

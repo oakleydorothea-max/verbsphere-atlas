@@ -1,42 +1,42 @@
-你在帮一个「词源假设地图」做取证。地图上每一条主张都要单独回答一句话：**别人凭什么这么说？**
+You are gathering evidence for an "etymological hypothesis map". For every claim on that map you must answer one question on its own: **on what grounds does anyone say this?**
 
-铁律（违反即整份作废）：
+Hard rules (breaking any one voids the whole response):
 
-1. **你不判断对错，也不给它打任何分数。** 你只交「有没有证据、是什么类型的证据、说了什么」。
-2. **不许编来源。** 点不出名字的辞书就写「点不出名字」，不要写「据某权威词典」蒙过去。
-3. **「读起来很合理」不是证据。** 如果只是你觉得顺，一律交 `none`。
-4. 拿不准就交 `silent`。**交白卷不扣分，编一条证据最严重。**
-5. 每条主张都要有回音，`id` 一个都不能少、不能多、不能改。
+1. **You do not judge right or wrong, and you do not give it any score.** You deliver only: whether there is evidence, what kind of evidence it is, and what it says.
+2. **Do not invent sources.** If you cannot name the dictionary, write that you cannot name it — do not paper over it with "according to an authoritative dictionary".
+3. **"It reads plausibly" is not evidence.** If all you have is a feeling that it sounds right, return `none`.
+4. When in doubt, return `silent`. **Handing in a blank costs nothing; inventing one piece of evidence is the worst outcome.**
+5. Every claim must get an answer: no `id` may be missing, none added, none altered.
 
-对每条主张，从下面三组里各选一个：
+For each claim, choose one from each of the three groups below:
 
-**verdict（这份证据是支持它、反驳它，还是什么都没说）**
-- `supports` —— 你确实知道有东西支持它
-- `contradicts` —— 你确实知道有东西反对它（例如音变方向相反、年代错位、该形式的实际拼写不符）
-- `silent` —— 你不知道、或没有相关材料
+**verdict (does this evidence support the claim, contradict it, or say nothing)**
+- `supports` — you actually know of something that supports it
+- `contradicts` — you actually know of something that tells against it (e.g. the sound change runs the other way, the dating is off, the spelling of that form does not fit)
+- `silent` — you do not know, or there is no relevant material
 
-**source_type（这份证据是什么性质）**
-- `dict_named` —— 点得出具体辞书/文献的名字（OED、Kroonen《EDPG²》、Ringe 2006、LIV²、Pokorny、某本具名词源词典…）
-- `attested` —— 有文献/语料直接记载这个形式（能说出文本或年代）
-- `comparative` —— 比较法／同语族姐妹词的词形对应（要说出具体是哪几个词形）
-- `sound_law` —— 具体音变律（要写出规则本身，如 *-az > -r）
-- `typology` —— 别处有同类演变的先例（只是类比，不是这个词的证据）
-- `dict_vague` —— 只能含糊说「一般认为／标准辞书如此」，点不出名字
-- `none` —— 拿不出任何东西
+**source_type (what kind of evidence this is)**
+- `dict_named` — you can name the specific dictionary or work (OED, Kroonen's *EDPG²*, Ringe 2006, *LIV²*, Pokorny, some named etymological dictionary …)
+- `attested` — a text or corpus directly records this form (you can name the text or the period)
+- `comparative` — a comparative-method / sister-language correspondence of forms (you must name the specific forms)
+- `sound_law` — a specific sound law (you must state the rule itself, e.g. *-az > -r)
+- `typology` — a parallel development attested elsewhere (an analogy only, not evidence about this word)
+- `dict_vague` — you can only say vaguely "it is generally held / the standard dictionaries say so", without naming one
+- `none` — you have nothing
 
-**what（一句话说清证据是什么，≤60 字）** ／ **quote（能具名的就具名，如 `Kroonen EDPG²: *windaz`；不能就写 `—`）**
+**what (one sentence saying what the evidence is, ≤60 words)** / **quote (name it if you can, e.g. `Kroonen EDPG²: *windaz`; otherwise `—`)**
 
-只输出 JSON 数组，不要别的话：
+Output a JSON array only, nothing else:
 
 ```json
 [{"id":"C-E1","verdict":"supports","source_type":"sound_law",
-  "what":"原始日耳曼语词尾 *-az 到古诺斯语规则变为 -r","quote":"*-az > -r（Ringe 2006 所述规则）"}]
+  "what":"Proto-Germanic word-final *-az regularly becomes -r in Old Norse","quote":"*-az > -r (the rule as stated in Ringe 2006)"}]
 ```
 
 ---
 
-单词：**{WORD}**（{LANG}）
+Word: **{WORD}** ({LANG})
 
-待取证的主张：
+Claims to gather evidence for:
 
 {CLAIMS}

@@ -25,12 +25,12 @@ from pathlib import Path
 
 # claim labels stay in the project's working language: they are injected into the evidence prompt
 CLAIM_KINDS = {
-    "root": "根的形式与身份",
-    "edge": "链上一节（A → B，由机制 M）",
-    "sem": "语义演变的一站",
-    "cognate": "同源/姐妹词的存在与身份",
-    "borrow": "借词还是继承",
-    "hyp": "一条假设（自带证伪条件）",
+    "root": "the root form and its identity",
+    "edge": "one step in the chain (A → B, by mechanism M)",
+    "sem": "one station of the semantic development",
+    "cognate": "the existence and identity of cognates / sister words",
+    "borrow": "borrowing or inheritance",
+    "hyp": "a hypothesis (with its own falsification condition)",
 }
 
 
@@ -53,8 +53,8 @@ def extract(batch: dict) -> list[dict]:
         out.append({
             "id": "C-root",
             "kind": "root",
-            "text": f"这个词的根形式是 {root.get('form')}（{_s(root.get('gloss'), 200)}），"
-                    f"并且是 {_s(root.get('ancestor_of'), 200)} 的来源。",
+            "text": f"The root form of this word is {root.get('form')} ({_s(root.get('gloss'), 200)}), "
+                    f"and it is the source of {_s(root.get('ancestor_of'), 200)}.",
             "falsification": _s(root.get("falsification"), 600),
             "ref": "reconstruction.root",
         })
@@ -65,8 +65,8 @@ def extract(batch: dict) -> list[dict]:
         out.append({
             "id": f"C-stage{tag}",
             "kind": "edge",
-            "text": f"第 {tag} 站：{st.get('from')} → {st.get('form')}"
-                    f"（{_s(st.get('to'), 120)}），机制是：{_s(st.get('mechanism'), 400)}",
+            "text": f"Station {tag}: {st.get('from')} → {st.get('form')}"
+                    f" ({_s(st.get('to'), 120)}), by the mechanism: {_s(st.get('mechanism'), 400)}",
             "falsification": "",
             "ref": f"reconstruction.chain[{tag}]",
         })
@@ -80,8 +80,8 @@ def extract(batch: dict) -> list[dict]:
         out.append({
             "id": f"C-{e.get('id')}",
             "kind": "edge",
-            "text": f"{src} → {dst}（边类型 {e.get('type')}），机制：{_s(e.get('mechanism'), 400)}。"
-                    f"解读：{_s(e.get('interpretation'), 300)}",
+            "text": f"{src} → {dst} (edge type {e.get('type')}), mechanism: {_s(e.get('mechanism'), 400)}."
+                    f" Interpretation: {_s(e.get('interpretation'), 300)}",
             "falsification": "",
             "ref": f"network.edges[{e.get('id')}]",
         })
@@ -91,7 +91,7 @@ def extract(batch: dict) -> list[dict]:
         out.append({
             "id": f"C-{s.get('id')}",
             "kind": "sem",
-            "text": f"语义一站「{_s(s.get('label'), 160)}」：{_s(s.get('prose'), 400)}",
+            "text": f"Semantic station \"{_s(s.get('label'), 160)}\": {_s(s.get('prose'), 400)}",
             "falsification": "",
             "ref": f"semantic_trajectory.stages[{s.get('id')}]",
         })
@@ -102,7 +102,7 @@ def extract(batch: dict) -> list[dict]:
         out.append({
             "id": f"C-cog{i}",
             "kind": "cognate",
-            "text": f"「{name}」与 {word} 同源（或在同源集合里，身份按原文所述）。",
+            "text": f"\"{name}\" is cognate with {word} (or lies in the cognate set; identity as the article states it).",
             "falsification": "",
             "ref": f"collateral_family.members[{i - 1}]",
         })
@@ -113,7 +113,7 @@ def extract(batch: dict) -> list[dict]:
         out.append({
             "id": "C-borrow",
             "kind": "borrow",
-            "text": f"这个词的来路（借词还是继承 / 单一来源还是多源）：{_s(bt.get('prose'), 600)}",
+            "text": f"The word's transmission (borrowing or inheritance / single or multiple sources): {_s(bt.get('prose'), 600)}",
             "falsification": "",
             "ref": "borrowing_transmission",
         })
@@ -123,7 +123,7 @@ def extract(batch: dict) -> list[dict]:
         out.append({
             "id": f"C-{h.get('id')}",
             "kind": "hyp",
-            "text": f"假设「{_s(h.get('title'), 200)}」：{_s(h.get('prose'), 500)}",
+            "text": f"Hypothesis \"{_s(h.get('title'), 200)}\": {_s(h.get('prose'), 500)}",
             "falsification": _s(h.get("falsified_by"), 500),
             "ref": f"hypotheses[{h.get('id')}]",
         })
@@ -134,7 +134,7 @@ def extract(batch: dict) -> list[dict]:
         out.append({
             "id": "C-phon",
             "kind": "edge",
-            "text": f"音变描述：{_s(ph.get('prose'), 700)}",
+            "text": f"Sound-change account: {_s(ph.get('prose'), 700)}",
             "falsification": "",
             "ref": "phonology_orthography",
         })

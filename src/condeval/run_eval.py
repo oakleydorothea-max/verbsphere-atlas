@@ -3,7 +3,7 @@
 
 Usage:
     python3 src/condeval/run_eval.py \
-        --batch runs/20261101-1842_第4步真跑-window/words/window/window_batch.json \
+        --batch runs/<run>/words/window/window_batch.json \
         --evidence runs/20261113-cond-eval-window/all_evidence.json \
         --out runs/20261113-cond-eval-window/condeval_window.json
 

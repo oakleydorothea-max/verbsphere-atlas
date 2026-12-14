@@ -267,7 +267,7 @@ def stage_judge(mat, outdir, key, reuse=None, max_tokens=32000):
         return {t: (jdir / f"{t}.md").read_text(encoding="utf-8") for t, _ in JUDGES}, 0.0
 
     prompt = (HERE / "prompt_judge.md").read_text(encoding="utf-8")
-    user = prompt + "\n\n===== 待审材料 =====\n\n" + mat + "\n"
+    user = prompt + "\n\n===== Material under review =====\n\n" + mat + "\n"
     reports, cost = {}, 0.0
     for tag, model in JUDGES:
         t0 = time.time()
@@ -327,29 +327,29 @@ def stage_judge(mat, outdir, key, reuse=None, max_tokens=32000):
 
 
 # ---------------------------------------------------------------- stage 2: merge
-MERGE_SYS = """你在整理一份或多份独立评估者对同一篇英文词源长文的错误报告，把它们合成一份可执行的改稿清单。
-（评估者可能只有一位，也可能有几位；**不要因为只有一位就自己替它补意见**，也不要凑条数。）
+MERGE_SYS = """You are consolidating one or more independent evaluators' error reports on the same long English etymology article into a single actionable fix list.
+(There may be only one evaluator, or several; **do not invent opinions on its behalf just because it is alone**, and do not pad the count.)
 
-规则：
-1. 只保留【有具体证据】的条目：说清具体哪句话/哪个形式/哪个数字错了、正确答案是什么。
-   纯口味意见（"篇幅太长"、"建议加表格"、"建议补充某方面"）一律丢弃。
-2. 多个评委指出同一处错误 → 只出一条，why 里列出是哪几位（只有一位时正常写）。
-3. path 必须原样取自下方《可改路径清单》里的一个字符串，**不许自造、不许改写**。
-4. 正文用 E1..E30 指代边、N1..N30 指代节点，JSON 里对应 network.edges[0].. 与 network.nodes[0]..
-   （**差 1**：E21 ↔ network.edges[20]）。写 path 时别弄错。
-5. **评委用「§编号」说话，你必须先翻成字段路径**：下方给了《§编号 ↔ 字段路径对照表》。
-   评委说「§3」，你就去看表里的 §3 那几行，不要凭字段名的字面猜。
-   如果评委说的章节在表里对应多个字段（比如 §4–8 有 12 站），按它引用的话去逐站比对，选命中的那几站。
-6. **同一条事实出现在多个字段时，每个字段各出一条**：
-   - 下方《评委引的原句 → 落在哪些字段》是机械比对结果（把评委引号里的原句拿去全文搜，不是模型判断），
-     某个引用落在 3 个字段，就说明这句话在这 3 个字段都写着 —— 只改其中一处，另外两处还是错的。
-   - 下方《跨字段重复句》是同一条句子在多个字段里完全一样的清单；如果评委批评的正是这类句子，同样每处各出一条。
-   - 这种情况下 instruction 要写成"同一句也出现在 X 字段，那里要按同样的正确事实改"，方便编辑对齐口径。
-7. instruction 用中文写给编辑：现有什么、错在哪、正确的事实是什么、这一段其余部分不要动。
-   可以照抄英文原句作引用。
-8. 输出**一个 JSON 数组**，元素形如：
+Rules:
+1. Keep only entries that come with **specific evidence**: exactly which sentence / form / number is wrong, and what the correct fact is.
+   Purely stylistic opinions ("too long", "should add a table", "should cover more") are dropped.
+2. Several judges flagging the same error → produce one entry, and list which judges in `why` (with only one judge, write it normally).
+3. `path` must be copied verbatim from one string in the **Editable path list** below. **Do not invent one, do not reword one.**
+4. The article calls edges E1..E30 and nodes N1..N30; in JSON these are network.edges[0].. and network.nodes[0]..
+   (**off by one**: E21 ↔ network.edges[20]). Do not get `path` wrong.
+5. **Judges speak in "§numbers"; you must first translate them into field paths**: the **"§number ↔ field path" table** is below.
+   When a judge says "§3", look at the §3 rows of the table — do not guess from what a field name looks like.
+   If a section the judge names maps to several fields (e.g. §4–8 has 12 stations), compare the sentence it quoted against each station and keep the ones that actually match.
+6. **When one fact appears in several fields, produce one entry per field**:
+   - The **"Sentences the judges quoted → which fields they land in"** block below is a mechanical match (the judge's quoted sentence is searched across the article; it is not model judgement).
+     If one quote lands in 3 fields, that sentence is written in all 3 — fix only one and the other two stay wrong.
+   - The **"Cross-field duplicate sentences"** block below lists sentences that appear identically in several fields; if the judges' complaint is about that kind of sentence, again produce one entry per occurrence.
+   - In that case the instruction must say "the same sentence also appears in field X; fix it there with the same correct fact", so the editor keeps the two consistent.
+7. Write the instruction in English for the editor: what is there now, what is wrong, what the correct fact is, and that the rest of the paragraph must not be touched.
+   You may quote the English sentence verbatim as a reference.
+8. Output **a JSON array**, each element shaped like:
    {"path": "...", "instruction": "...", "why": "astra+gemini31", "confidence": "high|medium"}
-   confidence=medium 用于"可能是错但评委没给死证据"的条目。不要输出任何其他文字。"""
+   Use confidence=medium for entries that may be wrong but where the judge gave no hard evidence. Output nothing else."""
 
 
 def stage_merge(reports, batch, outdir, key, model, dry_run=False):
@@ -364,17 +364,17 @@ def stage_merge(reports, batch, outdir, key, model, dry_run=False):
     for tag, _ in JUDGES:
         txt = reports.get(tag) or ""
         if txt.strip():
-            blocks.append(f"===== 评委 {tag} 的报告 =====\n\n{txt.strip()}\n")
+            blocks.append(f"===== report from judge {tag} =====\n\n{txt.strip()}\n")
     user = (MERGE_SYS
-            + "\n\n===== §编号 ↔ 字段路径对照表（渲染稿的每一节 ↔ 它其实住在哪个字段）=====\n\n"
+            + "\n\n===== §number ↔ field path table (every section of the rendered article ↔ the field it actually lives in) =====\n\n"
             + smap
-            + "\n\n===== 评委引的原句 → 落在哪些字段（机械全文搜索，非模型判断）=====\n\n"
+            + "\n\n===== Sentences the judges quoted → which fields they land in (mechanical full-text search, not model judgement) =====\n\n"
             + mapref.render_hits_block(hits)
-            + "\n\n===== 跨字段重复句（同一条句子在 ≥2 个字段一字不差）=====\n\n"
+            + "\n\n===== Cross-field duplicate sentences (the same sentence byte-identical in ≥2 fields) =====\n\n"
             + mapref.render_dups_block(dups)
-            + "\n\n===== 评委自己在条目里点出的章节/实体号（机械展开成字段，不是模型判断）=====\n\n"
+            + "\n\n===== Sections / entity ids the judges named in their own entries (mechanically expanded to fields, not model judgement) =====\n\n"
             + mapref.render_refs_block(refs)
-            + f"\n\n===== 可改路径清单（共 {len(paths)} 条）=====\n\n" + listed
+            + f"\n\n===== Editable path list ({len(paths)} entries) =====\n\n" + listed
             + "\n\n" + "\n".join(blocks))
     log(f"[2 merge] input {len(user)} chars ({len(paths)} paths, "
         f"{sum(1 for t,_ in JUDGES if (reports.get(t) or '').strip())} reports)"
@@ -421,7 +421,7 @@ def stage_merge(reports, batch, outdir, key, model, dry_run=False):
     by_path, order = {}, []
     for it in good:
         if it["path"] in by_path:
-            by_path[it["path"]]["instruction"] += "\n\n另：\n" + it["instruction"]
+            by_path[it["path"]]["instruction"] += "\n\nAlso:\n" + it["instruction"]
             if it["why"] and it["why"] not in by_path[it["path"]]["why"]:
                 by_path[it["path"]]["why"] += "+" + it["why"]
         else:
@@ -460,15 +460,15 @@ def stage_expand(items, batch, hits, dups, refs, outdir):
 
 
 # ---------------------------------------------------------------- stage 3: fix
-FIX_SYS = """你是学术编辑，负责修正一篇已完成的英文词源长文的局部错误。你只会收到若干条
-{path, instruction, current}：current 是该字段现有文字，instruction 说明要改什么、正确的语言事实是什么。
-要求：① **只做外科手术，不重写整段**：instruction 点名改哪一句就只改那一句，同段其余句子、例子、括号注释、破折号风格、
-粗体与斜体约定、[unverified] 标记都要原样保留；② 仍用英文写作，学术语气不变，长度相当，
-**新文字的长度必须与 current 相当（±20%）**；current 有三千字就还三千字，不许把它压成三百字的提纲；③ 严格按 instruction 给出的事实下判断，**不要自己另发明事实或补充新的语言材料**；
-④ 有的条目 instruction 开头会说「这一处是同一条事实的另一处出现」——那是同一个错误在文章里
-写了两遍，处理它的那一句即可，**不要因为别处也提过就故意写得不一致**：同一事实在任何字段里都必须说同一句话；
-⑤ 输出**一个 JSON 对象**，键是 path 原字符串，值是该字段改写后的完整新文字（字符串）。
-不要输出任何解释、不要加 markdown 代码围栏以外的内容，不要改动 key 的写法。"""
+FIX_SYS = """You are an academic editor fixing local errors in a finished long English etymology article. You receive several
+{path, instruction, current} entries: current is the text that field holds now; instruction says what to change and what the correct linguistic fact is.
+Requirements: ① **surgical edits only, never rewrite a paragraph**: change exactly the sentence the instruction names, and keep the rest of the paragraph, the examples, the parenthetical notes, the dash style,
+the bold/italic conventions, and the [unverified] markers exactly as they are; ② keep writing in English, same academic register, comparable length,
+**the new text must be about the same length as current (±20%)**; if current is three thousand words it stays three thousand — do not compress it into a three-hundred-word outline; ③ follow strictly the facts given in the instruction, and **do not invent facts of your own or add new language material**;
+④ some entries begin with "this is another occurrence of the same fact" — that means the same error is written twice in the article;
+fix the sentence it points at, and **do not deliberately make it inconsistent just because it is mentioned elsewhere**: the same fact must be stated the same way in every field;
+⑤ output **a JSON object** whose keys are the path strings and whose values are the complete new text for that field (strings).
+Output no explanation, nothing outside the markdown code fence, and do not alter the spelling of the keys."""
 
 
 def stage_fix(items, batch, outdir, key, model):
@@ -480,7 +480,7 @@ def stage_fix(items, batch, outdir, key, model):
     tin = tout = 0
     for i in range(0, len(items), FIX_BATCH):
         chunk = [{**it, "current": getv(batch, it["path"])} for it in items[i:i + FIX_BATCH]]
-        user = ("下面是 " + str(len(chunk)) + " 条待改字段。请逐条改写并只返回 JSON 对象。\n\n"
+        user = ("Below are " + str(len(chunk)) + " fields to fix. Rewrite each one and return only a JSON object.\n\n"
                 + json.dumps(chunk, ensure_ascii=False, indent=1))
         try:
             content, usage = S.call_llm(api_key, meta, FIX_SYS, user, max_tokens=32000)

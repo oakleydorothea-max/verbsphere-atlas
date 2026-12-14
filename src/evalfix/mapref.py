@@ -97,19 +97,19 @@ def section_map(entry):
         add("§3", f"Earliest reconstructible ancestor: {root.get('form', '')}",
             ["reconstruction.root.prose", "reconstruction.root.form",
              "reconstruction.root.gloss", "reconstruction.root.falsification"],
-            note="「Falsified by:」那一行也在这一节里")
+            note="the \"Falsified by:\" line is also in this section")
 
     chain = (entry.get("reconstruction") or {}).get("chain") or []
     for i, c in enumerate(chain):
-        add(f"§4–8 第{i + 1}站",
+        add(f"§4–8 station {i + 1}",
             f"chain {c.get('stage', '?')}. {c.get('form', '')}",
             [f"reconstruction.chain[{i}].prose", f"reconstruction.chain[{i}].form",
              f"reconstruction.chain[{i}].gloss", f"reconstruction.chain[{i}].mechanism"],
-            note="这一站是 §4–8 大节里的一小段，不是独立编号")
+            note="this station is one paragraph inside the §4–8 section, not a numbering of its own")
     if chain:
-        add("§4–8", "Derivational & transmission chain（大节）",
+        add("§4–8", "Derivational & transmission chain (the whole section)",
             [f"reconstruction.chain[{i}].prose" for i in range(len(chain))],
-            note=f"评委只说「§4–8」不指具体哪站时，全部 {len(chain)} 站都可能是目标")
+            note=f"when a judge says only \"§4–8\" without naming a station, all {len(chain)} stations may be the target")
 
     for key, sec, title in (("cross_disciplinary", "§5", "Cross-disciplinary interface"),
                             ("borrowing_transmission", "§7", "Borrowing & transmission")):
@@ -119,7 +119,7 @@ def section_map(entry):
         blocks = obj.get("blocks") or []
         if blocks:
             for j, b in enumerate(blocks):
-                add(f"{sec} 第{j + 1}块", (b or {}).get("title") or "(untitled block)",
+                add(f"{sec} block {j + 1}", (b or {}).get("title") or "(untitled block)",
                     [f"{key}.blocks[{j}].prose", f"{key}.blocks[{j}].title"])
         else:
             add(sec, title, [f"{key}.prose"])
@@ -131,7 +131,7 @@ def section_map(entry):
     st = entry.get("semantic_trajectory") or {}
     if st.get("present"):
         for i, s in enumerate(st.get("stages") or []):
-            add(f"§9 第{i + 1}站", f"{s.get('id', '?')} — {s.get('label', '')}",
+            add(f"§9 station {i + 1}", f"{s.get('id', '?')} — {s.get('label', '')}",
                 [f"semantic_trajectory.stages[{i}].prose",
                  f"semantic_trajectory.stages[{i}].label"])
         sf = st.get("sentence_function") or {}
@@ -149,20 +149,20 @@ def section_map(entry):
     edges = net.get("edges") or []
     add("§11.1", "Node inventory",
         [f"network.nodes[{i}].{f}" for i in range(len(nodes)) for f in ("label", "definition")],
-        note="正文里的 N15 = network.nodes[14]（一律差 1）；节点顺序："
+        note="N15 in the article = network.nodes[14] (always off by one); node order: "
              + ",".join(str(n.get("id")) for n in nodes))
     add("§11.2", "Edge types used", ["network.edge_types_used"])
     add("§11.3", "Edge list",
         [f"network.edges[{i}].{f}" for i in range(len(edges))
          for f in ("mechanism", "interpretation")],
-        note="正文里的 E21 = network.edges[20]（一律差 1）")
-    add("§11.4", "Graph（由边表算出来的图）", [],
-        note="这一节是 src/network_metrics.py 从边表**算出来的**，不是可编辑字段——"
-             "评委对这里的意见只能追溯到 §11.1 的节点或 §11.3 的边")
-    add("§11.5", "Centrality and paths（算出来的中心性/路径）", [],
-        note="同上：算出来的数字，要改只能改边表，改文字没用")
-    add("§11", "Formal network model（§11.1–§11.5 的大节）",
-        [], note="评委只说「§11」不指小节时，看 §11.1 节点 / §11.3 边表")
+        note="E21 in the article = network.edges[20] (always off by one)")
+    add("§11.4", "Graph (computed from the edge table)", [],
+        note="this section is **computed** by src/network_metrics.py from the edge table, not an editable field — "
+             "a judge's comment here can only be traced back to a node in §11.1 or an edge in §11.3")
+    add("§11.5", "Centrality and paths (computed centralities / paths)", [],
+        note="same as above: computed numbers; to change them you must change the edge table, editing the prose does nothing")
+    add("§11", "Formal network model (the whole §11.1–§11.5 section)",
+        [], note="when a judge says only \"§11\" without a subsection, look at the §11.1 nodes / the §11.3 edge table")
 
     cf = entry.get("collateral_family") or {}
     if cf.get("present"):
@@ -173,7 +173,7 @@ def section_map(entry):
         add(f"§13 {h.get('id', '?')}", h.get("title", ""),
             [f"hypotheses[{i}].{f}" for f in ("prose", "prediction", "falsified_by", "title")])
     for i, r in enumerate(entry.get("rejected_hypotheses") or []):
-        add(f"§13a 第{i + 1}条", _short(r.get("statement", "")),
+        add(f"§13a item {i + 1}", _short(r.get("statement", "")),
             [f"rejected_hypotheses[{i}].statement",
              f"rejected_hypotheses[{i}].reason_rejected"])
     add("§14", "Conclusion", ["conclusion"])
@@ -188,8 +188,8 @@ def render_map_block(entry):
         shown = paths
         if len(paths) > 6:
             head = ", ".join(paths[:4])
-            shown = [f"{head} …（同类共 {len(paths)} 个字段）"]
-        line = f"{row['sec']} [{row['title'][:70]}] → " + (" | ".join(shown) if shown else "（无可改字段）")
+            shown = [f"{head} …({len(paths)} fields of this kind)"]
+        line = f"{row['sec']} [{row['title'][:70]}] → " + (" | ".join(shown) if shown else "(no editable field)")
         if row.get("note"):
             line += f"\n      · {row['note']}"
         lines.append(line)
@@ -240,18 +240,18 @@ def quote_hits(reports, entry, max_quotes=40):
 
 def render_hits_block(hits):
     if not hits:
-        return "（没有评委引用能在材料里原样搜到的句子——请按 §编号 自行对照上面的章节表）"
+        return "(no sentence quoted by the judges was found verbatim in the material — cross-check the section table above using the §numbers)"
     lines = []
     for i, h in enumerate(hits, 1):
         where = "、".join(h["paths"])
-        lines.append(f"{i}. （{h['judge']} 引）“{_short(h['quote'], 110)}”\n"
-                     f"   机械匹配到 {len(h['paths'])} 个字段：{where}")
+        lines.append(f"{i}. (quoted by {h['judge']}) \"{_short(h['quote'], 110)}\"\n"
+                     f"   mechanically matched to {len(h['paths'])} fields: {where}")
     return "\n".join(lines)
 
 
 # ------------------------------------------------- 2b. the "§number / entity id" a judge wrote itself
 # Measured (2026-11-05, a real miss in the cleave_2 round): judge argon wrote
-#     "Middle Dutch cleven descends from …（§11.3 E6，同见 §12）"
+#     "Middle Dutch cleven descends from … (§11.3 E6; see also §12)"
 # merge only fixed E6 (`network.edges[5].mechanism`), while the a-umlaut attribution in §12
 # (`collateral_family.prose`) **is still wrong to this day**. The judge had already flagged both
 # spots and we did not use it. This section turns "§number" and entity ids like "E6 / N4" into field
@@ -291,8 +291,10 @@ def _paths_for_sec(rows, sec):
     return hit
 
 
-# When a judge writes "§4–8 第1步" / "§4–8 第3站", it means the Nth node on the chain — map straight to chain[i]
-_REF_CHAIN_STEP = re.compile(r"§\s*4\s*[–\-]\s*8\s*第\s*([0-9]{1,2})\s*[步站]")
+# When a judge writes "§4–8 step 3" / "station 3" / "item 3" (the older Chinese-language reports wrote "§4–8 第3站"),
+# it means the Nth node on the chain — map straight to chain[i]
+_REF_CHAIN_STEP = re.compile(
+    r"§\s*4\s*[–\-]\s*8\s*(?:第\s*([0-9]{1,2})\s*[步站]|(?:step|station|item|entry|node)\s*([0-9]{1,2}))")
 
 
 def ref_hits(reports, entry, max_items=60):
@@ -317,7 +319,7 @@ def ref_hits(reports, entry, max_items=60):
             for s in secs:
                 paths_sec += _paths_for_sec(rows, s)
             for m in _REF_CHAIN_STEP.finditer(b):
-                i = int(m.group(1)) - 1
+                i = int(m.group(1) or m.group(2)) - 1
                 paths_sec += [f"reconstruction.chain[{i}].prose",
                               f"reconstruction.chain[{i}].mechanism"]
             for kind, num in ents:
@@ -352,7 +354,7 @@ def ref_hits(reports, entry, max_items=60):
 
 
 def _compact(paths, keep=5):
-    """Fold `x.members[0]…[7]` into `x.members[*]（8 项）` so model and human see the point at a glance."""
+    """Fold `x.members[0]…[7]` into `x.members[*] (8 items)` so model and human see the point at a glance."""
     groups, order, single = {}, [], []
     for p in paths:
         m = re.match(r"^(.*\[)[0-9]+\](.*)$", p)
@@ -366,20 +368,20 @@ def _compact(paths, keep=5):
             single.append(p)
     out = list(single)
     for k in order:
-        out.append(k if groups[k] == 1 else f"{k}（{groups[k]} 项）")
-    return out if len(out) <= keep else out[:keep] + [f"…另有 {len(out)-keep} 个"]
+        out.append(k if groups[k] == 1 else f"{k} ({groups[k]} items)")
+    return out if len(out) <= keep else out[:keep] + [f"…{len(out)-keep} more"]
 
 
 def render_refs_block(refs):
     if not refs:
-        return "（没有评委在条目里点出 2 个以上章节/实体号）"
+        return "(no judge named 2 or more sections / entity ids inside one entry)"
     lines = []
     for i, r in enumerate(refs, 1):
-        marks = "、".join(r["secs"] + [e for e in r["ents"] if e[0] == "E" or e[0] == "N"])
-        lines.append(f"{i}. （{r['judge']}）{marks}\n"
-                     f"   原文：{r['bullet']}\n"
-                     f"   → 评委自己点出的涉案字段（{len(r['paths'])} 个）："
-                     f"{'、'.join(_compact(r['paths']))}")
+        marks = ", ".join(r["secs"] + [e for e in r["ents"] if e[0] == "E" or e[0] == "N"])
+        lines.append(f"{i}. ({r['judge']}) {marks}\n"
+                     f"   Original: {r['bullet']}\n"
+                     f"   → fields the judge itself named ({len(r['paths'])}): "
+                     f"{', '.join(_compact(r['paths']))}")
     return "\n".join(lines)
 
 
@@ -417,9 +419,9 @@ def dup_sentences(entry, min_words=12, max_items=30):
 
 def render_dups_block(dups):
     if not dups:
-        return "（没有发现跨字段完全重复的句子）"
-    return "\n".join(f"{i}. “{_short(d['sentence'], 130)}”\n   → {len(d['paths'])} 处："
-                     f"{'、'.join(d['paths'])}"
+        return "(no sentence found identical across fields)"
+    return "\n".join(f"{i}. \"{_short(d['sentence'], 130)}\"\n   → {len(d['paths'])} places: "
+                     f"{', '.join(d['paths'])}"
                      for i, d in enumerate(dups, 1))
 
 
@@ -481,12 +483,12 @@ def expand_duplicates(items, entry, hits, dups, refs=None, max_per_item=3, max_a
             sub = prose_paths(r["paths"])
             if it["path"] not in sub or len(sub) > 8:
                 continue
-            # a judge writing "§11.3 E6，同见 §12" (specific entity id + another section) = hardest evidence:
+            # a judge writing "§11.3 E6; see also §12" (specific entity id + another section) = hardest evidence:
             # they are saying "both places read like this". Two bare section numbers, by contrast, is much weaker.
             kind = "ref_ent" if r["ents"] else "ref"
             for p in sub:
                 if p != it["path"]:
-                    sibs.append((p, f"评委同时点了 {'、'.join(r['secs'] + r['ents'])}", kind))
+                    sibs.append((p, f"the judge named both {', '.join(r['secs'] + r['ents'])}", kind))
         # 2) a quoted sentence mechanically hitting several fields
         for quote, paths in qmap.items():
             if it["path"] not in paths or quote.lower() not in cur:
@@ -516,15 +518,15 @@ def expand_duplicates(items, entry, hits, dups, refs=None, max_per_item=3, max_a
     picked.sort(key=lambda c: (c["prio"], c["order"]))
     for c in picked:
         it = c["item"]
-        why = {"ref_ent": "评委在同一句意见里点出了具体实体号，又指向另一章",
-               "ref": "评委在同一句意见里同时点了两个章节",
-               "quote": "两处引用了同一句原文",
-               "dup": "两处一字不差重复了同一句"}[c["kind"]]
-        instr = (f"这一处是【同一条事实的另一处出现】（与 {c['from']} 是同一件事，"
-                 f"机械比对命中，{why}：{c['quote']}）\n"
-                 f"按下面这条要求的口径把这一处改对，**本段其余内容一个字都不要动**：\n"
+        why = {"ref_ent": "the judge named a specific entity id in the same remark and pointed at another section",
+               "ref": "the judge named two sections in the same remark",
+               "quote": "both places quote the same sentence from the article",
+               "dup": "two places repeat the same sentence verbatim"}[c["kind"]]
+        instr = (f"This is **another occurrence of the same fact** (the same thing as {c['from']}, "
+                 f"found by mechanical matching; {why}: {c['quote']})\n"
+                 f"fix this occurrence to the standard asked for below, and **do not change a single character of the rest of this paragraph**:\n"
                  f"{it['instruction']}")
-        derived.append({"path": c["path"], "instruction": instr, "why": f"派生自 {c['from']}",
+        derived.append({"path": c["path"], "instruction": instr, "why": f"derived from {c['from']}",
                         "confidence": it.get("confidence", "high"),
                         "derived_from": c["from"], "match": c["kind"],
                         "matched": _short(c["quote"], 200)})

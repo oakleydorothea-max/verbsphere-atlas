@@ -74,13 +74,13 @@ def parse_json_array(text: str):
     raise ValueError("no JSON array found")
 
 
-# the per-claim block built here is prompt material: it stays in the project's working language
+# the per-claim block built here is prompt material, and it is in English like the rest
 def build_prompt(tpl: str, word: str, lang: str, claim: dict) -> str:
     block = (f"- id: {claim['id']}\n"
              f"  kind: {claim['kind']}\n"
-             f"  主张：{claim['text']}\n")
+             f"  claim: {claim['text']}\n")
     if claim.get("falsification"):
-        block += f"  原文给出的证伪条件：{claim['falsification']}\n"
+        block += f"  falsification condition given in the article: {claim['falsification']}\n"
     return (tpl.replace("{WORD}", word)
                .replace("{LANG}", lang)
                .replace("{CLAIMS}", block))

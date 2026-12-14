@@ -8,7 +8,7 @@ four tiers + a one-line reason + the original evidence array.
 Hard rules:
 - **no model calls** here.
 - **no decimal scores** here. Only the four tier labels:
-  未知 (unknown) / 弱 (weak) / 较稳 (fairly solid) / 稳 (solid).
+  unknown / weak / fairly solid / solid.
 - every tier must be traceable through evidence[] back to a concrete statement
   and quote.
 """
@@ -76,7 +76,7 @@ def score_claim(claim_id: str, evs: Iterable[dict]) -> dict:
 
     # ── one-line reason (evidence only, no inflation)──────────
     if not supports and not contradicts:
-        reason = f"{len(evs)} evidence records produced nothing traceable (silent/none) → 未知"
+        reason = f"{len(evs)} evidence records produced nothing traceable (silent/none) → unknown"
     elif not supports and contradicts:
         reason = (f"only refuting evidence: {len(contradicts)} contradicting records, no support"
                   f" ({contradicts[0]['source_type']}) → {tier}")
@@ -104,10 +104,9 @@ def score_claim(claim_id: str, evs: Iterable[dict]) -> dict:
 
 
 # ── whole tree: aggregate per scope ─────────────────────────
-# tier labels stay in the project's working language: they appear in saved reports
 def _min_tier(rows: list[dict], extra_penalty: bool = False) -> str:
     if not rows:
-        return "未知"
+        return "unknown"
     lvl = min(C.LEVEL[r["tier"]] for r in rows)
     if extra_penalty and any(r["had_contradiction"] for r in rows):
         lvl = max(0, lvl - 1)

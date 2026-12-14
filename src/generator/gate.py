@@ -24,7 +24,7 @@ Design (pure-LLM minimal version)
   ③ Merge by default, split only true homographs -- when unsure, merge into one article
    ⚠️ 2026-11-13 v0.2 **reversed v0.1**: v0.1 said "when unsure, split (a wrong split is cheap and
    reversible)"; measurement showed the opposite -- the cost of a wrong split is double the money
-   plus an article about a different word. See notes/2026-11-13_闸门v02.md.
+   plus an article about a different word. See the 2026-11-13 gate notes.
    The criterion also moved from "how an ordinary speaker feels" (v0.2) to "how a dictionary would
    print it" (v0.3); the project owner rejected v0.2 on the evening of 2026-11-13.
 

@@ -67,7 +67,9 @@ The HTML in `demo/` is **self-contained**: double-click and it opens, no network
 
 **Left out on purpose.** An earlier design (schema 6.2, a web app, a separate story-engine prompt, sample words generated back then) is not in this repository: it no longer matches what runs, and its sample data was written in Chinese. The two oldest article-prompt documents are kept for provenance under `spec/archive/`.
 
-**Where Chinese still appears.** The prompts inside `src/evalfix/` and `src/condeval/` — what was actually sent to the judge / fixer / evidence models — are Chinese, and the code that parses their answers matches Chinese punctuation. They are kept verbatim rather than translated, because translating them would silently change an untested code path. The four tier names those reports use (`未知 / 弱 / 较稳 / 稳`, unknown → solid) are kept too, as first published. Everything a reader is meant to read — README, comments, log output, the optional generation prompt, the rendering layer, the demo pages — is English.
+**Language.** Everything in this repository is English, including the prompts actually sent to the judge / merge / fixer / evidence models (`src/evalfix/prompt_judge.md`, `src/condeval/prompt_evidence.md`, and the two system prompts in `src/evalfix/run.py`). The one Chinese pattern left in the code is a backwards-compatible branch in `src/evalfix/mapref.py` (`_REF_CHAIN_STEP`), which still recognises the `§4–8 第N站` wording used by reports produced before the translation; new reports write `§4–8 station 3` and take the English branch.
+
+Two known consequences of that translation, both verified by a real end-to-end run on the same article: the parser reads straight and curly double quotes as well as the older `「…」` form, and `§number` / `E·N` entity ids are still what the reports are keyed on.
 
 ## How to run
 

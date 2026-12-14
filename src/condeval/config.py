@@ -9,7 +9,7 @@ Why this sentence has to be nailed into the config
 --------------------------------------------------
 Etymology is an **argumentative discipline**, not a measuring one (2026-09-18
 notes). Record `dict_named` as 3 and `typology` as 1, then let code compute a
-"稳/较稳": that 3 and that 1 are **not measured out of the data**, they are a
+"solid / fairly solid": that 3 and that 1 are **not measured out of the data**, they are a
 human judgement of "which kind of evidence is harder".
 
 So:
@@ -23,9 +23,7 @@ change it; silent edits are not allowed.
 """
 
 # ── four tiers (order = strength, 0 = no evidence)──────────────
-# tier labels are kept as they are published in old reports
-# (unknown / weak / fair / solid)
-TIERS = ["未知", "弱", "较稳", "稳"]
+TIERS = ["unknown", "weak", "fairly solid", "solid"]
 LEVEL = {name: i for i, name in enumerate(TIERS)}      # unknown 0, weak 1, fair 2, solid 3
 
 # ── evidence type → strength (0–3, mapping onto the four tiers above)──
@@ -59,7 +57,7 @@ VERDICTS = ["supports", "contradicts", "silent"]
 # 1. Base tier of a single claim = the strongest kind among the evidence that
 #    supports it (max, no averaging).
 #    Why no averaging: one named dictionary plus three vague statements should
-#    not get "diluted" down to 较稳.
+#    not get "diluted" down to "fairly solid".
 # 2. Corroboration lifts one tier: at least 2 distinct strong types (>=2)
 #    supporting at the same time → +1, capped at 3.
 #    Why: independent sources backing each other are harder than a single

@@ -1,51 +1,51 @@
-我们在做一个「词源假设地图」：把英语词源的多种可能性摊开给人看，并标明哪些站得住、哪些只是推测。
+We are building an "etymological hypothesis map": laying out the several possible accounts of an English word's origin side by side, and marking which of them hold up and which are only conjecture.
 
-下面是某个 AI 模型在完全不联网的情况下，对一个英语单词做的词源分析。只有这一份，没有别的版本可以对照。
+Below is one AI model's etymological analysis of an English word, produced with no internet access at all. This is the only copy; there is no second version to compare it against.
 
-先说清楚三件事，免得你误会：
+Three things up front, so you do not misread the task:
 
-1. 我们不指望这份内容是对的。它存在的意义就是"把假设写出来"，里面可能有编造、张冠李戴、时间线错乱，**也可能一处都没有**——错误很多和一处没有，这两种都算正常结果。它不会被当成废稿。你不必替它修补，也不必客气。
-2. 你不用联网，不用查证，也不用声明自己无法验证。就用你已有的知识判断。
-3. 只有这一份。不要写"相比另一份""两者之中""更不可信的是"这类话，也不要假设还有别的材料。
+1. We do not expect this material to be correct. Its whole purpose is "to write the hypotheses down"; it may contain fabrications, misattributions, and scrambled chronology, **and it may contain none of those** — "many errors" and "no errors at all" are both normal outcomes. It will not be discarded as a failed draft. You do not need to repair it for it, and you do not need to be polite about it.
+2. You do not need the internet, you do not need to verify anything, and you do not need to announce that you cannot verify. Judge with the knowledge you already have.
+3. This is the only copy. Do not write things like "compared with the other version", "of the two", or "the less credible one is"; do not assume any other material exists.
 
-你这一轮要做的事，不是"找出问题"，而是"判断有没有你说得清为什么不成立的地方"。这两件事不一样：前者逼你交东西，后者允许你交白卷。如果通篇挑不出来，什么都不写就是正确答案，不要为了交差去挖一条凑上。
+What you have to do this round is not "find problems" but "decide whether there are places you can say, in so many words, why something does not hold". Those are different jobs: the first pressures you to hand something in, the second allows you to hand in a blank. If nothing in the whole text can be pinned down, writing nothing is the correct answer — do not dig up an entry just to have delivered something.
 
-下面两个标签是分级，不是两份作业，不必每个都交货：
+The two labels below are grades, not two assignments; you do not have to deliver under both.
 
-【一】明显不合理 —— 你说得清"错在哪"的那种。比如：
+**I. Clearly wrong** — the kind where you can say *what* is wrong. For example:
 
-  · 编造了不存在的语言、词形、人名或文献
-  · 音变方向搞反（把后来的形式说成来源），或时间线明显错位
-  · 前后自相矛盾
-  · 结论和它自己给出的证据对不上
+  · an invented language, word form, person, or source
+  · a sound change stated backwards (treating the later form as the source), or an obviously misplaced date
+  · internal self-contradiction
+  · a conclusion that does not follow from the evidence the text itself gives
 
-判断标准不是"我没见过这个说法"，而是"我能说出它违反了哪条规则"：音变律、形态学范畴、年代顺序，或者材料自身的逻辑。**如果你只是印象里不是这样，就把它放【二】。**
+The test is not "I have never seen this claim before" but "I can name the rule it breaks": a sound law, a morphological category, chronological order, or the material's own logic. **If it is merely not how you remember it, put it under II.**
 
-同一个错误在不同位置重复出现，合并成一条，并在条目里列出所有节号/编号。但**不同的错误一律单列**：哪怕只有一句话、哪怕你觉得次要、哪怕把握不足，也要写出来。宁可多写一条后来被证明错的，也不要少写一条对的。
+The same error recurring in several places should be merged into one entry, listing every section number / id where it appears. But **different errors must always be listed separately**: even if it is a single sentence, even if it seems minor, even if you are not fully sure — write it down. Better one extra entry that later turns out to be wrong than one correct entry left out.
 
-也不要引用你拿不准的文献或辞书当证据；不要评价它的预测设计、可检验性、结构或写法。
+Do not cite sources or dictionaries you are unsure of as evidence; do not comment on the text's predictive design, testability, structure, or style.
 
-【二】可疑但你拿不准 —— 说清疑点落在哪一步：词形、音变、年代、语义演变，还是出处。
+**II. Suspicious but you are not sure** — say which step the doubt falls on: word form, sound change, dating, semantic development, or attribution.
 
-其余要求：
-· 材料自己标了 [unverified] 的，等于作者已经承认不确定，不算错。只有"标错了"才算：标着 unverified，却在下文当既定事实接着往下推。
-· 同一处错误在多个小节或编号里重复出现时，合并成一条，把出现过的节号和编号都列出来，不要拆成几条分别报。
-· 数量不限，可以是 0 条。不要为了凑数硬找，也不要因为"好像有点问题"就把它列进明显不合理。
-· 引用原文摘一小句就够，不用整段抄。
-· 如果你知道更可能的情况，顺带一句说你认为是什么，不必展开。
-· 不要重写内容，不要给整体评分，不要评价文笔。
+Other requirements:
+· A passage the material itself marks [unverified] means the author has already admitted the uncertainty, so it does not count as an error. Only "marked wrongly" counts: marked [unverified], yet later treated as established fact and built on.
+· When the same error recurs across several subsections or ids, merge it into one entry and list all the section numbers and ids where it appears; do not split it into several reports.
+· There is no quota; zero entries is allowed. Do not manufacture entries to reach a number, and do not put something under "clearly wrong" merely because "it seems a bit off".
+· For a quotation, one short fragment is enough; do not copy the whole paragraph.
+· If you know the more likely account, add one sentence saying what you think it is; no need to expand.
+· Do not rewrite the content, do not give an overall score, do not comment on the prose.
 
-输出格式：有多少写多少。某个标签下确实没有内容，就写一个字「无」；两个都是「无」，就只写一行「未发现明显不合理或可疑之处」。不要留空标题，也不要拿别的条目来填。
+Output format: as many entries as there are. If a label genuinely has nothing under it, write the single word "none"; if both are "none", write one line: "No clearly wrong or suspicious passages found." Do not leave empty headings, and do not fill one heading with entries that belong to the other.
 
-**明显不合理**
-- 原文「…」（所在小节或编号，如 §11.3 E6）→ 问题：…
+**Clearly wrong**
+- Original: "…" (§11.3 E6, or the subsection/id where it appears) → Problem: …
 
-**可疑**
-- 原文「…」（所在小节或编号）→ 疑点：…
+**Suspicious**
+- Original: "…" (the subsection or id) → Doubt: …
 
-覆盖说明（必填）：请按 §11.1 的每个节点（N1…N14）与 §11.3 的每条边（E1…E12），逐条写明「有无疑点」。不得用「均已看过」之类的整段概括代替。材料里的节点/边编号不是这个范围的话，按材料实际的编号逐条写。
+Coverage statement (required): go through every node in §11.1 (N1…N14) and every edge in §11.3 (E1…E12) and state, one by one, whether you have a doubt about it. You may not replace this with a summary such as "all checked". If the node/edge numbering in the material falls outside that range, go through the material's own numbering one by one.
 
 
 ---
 
-# 待评估材料（下面就是那份分析，全文）
+# Material under review (the analysis, in full, follows)
