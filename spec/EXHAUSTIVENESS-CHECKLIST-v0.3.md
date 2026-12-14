@@ -1,90 +1,90 @@
-# VerbSphere 穷尽性 Checklist v0.3
-# 从一篇高质量参考样稿（actually）反向工程出的「深度规则」
+# VerbSphere Exhaustiveness Checklist v0.3
+# the "depth rules" reverse-engineered from one high-quality reference article (*actually*)
 
-> 配套：`GENERATION-PROMPT-v0.3.md`（英文 prompt，喂模型）、`SCHEMA-v0.3.md`、`STRUCTURE-CONTRACT-v0.3.md`
-> 本文是设计说明（给 项目负责人 看），回答三个问题：**这些规则从哪来、为什么要这么写、验证层怎么兜底。**
-
----
-
-## 0. 这份文件解决什么
-
-v0.2 的毛病已经定位清楚：**schema 逼的是「字段对齐」，不是「穷尽性」**。模型把 5000 词的精力花在"每个字段都对齐到 band / falsification 格式"，而不是"把这个词挖到 Diachronica 论文该有的深度"。所以字数跟那篇参考样稿几乎一样（5395 vs 5136 词），但拆解粒度差一档——3 个语义阶段 vs 9 个、11 个节点 vs 21 个、1 层哲学接口 vs 3 层、音系一句带过 vs 规则+4 种变体。
-
-结论我们已经在对话里达成：**深度不来自"自由写作"，来自"穷尽性标准"。** 那份样稿之所以深，是因为作者脑子里有一张"一篇词源学论文该挖哪些维度、每维挖多深"的完整地图——这张地图没写下来，所以自由写作每次靠碰运气，不稳定。
-
-v0.3 做的唯一一件事：**把那张地图显式写进 schema，变成规则。** 这样深度就可复现，不再依赖"一次高质量的自由发挥"。
+> Companions: `GENERATION-PROMPT-v0.3.md` (the English prompt fed to the model), `SCHEMA-v0.3.md`, `STRUCTURE-CONTRACT-v0.3.md`
+> This document is a design note for the project owner. It answers three questions: **where these rules come from, why they are phrased this way, and how the validation layer backstops them.**
 
 ---
 
-## 1. 反向工程的方法：只抽象「方法」，不搬运「结论」
+## 0. What this file settles
 
-这是整个操作最关键的一条纪律（对应 LESSONS #7「prompt 写规则不写结论」）。
+The v0.2 problem was already located: **the schema forced "field compliance", not "exhaustiveness".** The model spent its 5,000 words on "every field conforms to the band / falsification format" instead of "dig this word down to the depth a Diachronica paper should have". So the word count came out almost identical to the reference article (5,395 vs 5,136 words) while the granularity was a tier worse — 3 semantic stages vs 9, 11 nodes vs 21, one layer of philosophical interface vs 3, phonology waved away in a sentence vs rules plus four variants.
 
-那份参考样稿有 9 个语义阶段、21 个节点、3 层哲学接口、6 个带语料库的假设。如果我把这些**数字和具体内容**写进 prompt，就变成剧透——模型只会复读"actually 有 9 阶段"，而不是自己学会"怎么判断一个词该拆几阶段"。
+The conclusion reached in discussion: **depth does not come from "free writing", it comes from an exhaustiveness standard.** That reference article is deep because its author had a complete map in their head of "which dimensions an etymological paper should dig into, and how deep each one goes" — a map that was never written down, so free writing hit it by luck, unstably.
 
-所以反向工程的方向是：
-
-> 从 actually 的**具体内容**里，抽出**"为什么会拆到这么细"的判据**，把这个判据写成对任何词都适用的规则。
-
-举例：
-- ❌ 写结论："语义轨迹要拆成 9 个阶段。"
-- ✅ 写方法："一个阶段成立的判据是——你能为它命名一个机制、给一个例句、说出它相对前一阶段具体变了什么；拆不细就是漏了中间态。"
-
-前者只对 actually 有效；后者对 beautiful、computer、spirit 全都有效。
+The one thing v0.3 does: **write that map into the schema explicitly, as rules.** Depth then becomes reproducible instead of depending on "one good day of free performance".
 
 ---
 
-## 2. 七个穷尽性维度（E1–E7）
+## 1. How the reverse engineering works: abstract the *method*, never carry over the *conclusions*
 
-每个维度三列：**标杆**（参考样稿怎么做的，作为"及格线"的参照）→ **通用规则**（抽象后的方法，进 prompt）→ **验证层下界**（怎么程序化查它有没有做到）。
+This is the single most important discipline in the whole operation (lesson #7: write rules in the prompt, not conclusions).
 
-| # | 维度 | 标杆（参考样稿 actually） | 通用规则（进 prompt） | 验证层下界（可程序化查） |
+The reference article has 9 semantic stages, 21 nodes, 3 layers of philosophical interface, 6 hypotheses with corpora attached. If those **numbers and specifics** went into the prompt, it would be a spoiler — the model would repeat "actually has 9 stages" instead of learning "how to judge how many stages a word needs".
+
+So the direction of the reverse engineering is:
+
+> From the **specific content** of *actually*, extract the **criterion explaining why it was split that finely**, and write that criterion as a rule that applies to any word.
+
+For example:
+- ❌ conclusion: "the semantic trajectory must be split into 9 stages."
+- ✅ method: "a stage is justified when you can name a mechanism for it, give an example sentence, and say what specifically changed relative to the previous stage; if you cannot split it finer, you have missed an intermediate state."
+
+The first only works for *actually*; the second works for *beautiful*, *computer*, *spirit* alike.
+
+---
+
+## 2. Seven exhaustiveness dimensions (E1–E7)
+
+Each dimension has three columns: **benchmark** (what the reference article did, as a reference for the pass mark) → **general rule** (the abstracted method, which goes into the prompt) → **validation-layer lower bound** (how to check programmatically that it was met).
+
+| # | Dimension | Benchmark (*actually*) | General rule (into the prompt) | Validation lower bound (checkable in code) |
 |---|---|---|---|---|
-| **E1** | 语义轨迹拆解粒度 | 9 阶段：在现实→在事实上→认识论核实→反预期→纠偏→话语标记→缓和→自我修正→否定疑问桥接。每阶段有机制+例句+增量 | 一个阶段 = 能命名机制 + 给例句 + 说出相对前一阶段的增量；跳步必须补中间态或标 CONJECTURE | `semantic_trajectory.stages.length` ≥ 阈值；每个 stage 的 `prose` 非空且含例句 |
-| **E2** | 网络节点穷尽性 | 21 节点：同源词（希腊 ágō/梵语 ájati）、每个派生词单列（actualis/actualitas/actualiter）、概念节点、语义节点、音系节点、平行分支节点 | 五类节点必须都列：attested form / 概念系统 / 每个语义阶段 / 姊妹语言同源词 / 音系发展；漏一个 = 缺节点 | `network.nodes.length` ≥ 阈值；每个 `stage.node_id` 可解析到 `nodes` 且 stage↔语义节点**双射**（无悬空引用、无重复映射） |
-| **E3** | 跨学科接口的层数 | 3 层：希腊 energeia/entelecheia 本身 + 翻译vs遗传的区分 + 阿拉伯语/叙利亚语中介 | 概念跨几站就列几站，逐站不跳；概念翻译 ≠ 遗传继承，必须显式区分 | `cross_disciplinary.blocks.length` ≥ 概念传递的站数；prose 中出现"翻译/calque vs 继承/inheritance"的显式区分 |
-| **E4** | 音系穷尽性 | /tj/→/tʃ/ yod coalescence + 非重读元音弱化 + 4 种读音变体 + 拼写保守 vs 语音弱化的张力 | 每步音变命名规则；≥1 个读音变体谱系；拼写/读音有张力必讨论；禁"no irregular change"空话 | `phonology_orthography.prose` 含 ≥1 音律名 + ≥1 变体；非空且非"no irregular" |
-| **E5** | 专门语域实例化 | 4 个法律短语：actual possession / damage / notice / authority | 词穿过专门语域时，列 2–4 个具体搭配并说明如何体现核心对立；禁泛泛"用于法律语境" | 搭配实例数 ≥ 2；每个实例出现在 prose 中 |
-| **E6** | 平行分支/假朋友 | 罗曼语"当前"义 vs 英语"真实"义，点出 false friends | 同源语言有平行分支必列出并说明共时分歧；同源材料是证据不是装饰 | 平行分支被列出且有共时对照 |
-| **E7** | 假设的可检验性 | 6 假设各说清证据类型 + 看什么数据 | 每个 prediction/falsified_by 必须说清 ≥1 类证据源 + 看什么数据；**点名具体语料库可选、非必须**（点错/编造库名比诚实描述证据类型更糟） | 每个 hypothesis 的 prediction/falsified_by 含可识别的证据源描述（**warn-only，正则代理；不匹配语料库词表**） |
+| **E1** | Granularity of the semantic trajectory | 9 stages: in reality → in fact → epistemic verification → counterexpectation → correction → discourse marker → hedging → self-correction → negative/interrogative bridge. Each stage has a mechanism, an example, and an increment | a stage = you can name the mechanism + give an example sentence + state the increment over the previous stage; a jump requires the intermediate state or a CONJECTURE label | `semantic_trajectory.stages.length` ≥ threshold; each stage's `prose` non-empty and containing an example sentence |
+| **E2** | Node exhaustiveness in the network | 21 nodes: cognates (Greek ágō / Sanskrit ájati), every derivative listed separately (actualis / actualitas / actualiter), conceptual nodes, semantic nodes, phonological nodes, parallel-branch nodes | all five node classes must be listed: attested form / conceptual system / every semantic stage / sister-language cognates / phonological development; missing one = missing nodes | `network.nodes.length` ≥ threshold; every `stage.node_id` resolves to `nodes`, and stage ↔ semantic node is a **bijection** (no dangling references, no duplicate mapping) |
+| **E3** | Layers of cross-disciplinary interface | 3 layers: Greek energeia / entelecheia itself + the distinction between translation and inheritance + the Arabic/Syriac intermediaries | list as many stations as the concept crossed, without skipping any; conceptual translation ≠ genetic inheritance, and the two must be distinguished explicitly | `cross_disciplinary.blocks.length` ≥ the number of stations the concept passed through; the prose contains an explicit distinction between "translation / calque" and "inheritance" |
+| **E4** | Phonological exhaustiveness | /tj/ → /tʃ/ yod coalescence + unstressed vowel reduction + four pronunciation variants + the tension between conservative spelling and weakened pronunciation | name a rule for every sound change; ≥1 pronunciation-variant lineage; any spelling/pronunciation tension must be discussed; no empty "no irregular change" filler | `phonology_orthography.prose` contains ≥1 sound-law name + ≥1 variant; non-empty and not "no irregular" |
+| **E5** | Instantiation in specialised registers | 4 legal phrases: actual possession / damage / notice / authority | when a word passes through a specialised register, list 2–4 concrete collocations and say how they express the core opposition; no vague "used in legal contexts" | ≥2 collocation instances, each appearing in the prose |
+| **E6** | Parallel branches / false friends | the Romance "current" sense vs the English "real" sense, naming the false friends | if a cognate language has a parallel branch, list it and explain the synchronic divergence; cognate material is evidence, not decoration | the parallel branch is listed with a synchronic comparison |
+| **E7** | Testability of hypotheses | 6 hypotheses, each stating the evidence type and what data to look at | every prediction / falsified_by must state ≥1 class of evidence source and what data to look at; **naming a specific corpus is optional, not required** (naming the wrong or an invented corpus is worse than honestly describing the evidence type) | each hypothesis's prediction / falsified_by contains a recognisable description of an evidence source (**warn-only, regex proxy; does not match against a corpus word list**) |
 
-> **E7（原 E8）假设的可检验性**保留；**原 E7「底层语义架构 / deep schema」已删除（2026-09-13）**——它强制模型抽象出「贯穿全史的一个不变量」，诱导过度概括（GPT 评审确认的 Goodhart 来源之一）。深层抽象是评估层/作者的判断，不是生成层的必填任务。
+> **E7 (formerly E8), testability of hypotheses, is kept**; **the former E7 "underlying semantic architecture / deep schema" is deleted (2026-09-13)** — it forced the model to abstract "one invariant running through the whole history", which induced over-generalisation (one of the Goodhart sources confirmed in an external review). Deep abstraction is a judgement for the evaluation layer or the author, not a mandatory task for the generation layer.
 
-**关键观察**：参考样稿"深度"的每一处，拆开看都对应一条"下界可查"的规则。E1–E7 就是把那张地图逐格翻译成了 schema 能执行的检查项。
+**Key observation**: every place where the reference article is "deep" turns out, on inspection, to correspond to a rule with a checkable lower bound. E1–E7 is that map translated cell by cell into checks the schema can run.
 
-## 3. 密度报告（已删除）
+## 3. Density report (deleted)
 
-v0.3 曾设 `density_report` 字段，让模型对 E1–E8 每维写一句自述 `note`。**现已删除（2026-09-13）**：它诱导模型「为达标而表演自审」（写漂亮的自述而非真的深挖），是 GPT 评审确认的 Goodhart 来源之一。哪里薄了，应由验证层从结构化块自动统计，不靠模型自述。
+v0.3 briefly had a `density_report` field, asking the model to write one self-description `note` per dimension of E1–E8. **Deleted (2026-09-13)**: it induced the model to *perform* self-audit in order to hit a quota (write pretty self-descriptions instead of actually digging), one of the Goodhart sources confirmed in an external review. Where something is thin should be counted by the validation layer from the structured blocks, not described by the model.
 
-## 4. 验证层怎么配合：只查「下界」，不查「上界」
+## 4. How the validation layer fits in: check the lower bound, not the upper bound
 
-穷尽性有个天然的困难：**下界可验证，上界不可验证。**
+Exhaustiveness has a natural difficulty: **the lower bound is verifiable, the upper bound is not.**
 
-- **下界**（"至少拆这么细、至少列这么全"）可以程序化查：`stages.length ≥ N`、`nodes.length ≥ N`、语义阶段数 == 语义节点数、`prediction` 含语料库名……
-- **上界**（"是否真穷尽了所有节点"）无法程序化验证——这只能靠更强的检索支撑，或第二遍 LLM 审查。
+- The **lower bound** ("at least this finely split, at least this completely listed") can be checked in code: `stages.length ≥ N`, `nodes.length ≥ N`, semantic stage count == semantic node count, `prediction` names a corpus …
+- The **upper bound** ("did it really exhaust every node") cannot be checked in code — that needs stronger retrieval, or a second LLM pass.
 
-所以 v0.3 的稳定性来源是：**把"及格线"规则化**，保证每个词稳定地"至少挖这么深"，不再靠作者当天状态。上界仍是开放的——那是"好"和"更好"的差别，不是"合格"和"不合格"的差别。
+So the stability of v0.3 comes from **turning the pass mark into rules**: every word reliably gets dug "at least this deep", instead of depending on the author's state that day. The upper bound stays open — that is the difference between "good" and "better", not between "passing" and "failing".
 
-这也直接回应了 项目负责人 的核心担忧：**自由写作不稳定，是因为它连下界都靠碰运气；规则化之后，下界变成了可复现的底线。**
+This also answers the project owner's core worry directly: **free writing is unstable because even its lower bound depends on luck; once it is rule-based, the lower bound becomes a reproducible floor.**
 
-## 5. 防坑清单（写这份 checklist 时自己踩的、和要避免的）
+## 5. Pitfall list (things hit while writing this checklist, and things to avoid)
 
-1. **LESSONS #7**：只抽象方法，不搬运结论。E1–E7 里没有一条出现"actually""9 阶段""21 节点"这种具体答案——出现的是"阶段成立的判据""五类节点必须列全"这种对任何词通用的方法。
-2. **别把下界数字定死成"9"**：E1 的下界不是"9 阶段"，而是"每个有独立证据的中间态都是独立阶段"这个**判据**。定死数字会回到"重模板"老路（LESSONS #8 的精神：规则要能适配不同词，不是把 actually 的形状硬套到所有词上）。
-3. **删掉诱导表演的指标**（2026-09-13 沉淀）：`density_report` 让模型自述覆盖度、`4–8 hypotheses` 设下限、`deep_schema` 强制抽象、字数硬预算——这些都可被机械核对，于是模型优先满足它们、牺牲无法机械核对的真实性。深度靠验证层从结构化块统计，不靠模型自评，也不靠「多写假设凑数」。
-4. **E2 的"轨迹↔网络一一对应"是新的不变量**：这是 v0.3 额外加的一条硬约束（v0.2 没有），它把"语义轨迹"和"网络节点"两个原本独立的块锁死，防止模型在散文里讲了一个阶段、却在网络里没建对应节点。
+1. **Lesson #7**: abstract the method only, never carry the conclusions. Not one item in E1–E7 contains "actually", "9 stages" or "21 nodes" as a concrete answer — what appears is "the criterion for a stage to count" and "all five node classes must be listed", methods that work for any word.
+2. **Do not freeze the lower-bound numbers into "9"**: the lower bound of E1 is not "9 stages" but the **criterion** "every intermediate state with independent evidence is its own stage". Freezing the number walks back into heavy templating (in the spirit of lesson #8: rules must adapt across words, not force the shape of *actually* onto every word).
+3. **Delete metrics that induce performance** (settled 2026-09-13): `density_report` (model describes its own coverage), a lower bound on "4–8 hypotheses", the forced abstraction of `deep_schema`, hard word-count budgets — all of them are mechanically checkable, so the model satisfies them first and sacrifices the truth, which is not mechanically checkable. Depth is counted by the validation layer from the structured blocks; it does not rely on the model grading itself, nor on writing extra hypotheses to fill a quota.
+4. **E2's "trajectory ↔ network one-to-one" is a new invariant**: an extra hard constraint added in v0.3 (v0.2 did not have it). It locks the two otherwise independent blocks — semantic trajectory and network nodes — together, preventing the model from narrating a stage in the prose without building the corresponding node in the network.
 
-## 6. 还缺什么（诚实说明）
+## 6. What is still missing (stated honestly)
 
-这份 v0.3 是**生成层 prompt 的改造**，只解决"模型怎么被逼出深度"。它**没有**解决：
+v0.3 is **a rework of the generation-layer prompt**. It only settles "how the model is pushed into depth". It does **not** settle:
 
-- **验证层的实际实现**：E1–E7 的下界检查还没写成代码（现在只是"验证层下界"这一列的设计意图）。需要单独的 validator。
-- **下界阈值的标定**：~~`stages.length ≥ N` 里的 N 该定多少，还没有依据~~ ✅ **已标定（2026-09-04）**——拿 5 词（actually/anything/children/computer/government）跑出分布，锚定 fail/warn 双阈值，见 `notes/2026-09-04_threshold-calibration.md`。注意：阈值是「基于 5 词的保守地板」，下一批验证词跑完要回校；且节点 type 词汇不稳定使 E2「轨迹↔网络对应」不可按 type 计数，需另做 schema 决策。
-- **评估层与证据层的实现**：这是比 validator 更大的缺口。生成层删除 `certainty_band` 后，置信度必须由评估层从证据算（`DIRECTION-v1.1.md` §8 五轴），但评估层和检索/证据层目前一行代码都没有——这是 v0.4 的承重墙，见 `notes/_gpt_review/02b_assistant_synthesis_round2.md`。
+- **The actual implementation of the validation layer**: the E1–E7 lower-bound checks are not yet code (right now they are only the design intent in the "validation lower bound" column). A separate validator is needed.
+- **Calibration of the lower-bound thresholds**: ~~what N should be in `stages.length ≥ N` has no basis yet~~ ✅ **calibrated (2026-09-04)** — the distribution was measured on 5 words (actually / anything / children / computer / government) and fail/warn thresholds anchored; see `notes/2026-09-04_threshold-calibration.md`. Note: the thresholds are a conservative floor based on 5 words and must be re-checked after the next batch; and because the node `type` vocabulary is unstable, E2's "trajectory ↔ network correspondence" cannot be counted by type and needs a separate schema decision.
+- **The evaluation layer and the evidence layer**: a bigger gap than the validator. Once the generation layer dropped `certainty_band`, confidence must be computed by the evaluation layer from the evidence (`DIRECTION-v1.1.md` §8, five axes), but the evaluation layer and the retrieval/evidence layer have no code at all — this is the load-bearing wall of v0.4.
 
-## 7. 下一步（建议顺序）
+## 7. Next steps (suggested order)
 
-1. 先用 v0.3 prompt（已删 confidence/density_report/假设下限/deep_schema/字数指标）拿 1 个复杂词 + 1 个简单词各跑一遍（比如 spirit 和 actually），看 E1–E7 是否真的把深度逼出来了、有没有副作用（如过度拆解）。
-2. ~~根据跑出来的结果，标定各维度的下界阈值 N。~~ ✅ 已完成（2026-09-04），阈值见 `notes/2026-09-04_threshold-calibration.md`。
-3. **v0.4 承重墙：claim ledger + 评估层**——拆分节点复合命题为原子 claim、让置信度落到 claim 而非节点；先把 `DIRECTION-v1.1.md` §8 五轴评估蓝图实现成评分器（当前评估层零实现）。这是下一步的核心，不是 validator 的小修小补。
-4. 再决定要不要把 E1–E7 的下界检查写成正式 validator。
+1. Run the v0.3 prompt (confidence / density_report / hypothesis floor / deep_schema / word targets all removed) on one complex word and one simple word (say *spirit* and *actually*), and see whether E1–E7 really force depth out and whether there are side effects (over-splitting, for instance).
+2. ~~Calibrate the per-dimension lower-bound thresholds N from the results.~~ ✅ done (2026-09-04); thresholds in `notes/2026-09-04_threshold-calibration.md`.
+3. **v0.4 load-bearing wall: claim ledger + evaluation layer** — split composite propositions in nodes into atomic claims and let confidence attach to claims rather than nodes; first implement the five-axis evaluation blueprint of `DIRECTION-v1.1.md` §8 as a scorer (the evaluation layer currently has zero implementation). This is the core of the next step, not a small patch to the validator.
+4. Then decide whether to write the E1–E7 lower-bound checks as a formal validator.

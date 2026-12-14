@@ -1,11 +1,11 @@
 # VerbSphere Generation Prompt v0.4-spec
-# v0.4-spec = v0.3 E3SHARP + §13 rewritten for speculative load (single-variable A/B arm)
-# 生成层 prompt（全英文，直接喂模型）
+# v0.4-spec = v0.3 E3SHARP + §13 rewritten for speculative load (single-variable comparison arm)
+# Generation-layer prompt (entirely in English, fed to the model as is)
 
-> 取代：`archive/GENERATION-PROMPT-v0.2.md`
-> 配套：`SCHEMA-v0.3.md`、`STRUCTURE-CONTRACT-v0.3.md`、`EXHAUSTIVENESS-CHECKLIST-v0.3.md`
-> 铁律不变：不写针对具体词的结论；置信度由评估层算，生成层**不报任何置信度**；没有可证伪条件的假设是感觉。
-> v0.3 唯一目的：**把「穷尽性」从作者脑子里的隐性地图，变成 schema 里的显式规则**——让每个词都稳定地挖到 Diachronica 论文的深度，而不是靠一次高质量的自由发挥。
+> Supersedes: `archive/GENERATION-PROMPT-v0.2.md`
+> Companions: `SCHEMA-v0.3.md`, `STRUCTURE-CONTRACT-v0.3.md`, `EXHAUSTIVENESS-CHECKLIST-v0.3.md`
+> Iron rules unchanged: no conclusions about the specific word; confidence is computed by the evaluation layer, and the generation layer **reports no confidence at all**; a hypothesis with no falsification condition is just a feeling.
+> The only goal of v0.3: **turn "exhaustiveness" from a tacit map in the author's head into explicit rules in the schema** — so that every word is dug to the depth of a Diachronica article, instead of depending on one lucky act of free improvisation.
 
 ---
 

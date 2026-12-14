@@ -1,64 +1,65 @@
-# VerbSphere 文章写作要求 v0.1
+# VerbSphere Article Writing Requirements v0.1
 
-> 冻结 2026-08-21 · 英文词源文章的内容与质量标准 · 与 DIRECTION-v1.1 配套
-> 本文件定「什么算好」；提示词是它的投影，另立文件。
+> Frozen 2026-08-21 · content and quality standards for an English etymology article · companion to DIRECTION-v1.1
+> This file defines "what counts as good"; the prompt is a projection of it and lives in a separate file.
+> ⚠️ **Superseded** by `STRUCTURE-CONTRACT-v0.3.md` + `SCHEMA-v0.3.md` (the v0.1 "three-tier confidence prose" scheme conflicts with the iron rule that confidence is computed by the evaluation layer). Kept as a record of the earlier design.
 
-## 0. 全局置信度阶梯（每句论断必挂一层）
+## 0. Global confidence ladder (every claim carries exactly one rung)
 
-| 层级 | 判据 |
+| Rung | Criterion |
 |---|---|
-| 已证 | 铭文 / 纪年文献直接证实 |
-| 共识 | 权威辞书一致（OED / Etymonline / de Vaan / Beekes / Watkins） |
-| 主流 | 多数认可，少数异议 |
-| 争议 | 多派并立 |
-| 推测 | 单家提议 / LLM 推断 → 明示为论文种子 |
-| 过时 | 确信错 → 保留，标学术史价值 + 被拒原因 |
+| Attested | directly confirmed by an inscription or a dated document |
+| Consensus | authoritative dictionaries agree (OED / Etymonline / de Vaan / Beekes / Watkins) |
+| Mainstream | majority accept, a minority object |
+| Contested | several schools in parallel |
+| Speculative | proposed by one scholar / inferred by an LLM → explicitly marked as a paper seed |
+| Obsolete | confidently wrong → kept, labelled with its value to the history of scholarship and the reason it was rejected |
 
-**铁律：置信度由评估层从证据算，模型绝不自己报。**
+**Iron rule: confidence is computed by the evaluation layer from the evidence; the model never reports it itself.**
 
-## 1. 家谱（词族）
+## 1. The genealogy (word family)
 
-- 摊开该词**全部**演化假设，不压成一个结论。
-- 四类关系穷尽：同源词 / 借词 / 派生·复合词 / 仿译词。
-- 每条家谱必须落到音变链；无音律支撑的「形似」不算家谱。
-- 民间词源、过时理论保留，标学术史价值 + 被拒原因。
+- Lay out **all** evolutionary hypotheses for the word; never compress them into a single conclusion.
+- Exhaust four relation classes: cognates / loanwords / derivatives and compounds / calques.
+- Every genealogy must land on a sound-change chain; "looks similar" without sound-law support is not a genealogy.
+- Folk etymology and obsolete theories are kept, labelled with their value to the history of scholarship and the reason they were rejected.
 
-## 2. LLM 独家增量（跨学科 + 猜想）
+## 2. What only an LLM can add (cross-disciplinary work + hypotheses)
 
-- 词源不止音变，是人类史：引入历史 / 考古 / 人类学 / 社会学 / 心理学（认知隐喻）。
-- 未经严格论证处提合理推断，标【推测】。
-- 每个新猜想必带：① 可证伪条件（什么证据能推翻）② 定案所需证据。
-- 把「不确定」写成研究缺口 / 论文种子。
+- Etymology is not only sound change, it is human history: bring in history / archaeology / anthropology / sociology / psychology (cognitive metaphor).
+- Where the argument is not rigorous, offer reasonable inference and mark it [SPECULATIVE].
+- Every new hypothesis must carry: ① a falsification condition (what evidence would refute it) ② the evidence needed to settle it.
+- Write "uncertainty" as a research gap / paper seed.
 
-**铁律：没有可证伪条件的假设不是假设，是感觉。**
+**Iron rule: a hypothesis without a falsification condition is not a hypothesis, it is a feeling.**
 
-## 3. 文献对话 + 学术史
+## 3. Dialogue with the literature + history of scholarship
 
-- 穷尽关于该词的、学术界已认可的论述。
-- 说清前人分歧 + 各自证据；沾边来源不得洗白成确凿证据。
-- 没查证标【待查证】，不写成「存疑」（没查 ≠ 不确定）。
-- **source-later**：生成层不具名、不写年份；需归属者标【待查证】，由评估层核验后填真出处。
-- 可引用共识载体（格林定律 / OED / Etymonline）；**禁止具名引用「学者 + 年份」**。
+- Exhaust what the scholarly world has accepted about the word.
+- State earlier disagreements and the evidence behind each; a tangential source must not be whitewashed into hard evidence.
+- What has not been checked is marked [UNVERIFIED], never written as "doubtful" (not checked ≠ uncertain).
+- **source-later**: the generation layer names no scholars and gives no years; anything that needs attribution is marked [UNVERIFIED] and filled in with a real source by the evaluation layer after checking.
+- Consensus vehicles may be cited (Grimm's law / OED / Etymonline); **naming "scholar + year" is forbidden**.
 
-## 4. 学术水平（Diachronica 五轴为暗线）
+## 4. Scholarly standing (the five Diachronica axes as a hidden spine)
 
-- 目标：Diachronica 顶刊水平——**仅指学术水平**，不要求与刊物结构一致。
-- 交付「能长成论文的种子」，非论文本身。
-- 五轴暗含于全文：音变规律性 / 文献证据 / 语义合理性 / 文献对话 / 技术规范。
-- 印欧语严格循格林定律 / 维尔纳定律；构拟加 `*`；不符音律须以类推 / 借用解释，否则该假设由评估层降级。
+- Target: top-journal (Diachronica) standard — **standard only**, not structural imitation of the journal.
+- The deliverable is "a seed that could grow into a paper", not the paper itself.
+- The five axes run implicitly through the text: regularity of sound change / documentary evidence / semantic plausibility / dialogue with the literature / technical conventions.
+- Indo-European strictly follows Grimm's law / Verner's law; reconstructions take a leading `*`; anything that violates a sound law must be explained by analogy or borrowing, or the evaluation layer downgrades the hypothesis.
 
-## 5. 风格 + 语气
+## 5. Style and tone
 
-- 资深词源学家笔调：客观、元分析、极致诚实。
-- 禁用「X 来源于 Y」（绝对化）；用「存在三种假设，主流认为…，但有反证…」。
-- 模型绝不捏造「70% 确信」假置信度。
+- The voice of a senior etymologist: objective, meta-analytic, scrupulously honest.
+- Forbidden: "X comes from Y" (absolutist). Use instead: "there are three hypotheses; the mainstream view is …, but there is counter-evidence …".
+- The model never fabricates fake confidence such as "70% sure".
 
-## 6. 深度
+## 6. Depth
 
-- 每处语义转移给机制（类型学趋势，如空间→时间）；每处音变命名音律。
-- 挖「为什么」，不堆形容词；禁止凑字数灌水。
+- Give a mechanism for every semantic shift (a typological tendency, e.g. space → time); name a sound law for every sound change.
+- Dig into "why"; do not pile up adjectives; no padding to reach a word count.
 
-## 7. 篇幅
+## 7. Length
 
-- 全英文。
-- 常规 1000–3000 词；信息量大者 >5000；下限 1000。
+- Entirely in English.
+- Normally 1,000–3,000 words; over 5,000 when the material is rich; 1,000 minimum.

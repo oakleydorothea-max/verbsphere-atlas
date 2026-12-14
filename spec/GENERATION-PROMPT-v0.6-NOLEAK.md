@@ -1,14 +1,14 @@
 # VerbSphere Generation Prompt v0.5-gaps
-# v0.5-gaps = v0.3 E3SHARP + 2026-10-30 缺口补法（A1/A2/A3/A4/B1）
-# 生成层 prompt（全英文，直接喂模型）
+# v0.5-gaps = v0.3 E3SHARP + the 2026-10-30 gap fixes (A1/A2/A3/A4/B1)
+# Generation-layer prompt (entirely in English, fed to the model as is)
 
-> 取代：`archive/GENERATION-PROMPT-v0.2.md`；基座 = `GENERATION-PROMPT-v0.3-E3SHARP.md`（逐字保留，只在其上加四块）
-> 配套：`SCHEMA-v0.3.md`（本版为其加 `cross_disciplinary.stations`）、`STRUCTURE-CONTRACT-v0.3.md`、`EXHAUSTIVENESS-CHECKLIST-v0.3.md`
-> 铁律不变：不写针对具体词的结论；置信度由评估层算，生成层**不报任何置信度**；没有可证伪条件的假设是感觉。
-> **v0.5 只做一件事：把「合法跳过」和「写了但没人查」两类缺口堵上**——
-> A3 一站一件事（含「不许拿构拟形式凑站」的护栏）· A1 跨学科站必须带语言词形（`stations`）·
-> A2 点了语域就得给搭配 · A4 语用功能四项必答 · B1 图论指标归下游脚本（`src/network_metrics.py`，已存在）。
-> ⚠️ **不引入任何数字阈值**：站数仍是观察项（2026-10-12 项目负责人拍板），A3 用的是内容尺子，不是数量尺子。
+> Supersedes: `archive/GENERATION-PROMPT-v0.2.md`; base = `GENERATION-PROMPT-v0.3-E3SHARP.md` (kept verbatim, four blocks added on top)
+> Companions: `SCHEMA-v0.3.md` (this version adds `cross_disciplinary.stations` to it), `STRUCTURE-CONTRACT-v0.3.md`, `EXHAUSTIVENESS-CHECKLIST-v0.3.md`
+> Iron rules unchanged: no conclusions about the specific word; confidence is computed by the evaluation layer, and the generation layer **reports no confidence**; a hypothesis without a falsification condition is a feeling.
+> **v0.5 does exactly one thing: close the two kinds of gap — "legally skipped" and "written but never checked".**
+> A3 one station does one job (with the guardrail "do not pad stations with reconstructed forms") · A1 a cross-disciplinary station must carry linguistic forms (`stations`) ·
+> A2 naming a register obliges you to give its collocations · A4 the four pragmatic functions must all be answered · B1 graph metrics belong to a downstream script (`src/network_metrics.py`, which already exists).
+> ⚠️ **No numeric threshold is introduced**: the number of stations stays an observation (decided by the project owner on 2026-10-12); A3 measures content, not counts.
 
 ---
 

@@ -1,58 +1,58 @@
 # VerbSphere JSON Schema v0.3
-# 研究文形态（generation layer 输出格式）
+# research-article form (the output format of the generation layer)
 
-> 取代：`schema-v6.2.md` 的「词传记」形态（v6.2 是 story.narrative.cards；v0.3 是研究文形态，同一思想不同骨架）
-> 配套：`STRUCTURE-CONTRACT-v0.3.md`、`GENERATION-PROMPT-v0.3.md`
-> 核心：**JSON 是唯一真相**；散文块 + 结构化块一体；文章由渲染器从此 JSON 确定性渲染。
+> Supersedes: the "word biography" form of `schema-v6.2.md` (v6.2 was `story.narrative.cards`; v0.3 is the research-article form — same idea, different skeleton)
+> Companions: `STRUCTURE-CONTRACT-v0.3.md`, `GENERATION-PROMPT-v0.3.md`
+> Core: **the JSON is the only truth**; prose blocks and structured blocks live in one object; the article is rendered deterministically from this JSON.
 
 ---
 
-## 0. 设计原则
+## 0. Design principles
 
-1. 一个 JSON 同时承载 **散文块**（Diachronica 腔文字，保住文采）与 **结构化块**（节点/边/阶段/假设，保住格式与可计算性）。
-2. 结构化块是 ground truth；散文块是它的解说，两者必须一致（prompt 强制）。
-3. 支持分批生成：字段按 `STRUCTURE-CONTRACT §5` 顺序填充，先冻结的字段后步不得改。
-4. 支持确定性渲染：`graph` / `metrics` **不在 JSON 里**，由渲染器/脚本从 `network.edges` 派生。
+1. One JSON carries both **prose blocks** (Diachronica-toned text, so the writing survives) and **structured blocks** (nodes / edges / stages / hypotheses, so the format and computability survive).
+2. The structured blocks are ground truth; the prose is their commentary, and the two must agree (enforced by the prompt).
+3. Generation can be batched: fields are filled in the order of `STRUCTURE-CONTRACT §5`, and a field that has been frozen may not be changed by a later step.
+4. Rendering is deterministic: `graph` / `metrics` are **not** in the JSON — the renderer or a script derives them from `network.edges`.
 
-## 1. 顶层字段
+## 1. Top-level fields
 
-| 字段 | 类型 | 必填 | 说明 |
+| Field | Type | Required | Notes |
 |---|---|---|---|
-| `$meta` | object | 是 | 词条元信息 |
-| `abstract` | string | 是 | 摘要散文（最后生成，渲染置顶） |
-| `object_of_reconstruction` | object | 是 | §1 |
-| `evidence_scope_certainty` | object | 是 | §2 |
-| `reconstruction` | object | 是 | §3–8（root + chain） |
-| `cross_disciplinary` | object | 是 | §5（可为 present:false） |
-| `borrowing_transmission` | object | 是 | §7（可为 present:false） |
-| `phonology_orthography` | object | 是 | §10（可为 present:false） |
-| `semantic_trajectory` | object | 是 | §9（可为 present:false） |
-| `network` | object | 是 | §11（地图本体） |
-| `collateral_family` | object | 是 | §12（可为 present:false） |
-| `hypotheses` | array | 是 | §13（任意条数，0 条合法） |
-| `rejected_hypotheses` | array | 是 | §13a（被否假设 + 为何被否） |
-| `conclusion` | string | 是 | §14 |
+| `$meta` | object | yes | entry metadata |
+| `abstract` | string | yes | abstract prose (generated last, displayed first) |
+| `object_of_reconstruction` | object | yes | §1 |
+| `evidence_scope_certainty` | object | yes | §2 |
+| `reconstruction` | object | yes | §3–8 (root + chain) |
+| `cross_disciplinary` | object | yes | §5 (may be present:false) |
+| `borrowing_transmission` | object | yes | §7 (may be present:false) |
+| `phonology_orthography` | object | yes | §10 (may be present:false) |
+| `semantic_trajectory` | object | yes | §9 (may be present:false) |
+| `network` | object | yes | §11 (the map itself) |
+| `collateral_family` | object | yes | §12 (may be present:false) |
+| `hypotheses` | array | yes | §13 (any number of entries; 0 is legal) |
+| `rejected_hypotheses` | array | yes | §13a (rejected hypotheses + why) |
+| `conclusion` | string | yes | §14 |
 
-## 2. 字段详解
+## 2. Field details
 
 ### `$meta`
 ```json
 { "schema_version": "0.3", "word": "actually", "pos": "adverb", "language": "English", "generated_at": "2026-08-26T00:00:00Z", "mode": "one-shot" }
 ```
-- `mode`：`one-shot` 或 `batch`。
-- `sense_id` / `parent_word`（**预留占位，MVP 期不填**）：同形异源拆分后，每个义项 sense 一份 JSON 时，用来关联「义项 → 父词」。单位映射（一个词嵌套多义项 vs 每义项一个文件）待定（见 §9.5 母问题裁定 + TODO P0 的 E 占位），先锁字段名，不锁结构。
+- `mode`: `one-shot` or `batch`.
+- `sense_id` / `parent_word` (**reserved placeholders, not filled during the MVP**): after a homonymy split, when each sense gets its own JSON, these link "sense → parent word". The unit mapping (one word nesting several senses vs one file per sense) is still undecided (see the parent question in §9.5 of the direction document and the E placeholder in TODO P0); the field names are fixed, the structure is not.
 
 ### `object_of_reconstruction`（§1）
 ```json
 { "functions": ["actuality", "counterexpectation", "correction", "..."], "prose": "..." }
 ```
-- `functions`：该词可区分的核心功能/义项清单（对应 sample §1 的 1–7 条）。
+- `functions`: the list of distinguishable core functions / senses of the word (corresponding to items 1–7 in §1 of the sample).
 
 ### `evidence_scope_certainty`（§2）
 ```json
 { "prose": "...", "backbone_summary": "PIE *h₂eǵ- → Latin agere → actus → actualis → French/Anglo-French actuel → English actual + -ly" }
 ```
-- `backbone_summary`：直接主干链一句话（可选，用于摘要/展示）。
+- `backbone_summary`: the trunk chain in one sentence (optional; used in the abstract and in displays).
 
 ### `reconstruction`（§3–8）
 ```json
@@ -68,39 +68,38 @@
   ]
 }
 ```
-- `root.present:false` 当无祖语词根（现代新造词）。
-- `chain` 是有序数组，从最早到现代；`mechanism` 必须命名（音律/类型学趋势）。
-- `chain[].from` 必填非空：指向该阶段形式的来源形式/语言。若来源确实不可构拟（通常是首阶段），写明确的「不确定」表述（如 `uncertain origin`、`Pre-Greek or uncertain origin`），禁止留空字符串——空串无法区分「诚实的不确定」与「漏填」。
-- **`root.falsification`（`present:true` 时必填）**：该根的**可证伪条件**——「什么证据出现，这个根就不成立」。
-  - **为什么主干根也要发卡**：文章最承重的一句断言就是「这个词的根是 X」，而历史重构没有终审法官。给根配一句证伪条件，等于把「根」从**信念**变成**赌注**——可被检验、可被推翻，与可选假设同等待遇，不再免检。
-  - **与 §13 同构**：`hypotheses[].falsified_by`（🟡 条件写了、未踩中）与 `rejected_hypotheses[].reason_rejected`（🔴 条件已被踩中）是同一机制挂在可选假设上；`root.falsification` 是同一机制挂在**主干根**上。三者是「一张卡」的三种落位。
-  - **只写条件，不写状态（归属层裁定，2026-10-03）**：本字段是**生成层**的活——条件本身，跟 `root` 一起冻结。该条件**有没有被踩中**，是**评估层 / validator** 的活，**不写进本 JSON**（同铁律「置信度由评估层算，模型绝不自己报」）。
-  - **反表演禁令（防 Goodhart）**：禁止写永不触发的软话（如「若有新证据，则需重新审视此根」）。条件必须具体到**证据类型 + 来源 + 形态**。写不出具体条件的，说明这个「根」还不配叫根。
+- `root.present:false` when there is no ancestral root (a modern coinage).
+- `chain` is an ordered array, earliest to present; `mechanism` must be named (a sound law or a typological tendency).
+- `chain[].from` is required and non-empty: it points at the source form or language of that stage's form. If the source genuinely cannot be reconstructed (usually the first stage), write an explicit statement of uncertainty (e.g. `uncertain origin`, `Pre-Greek or uncertain origin`); an empty string is forbidden — an empty string cannot distinguish "honestly uncertain" from "forgot to fill it in".
+- **`root.falsification` (required when `present:true`)**: the **falsification condition** for that root — "what evidence would make this root untenable".
+  - **Why the trunk root gets a card too**: the most load-bearing claim in the article is "the root of this word is X", and historical reconstruction has no final judge. Giving the root a falsification condition turns the root from a **belief** into a **bet** — testable, refutable, treated the same as an optional hypothesis instead of being exempt from checks.
+  - **Isomorphic with §13**: `hypotheses[].falsified_by` (🟡 condition written, not yet met) and `rejected_hypotheses[].reason_rejected` (🔴 condition already met) are the same mechanism attached to optional hypotheses; `root.falsification` is the same mechanism attached to the **trunk root**. The three are one card in three positions.
+  - **Condition only, no status (layer ruling, 2026-10-03)**: this field is the generation layer's job — the condition itself, frozen together with `root`. Whether the condition **has been met** is the job of the **evaluation layer / validator** and is **not written into this JSON** (same iron rule as "confidence is computed by the evaluation layer; the model never reports it").
+  - **Anti-performance ban (against Goodhart)**: no soft phrasing that can never trigger (e.g. "if new evidence appears, this root should be revisited"). The condition must be specific down to **evidence type + source + form**. If you cannot write a specific condition, the "root" does not yet deserve to be called a root.
 
-### `cross_disciplinary`（§5，条件）
+### `cross_disciplinary`（§5, conditional）
 ```json
 { "present": true,
   "stations": [ { "language": "Greek", "term": "ἐνέργεια", "gloss": "activity, actuality", "event": "…" } ],
   "blocks": [ { "title": "The Greek–Latin philosophical interface", "prose": "..." } ] }
 ```
-- `present:false` 时给 `reason`；`reason` 必须是**带范围的阴性结论**（点名排除了哪些传统、若发生过该语言里会是什么形态）——2026-10-30 A1。
-- 🆕 `stations`（2026-10-30 新增，v0.5-gaps 起 `present:true` 时**必填、不可空**）：
-  每一项 = 一个中转站，四个字段全必填 —— `language`（语言/传统）· `term`（该语言的实际词形，
-  转写；必要时给原文）· `gloss`（该站的含义）· `event`（在那儿发生了什么：仿译/借入/收窄/术语化/再拉丁化）。
-  **没有词形的站 = 没找到的站**，应写进 prose 当空白，不得进 `stations`。
-  validator 对「缺 stations / 缺字段」报 **error**（C1 硬断言）。
+- When `present:false`, give `reason`; `reason` must be a **negative conclusion with a stated scope** (name which traditions were excluded, and what the form would have looked like in that language had it passed through) — 2026-10-30 A1.
+- 🆕 `stations` (added 2026-10-30; **required and non-empty** when `present:true`, from v0.5-gaps on):
+  each item = one intermediate station, all four fields required — `language` (language or tradition) · `term` (the actual word form in that language, transliterated; original script where necessary) · `gloss` (what it means there) · `event` (what happened there: calque / borrowing / narrowing / terminologisation / re-Latinisation).
+  **A station with no word form is a station that was not found**: write it in prose as a gap; it must not enter `stations`.
+  The validator reports **error** for "missing stations / missing field" (hard assertion C1).
 
-### `borrowing_transmission`（§7，条件）
+### `borrowing_transmission`（§7, conditional）
 ```json
 { "present": true, "prose": "..." }
 ```
 
-### `phonology_orthography`（§10，条件）
+### `phonology_orthography`（§10, conditional）
 ```json
 { "present": true, "prose": "..." }
 ```
 
-### `semantic_trajectory`（§9，条件）
+### `semantic_trajectory`（§9, conditional）
 ```json
 {
   "present": true,
@@ -108,11 +107,11 @@
   "sentence_function": { "status": "write", "prose": "..." }
 }
 ```
-- `stages[].node_id`（v0.3 新增，必填）：该阶段对应的 `network.nodes[]` 节点 id。轨迹与网络必须**一一对应**（双射）——每个 stage 指向一个节点、每个语义节点被一个 stage 指向。这是 E2「轨迹↔网络对应」的显式落地（v0.3 初版靠节点 `type` 名对齐，但 type 词汇不稳定：`semantic stage` / `semantic_stage` / `lexeme` / `conceptual_system` 四种写法并存，无法可靠计数，故改用 node_id 显式引用）。
-- `sentence_function.status`：`write` / `na` / `weakened`（见 contract §4 三态）。
-  - `na` 时给 `reason`（一行理由）；`weakened` 时散文减半。
+- `stages[].node_id` (added in v0.3, required): the id of the corresponding `network.nodes[]` node. Trajectory and network must correspond **one to one** (a bijection) — every stage points at one node, and every semantic node is pointed at by one stage. This is the explicit implementation of E2 ("trajectory ↔ network correspondence"); the first v0.3 draft aligned them by node `type` name, but the type vocabulary is unstable — `semantic stage` / `semantic_stage` / `lexeme` / `conceptual_system` all coexisted, so counting was unreliable; hence explicit `node_id` references.
+- `sentence_function.status`: `write` / `na` / `weakened` (the three states of contract §4).
+  - For `na`, give `reason` (one line); for `weakened`, the prose is halved.
 
-### `network`（§11，地图本体，步1 冻结）
+### `network`（§11, the map itself, frozen at step 1）
 ```json
 {
   "nodes": [
@@ -128,19 +127,19 @@
   "proposed_new_edge_types": []
 }
 ```
-- `nodes[].type` 建议值：`reconstructed root` / `cognate` / `inherited verb` / `derivative` / `conceptual node` / `borrowing` / `semantic node` / `pragmatic node` / `discourse node` / `phonological node`（非封闭，允许说明性类型）。
-- `edges[].type`：单类型或复合（`C/R`）；**无数字权重，也无置信度字段**（置信度由评估层算）。
-- `edges[].id`：全局稳定边 id（`E1`、`E2`…），跨生成运行、跨渲染稳定；节点 id 与边 id 都可被 `hypotheses[].derivation_from_network` 引用。
-- `edges[].mechanism`（新增，必填，与 `chain[].mechanism` 同源）：命名这条变化**借由什么机制/过程发生**。音变必须命名音律或音变过程（如 *yod coalescence*、*palatalization*、*Verner's law*）；语义演变必须命名类型学趋势或机制（如 *pragmaticalization*、*semantic broadening*、*calquing*、*analogical reinforcement*）。禁止空短语（"the sound changed"、"the meaning changed"）。
-- `edges[].interpretation`（保留，语义收紧）：这条边在词源叙事中的**关系解读**——用一句人话说明 source 与 target 之间是 type 所标的那类关系、具体讲了什么（如 "Latin inherited the PIE root by regular descent"，或 "a calque loaded Greek *energeia* onto Latin *actus*"）。它是 mechanism 的叙事展开，不引入 mechanism 未提的新过程。
-- **区分尺**：interpretation 回答 **"what is this edge"**（关系定性，名词性判断）；mechanism 回答 **"how did it happen"**（过程机制，可被文献指认的名词）。当 type 本身已完整命名机制时（如 P 边 = "yod coalescence"），mechanism 可与之等价；interpretation 仍需独立写出关系叙述。
+- Suggested `nodes[].type` values: `reconstructed root` / `cognate` / `inherited verb` / `derivative` / `conceptual node` / `borrowing` / `semantic node` / `pragmatic node` / `discourse node` / `phonological node` (not closed; descriptive types are allowed).
+- `edges[].type`: a single type or a compound (`C/R`); **no numeric weight and no confidence field** (confidence is computed by the evaluation layer).
+- `edges[].id`: globally stable edge ids (`E1`, `E2`, …), stable across generation runs and across renders; both node ids and edge ids can be referenced by `hypotheses[].derivation_from_network`.
+- `edges[].mechanism` (new, required, the same kind of thing as `chain[].mechanism`): name the mechanism or process **by which** the change happened. A sound change must name a sound law or process (e.g. *yod coalescence*, *palatalization*, *Verner's law*); a semantic change must name a typological tendency or mechanism (e.g. *pragmaticalization*, *semantic broadening*, *calquing*, *analogical reinforcement*). Empty phrases are forbidden ("the sound changed", "the meaning changed").
+- `edges[].interpretation` (kept, tightened): the **relational reading** of this edge inside the etymological narrative — one plain sentence saying that source and target stand in the relation named by type, and what that specifically amounts to (e.g. "Latin inherited the PIE root by regular descent", or "a calque loaded Greek *energeia* onto Latin *actus*"). It is the narrative unfolding of mechanism and introduces no process that mechanism does not mention.
+- **The yardstick that separates them**: interpretation answers **"what is this edge"** (a relational, nominal judgement); mechanism answers **"how did it happen"** (a process, nameable in the literature). When type itself already names the mechanism completely (e.g. a P edge = "yod coalescence"), mechanism may be equivalent to it; interpretation must still be written independently as a relational statement.
 
-### `collateral_family`（§12，条件）
+### `collateral_family`（§12, conditional）
 ```json
 { "present": true, "members": ["act", "action", "active", "..."], "prose": "..." }
 ```
 
-### `hypotheses`（§13，必选，任意条数，0 条合法）
+### `hypotheses`（§13, required, any number of entries, 0 is legal）
 ```json
 [
   { "id": "H1", "title": "Negative/interrogative clauses were privileged bridging contexts",
@@ -148,25 +147,25 @@
     "derivation_from_network": ["N2", "E3"] }
 ]
 ```
-- `derivation_from_network`：类型 = `array<string>`（id 列表）。元素可为**节点 id**（如 `"N2"`）或**边 id**（如 `"E3"`），标识该假设赖以推出的网络骨架。渲染器/脚本校验每个 id 均存在于 `network.nodes` 或 `network.edges`。
-- **数量不设下限**：0 条假设合法——没有可证伪假设的词，`hypotheses` 就是空数组；不要为凑数编假设。
+- `derivation_from_network`: type = `array<string>` (a list of ids). Elements may be **node ids** (e.g. `"N2"`) or **edge ids** (e.g. `"E3"`), naming the network skeleton the hypothesis is derived from. The renderer or a script checks that every id exists in `network.nodes` or `network.edges`.
+- **No lower bound on the count**: 0 hypotheses is legal — for a word with no falsifiable hypothesis, `hypotheses` is an empty array. Never invent hypotheses to fill a quota.
 
-### `rejected_hypotheses`（§13a，必选）
+### `rejected_hypotheses`（§13a, required）
 ```json
 [
   { "statement": "A folk-etymological derivation from act 'to do', appealing to surface form",
     "reason_rejected": "..." }
 ]
 ```
-- `statement`：被否假设本身的陈述（主流、少数派、民间词源等，凡是被拒绝的都要列出）。
-- `reason_rejected`：该假设的 **falsification 条件已被证据满足** 的陈述——即它的 `falsified_by`（可证伪条件）已经触发、故它被否。语义与 §13 开放假设的 `falsified_by` **同构**：一条「已被满足的 falsification」。禁止无证据否定（"学界不接受""直觉不对"）。
+- `statement`: the rejected hypothesis itself (mainstream, minority, folk etymology — anything that was rejected must be listed).
+- `reason_rejected`: the statement that **the falsification condition of that hypothesis has been met by the evidence** — i.e. its `falsified_by` has triggered, and that is why it is rejected. Semantically isomorphic with `falsified_by` for open hypotheses in §13: a falsification that has already been satisfied. Rejection without evidence is forbidden ("scholarship does not accept it", "it feels wrong").
 
 ### `conclusion`（§14）
 ```json
 "..."
 ```
 
-## 3. 参考 JSON 骨架（actually 示例，词无关）
+## 3. Reference JSON skeleton (the actually example, word-agnostic)
 
 ```json
 {
@@ -205,22 +204,22 @@
 }
 ```
 
-## 4. 渲染映射（JSON → 文章，确定性）
+## 4. Render mapping (JSON → article, deterministic)
 
-| 文章节 | JSON 来源 | 渲染方式 |
+| Article section | JSON source | How it is rendered |
 |---|---|---|
-| Abstract | `abstract` | 置顶，纯文本 |
-| §1 | `object_of_reconstruction` | functions 渲染成列表 + prose |
-| §2 | `evidence_scope_certainty` | prose + backbone 公式 |
-| §3 | `reconstruction.root` | form/gloss 渲染 + prose + **Falsified-by（`root.falsification`）** |
-| §4–8 | `reconstruction.chain` | 链步渲染 + prose |
-| §5 / §7 / §10 / §12 | 各条件对象 | present:false 则整节省略 |
-| §9 | `semantic_trajectory` | stages 渲染成小节 + sentence_function；stage 用 `node_id` 关联到 §11.1 节点表 |
-| §11.1 | `network.nodes` | 渲染成节点表 |
-| §11.2 | `network.edge_types_used` | 渲染成边类型定义 |
-| §11.3 | `network.edges` | 渲染成边表（无数字权重列） |
-| §11.4 | `network.edges` → 图 | **渲染器画** |
-| §11.5 | `network.edges` → 度量 | **脚本算** |
-| §13 | `hypotheses` | 每条渲染成 Hypothesis + Prediction + Falsified-by + Derivation-from-network |
-| §13a | `rejected_hypotheses` | 每条渲染成 Rejected + Reason-rejected |
-| §14 | `conclusion` | 纯文本 |
+| Abstract | `abstract` | at the top, plain text |
+| §1 | `object_of_reconstruction` | functions rendered as a list + prose |
+| §2 | `evidence_scope_certainty` | prose + backbone formula |
+| §3 | `reconstruction.root` | form/gloss + prose + **Falsified-by (`root.falsification`)** |
+| §4–8 | `reconstruction.chain` | one block per chain step + prose |
+| §5 / §7 / §10 / §12 | the respective conditional objects | omitted entirely when present:false |
+| §9 | `semantic_trajectory` | stages rendered as subsections + sentence_function; each stage linked by `node_id` to the §11.1 node table |
+| §11.1 | `network.nodes` | rendered as a node table |
+| §11.2 | `network.edge_types_used` | rendered as edge type definitions |
+| §11.3 | `network.edges` | rendered as an edge table (no numeric weight column) |
+| §11.4 | `network.edges` → graph | **drawn by the renderer** |
+| §11.5 | `network.edges` → metrics | **computed by a script** |
+| §13 | `hypotheses` | each rendered as Hypothesis + Prediction + Falsified-by + Derivation-from-network |
+| §13a | `rejected_hypotheses` | each rendered as Rejected + Reason-rejected |
+| §14 | `conclusion` | plain text |

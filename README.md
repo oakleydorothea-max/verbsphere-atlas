@@ -1,92 +1,92 @@
 # VerbSphere Atlas — MVP
 
-一个让 LLM **自己提词源猜想**、并把每条猜想的「靠什么撑着」和「什么情况下它是错的」写清楚的生成管线。
+A generation pipeline that makes an LLM **propose its own etymological hypotheses**, and state for each one **what supports it** and **what would falsify it**.
 
-> **English**: A pipeline that makes an LLM state its own etymological hypotheses — each with explicit support and a stated falsification condition. The product is not a dictionary; it is a set of *checkable claims*, written in the shape of a short paper.
-
----
-
-## 它想解决什么
-
-词典只给结论（`actually < Latin actualis`），不给推理过程，也不告诉你哪里可能错。
-
-这个项目的赌注是：**LLM 的价值不在「比词典更准」，而在它能一次把多个学科的证据并排摆出来** —— 语音规律、文献年代、跨语言平行、类型学、语义漂移 —— 并且能提出「没人这么说过、但可以被检验」的猜想。
-
-所以它的验收标准不是正确率，而是：
-
-1. 每条猜想旁边都写着**它靠什么撑着**（音变 / 形态 / 语义漂移 / 跨语言平行 / 纯联想）；
-2. 每条猜想都写着**它自己写的证伪条件**（什么发现会让它塌掉）；
-3. 一眼可见的硬伤（自相矛盾、年代倒挂、词形拼不上）不许出现在页面上。
-
-**三条里第 3 条只做了一半**（见下面「没做的」）。
-
-## 它不是什么
-
-- 不是词典，不替代任何参考工具；
-- 不是「AI 版 OED」：没有联网核查、没有人工审核；
-- 里面的内容**不能当事实引用**。它是一份「可检验的猜测清单」。
+The product is not a dictionary. It is a set of *checkable claims*, written in the shape of a short paper.
 
 ---
 
-## 已做
+## What problem it targets
 
-| 组件 | 干什么 | 状态 |
+Dictionaries give you the conclusion (`actually < Latin actualis`) and nothing else: no reasoning, no indication of where the reasoning could be wrong.
+
+The bet behind this project: **the value of an LLM is not that it is more accurate than a dictionary — it is that it can lay evidence from several disciplines side by side at once**: sound laws, the dating of attestations, cross-linguistic parallels, typology, semantic drift. And it can put forward hypotheses that *nobody has written down*, but that could be tested.
+
+So the acceptance criteria are not accuracy. They are:
+
+1. Every hypothesis is labelled with **what holds it up** (sound change / morphology / semantic drift / cross-linguistic parallel / pure association);
+2. Every hypothesis states **its own falsification condition** (what finding would make it collapse);
+3. Blatant defects — internal contradiction, inverted chronology, forms that do not fit — must not appear on the page.
+
+**Criterion 3 is only half done** (see "What is not done" below).
+
+## What it is not
+
+- Not a dictionary, and no replacement for any reference work;
+- Not "OED for AI": there is no online verification and no human review;
+- Nothing here **may be cited as fact**. It is a list of testable guesses.
+
+---
+
+## What is done
+
+| Component | What it does | Status |
 |---|---|---|
-| 闸门 `src/generator/gate.py` | 判断一个拼写要生成**几棵树**：同形异源（bank 河岸／银行）拆，一词多义（head）合。判据 = 「词典会把它印成几个词条」 | v0.3，13 词定向测试 13/13（单次采样，不算统计结论） |
-| 生成层 `src/generator/` | schema 0.3 + prompt v0.6-NOLEAK：禁止引用它没真正看过的词典条／页码；输出固定 14 节的论文体 | 跑得通，flash 实测 ≈¥0.26/词 |
-| 校验器 | 图必须连通、跨学科必须点名、形式与父节点要拼得上、不许出现小数置信度 | 不过就退回重写，3 次不过不发布 |
-| 模型评估 `src/evalfix/` | 评委模型挑错 → 一个模型只做点状修改 → 重渲染 + 校验 | 在流水线里，可选开 |
-| 展示层 `src/display/paper.py` | 单文件 HTML 论文版，断网能开 | 见 `demo/` |
+| Gate `src/generator/gate.py` | Decides **how many trees** a spelling needs: homographs of different origin (bank river / bank finance) are split, polysemy (head) is kept as one. The criterion is "how many entries would a dictionary print" | v0.3; 13-word targeted test 13/13 (single sample — not a statistical result) |
+| Generation `src/generator/` | schema 0.3 + prompt v0.6-NOLEAK: forbidden to cite a dictionary entry or page it has not actually seen; output is a fixed 14-section paper | Runs; measured at ≈¥0.26 per word on deepseek-flash |
+| Validator | Graph must be connected, cross-disciplinary stations must be named, forms must concatenate with their parent node, no fractional confidence | On failure the model is sent back to rewrite; three failures and nothing is published |
+| Model evaluation `src/evalfix/` | A judge model marks errors → a single model applies point fixes → re-render + validate | In the pipeline, optional |
+| Display `src/display/paper.py` | Single-file HTML paper, opens offline | See `demo/` |
 
-## 没做的（别被 demo 骗了）
+## What is not done (do not be misled by the demo)
 
-- **删硬伤**：形式层做了一部分 —— 校验器盯连通性 / 指名 / 形式拼接；另有独立小工具 `src/checks/form_errors.py` 事后扫「边指向不存在的点、年代倒挂、词形拼不上、阶段号断裂」（纯代码，¥0；人造 6 处错 6/6 抓到）。**「内容跟世界事实打架」和「自相矛盾」没有检测。**
-- **可信度档位**：试过一版，废了 —— 模型会凭印象编「OED 是这么写的」。现在**不标分数、不画虚实线**，只写一句「靠什么撑着」。
-- **联网核查**：完全没有。所有断言都来自模型自己的知识。
-- **人工复核**：没有。
+- **Defect removal**: only the formal layer is partly done — the validator checks connectivity, naming, and form concatenation; there is also a standalone tool `src/checks/form_errors.py` that scans afterwards for edges pointing at missing nodes, inverted chronology, forms that do not fit, and broken stage numbering (pure code, ¥0; on 6 deliberately injected defects it caught 6/6). **"Content that contradicts the world" and "internal contradiction" are not detected.**
+- **Confidence bands**: one version was attempted and abandoned — the model would invent "that is what OED says" from memory. There are now **no scores and no solid/dashed lines**, only one sentence saying what holds the hypothesis up.
+- **Online verification**: none at all. Every claim comes from the model's own knowledge.
+- **Human review**: none.
 
 ---
 
-## 文件地图
+## File map
 
 ```
-src/generator/     闸门 + 生成 + 校验
-src/evalfix/       模型评估（评委 → 点状修改）
-src/repair/        一词多义断链修复
-src/checks/form_errors.py  事后形式体检（不调模型，¥0）
-src/display/       论文版 HTML 渲染
-src/network_metrics.py  形式网络的分层 / 中心性 / 路径（确定性，不调模型）
-src/run_pipeline.py     一条命令跑完：闸门 → 生成 → 校验 → 评估 → 渲染
-spec/              提示词（含 v0.6-NOLEAK）、schema、结构契约
-demo/actually.html       一篇成品（约 9.3 万字符）
-demo/window.html         另一篇成品
-demo/pipeline_window.html  全流程可视化（每一步的输入输出都摊开）
+src/generator/     gate + generation + validation
+src/evalfix/       model evaluation (judge → point fixes)
+src/repair/        repairing broken polysemy chains
+src/checks/form_errors.py  post-hoc formal check (no model calls, ¥0)
+src/display/       paper-style HTML rendering
+src/network_metrics.py  layering / centrality / paths over the formal network (deterministic, no model calls)
+src/run_pipeline.py     one command: gate → generate → validate → evaluate → render
+spec/              prompts (including v0.6-NOLEAK), schema, structure contract
+demo/actually.html        one finished article (~93k characters)
+demo/window.html          another finished article
+demo/pipeline_window.html end-to-end visualisation (input and output of every step laid open)
 ```
 
-`demo/` 里的 HTML 是**自包含单文件**，双击就能看，不联网。
+The HTML in `demo/` is **self-contained**: double-click and it opens, no network needed.
 
-## 怎么跑
+## How to run
 
 ```bash
 pip install -r requirements.txt
-export DEEPSEEK_API_KEY=...        # 或任何 OpenAI 兼容端点，见 src/generator/smoke_v03.py
-python3 src/run_pipeline.py --words window --dry-run   # 不花钱，只看流程
-python3 src/run_pipeline.py --words window             # 真跑
+export DEEPSEEK_API_KEY=...        # or any OpenAI-compatible endpoint, see src/generator/smoke_v03.py
+python3 src/run_pipeline.py --words window --dry-run   # costs nothing, walks the flow
+python3 src/run_pipeline.py --words window             # a real run
 ```
 
-⚠️ 诚实说明：**没有在一台干净机器上从头装过**，`pip install` 这一步在你那儿可能需要补几个包。API key 要自己填，仓库里没有任何密钥。
+⚠️ Honest note: **this has never been installed from scratch on a clean machine.** You may have to add a couple of packages on top of `pip install`. You supply your own API key; the repository contains no keys.
 
-## 已知问题
+## Known issues
 
-1. **单模型盲区**：生成和评估用同一个模型时，它挑不出自己的毛病。测过「换一位更便宜的评委」，成本降到 ≈¥0.14/词，质量对照还没做。
-2. **没有验证器**：Math/Code 那类任务可以靠编译器判对错，词源没有这种东西 —— 所以成本压不下去的根在这里，不在提示词。
-3. **输出会漂移**：同一个提示词，不同时间跑出来的节数／详略会变（观察到过一次「阶段数从 10 变 4」）。
-4. **中文排版**：展示层是英文论文体，术语没有中文对照。
+1. **Single-model blind spot**: when generation and evaluation use the same model, it cannot find its own mistakes. A cheaper judge was tested at ≈¥0.14 per word; the quality comparison has not been done.
+2. **No verifier**: math and code tasks can be checked by a compiler. Etymology has nothing of the kind — that, not the prompt, is the root reason costs cannot be pushed down.
+3. **Output drifts**: the same prompt, run at different times, yields different section counts and levels of detail (one observed case: "stage count went from 10 to 4").
+4. **Typesetting**: the display layer is English paper style and the terminology has no Chinese counterpart.
 
-## 许可
+## Licence
 
-代码 MIT（见 `LICENSE`）。`demo/` 里的文章是模型生成的文本，**不保证事实正确**，请勿作为参考来源引用。
+Code is MIT (see `LICENSE`). The articles in `demo/` are model-generated text, **not guaranteed to be factually correct** — please do not cite them as a source.
 
 ---
 
-*这个仓库是一个 MVP，停在「生成得出来、看得下去」的位置。它最大的价值可能不是结论，而是那个格式：**每条猜想都必须自己交代怎么被推翻**。*
+*This repository is an MVP. It stops at "it can generate, and it is readable". Its main value is probably not the conclusions but the format: **every hypothesis has to state how it could be refuted**.*

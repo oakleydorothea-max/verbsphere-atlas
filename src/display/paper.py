@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""paper.py — 论文版（学术版）渲染器
+"""paper.py — paper-style (academic) renderer
 
-输入：一个批次目录（含 <word>_batch.json + <word>_batch_rendered.md）
-输出：单文件 HTML（零外部依赖，断网能开）
+Input: one batch directory (containing <word>_batch.json + <word>_batch_rendered.md)
+Output: a single-file HTML page (no external dependencies, opens offline)
 
     python3 src/display/paper.py --batch spec/smoke/batch_noleak_flash
     python3 src/display/paper.py --batch <dir> --out /tmp/x.html --open-word actually
 
-六步路线第 2 步「粗版」：能看见节点、边、假设就够。
-不做：置信度计算、交互筛选、检索、多词列表。
+Step 2 of the six-step route, "rough cut": being able to see nodes, edges and
+hypotheses is enough. Not done here: confidence computation, interactive
+filtering, search, multi-word listing.
 """
 from __future__ import annotations
 
@@ -26,7 +27,7 @@ sys.path.insert(0, str(PROJ / "src"))
 try:
     import markdown as MD
 except ImportError:                                                # noqa: BLE001
-    raise SystemExit("缺少 markdown 包：pip install markdown")
+    raise SystemExit("missing the markdown package: pip install markdown")
 
 import network_metrics as NM                                        # noqa: E402
 
@@ -37,14 +38,15 @@ EDGE_COLORS = {
     "C": "#a4802a", "S": "#28619f", "P": "#8b8474",
 }
 EDGE_NAMES = {
-    "G": "genetic 发生", "M": "morphological 形态", "B": "borrowing 借入",
-    "C": "conceptual 概念", "S": "semantic 语义", "P": "phonological 语音",
+    "G": "genetic", "M": "morphological", "B": "borrowing",
+    "C": "conceptual", "S": "semantic", "P": "phonological",
 }
 
 
 # ────────────────────────────────────────────── markdown → html
 def _tight_tables(md: str) -> str:
-    """渲染稿里的表格行之间夹了空行，python-markdown 的表扩展认不出来 —— 先合回去。"""
+    """Table rows in the rendered draft have blank lines between them, which
+    python-markdown's table extension does not recognise — put them back together."""
     lines = md.split("\n")
     out: list[str] = []
     for i, ln in enumerate(lines):
@@ -65,9 +67,10 @@ def _slug(text: str) -> str:
 
 
 def decorate(html: str) -> tuple[str, list[tuple[int, str, str]]]:
-    """给标题加锚点、把「§N 标题」拆成编号 + 正文、表格包一层滚动容器。
+    """Add anchors to headings, split "§N title" into number + body, and wrap
+    tables in a scrolling container.
 
-    返回 (html, toc)，toc = [(层级, id, 显示文字)]
+    Returns (html, toc), toc = [(level, id, display text)]
     """
     toc: list[tuple[int, str, str]] = []
     seq = [0]
@@ -90,7 +93,7 @@ def decorate(html: str) -> tuple[str, list[tuple[int, str, str]]]:
             hid = _slug(text) + str(seq[0])
             toc.append((3, hid, text))
             return f'<h3 id="{hid}">{inner}</h3>'
-        return m.group(0)                       # h4：原样，不进口录
+        return m.group(0)                       # h4: left as is, not added to the TOC
 
     html = re.sub(r"<(h[234])[^>]*>(.*?)</\1>", one, html, flags=re.S)
     html = html.replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
@@ -98,10 +101,12 @@ def decorate(html: str) -> tuple[str, list[tuple[int, str, str]]]:
 
 
 def _split_paragraphs(text: str, soft: int = 380, max_sent: int = 3) -> list[str]:
-    """把一长段摘要切成可读的小段。
+    """Break a long abstract into readable paragraphs.
 
-    规则：按句末（. ? ! 后跟空格）切句，攒够 soft 个字或 max_sent 句就换段；
-    分号不切（一串并列还是同一口气）。切不动就原样返回，绝不吞字。
+    Rule: split at sentence ends (. ? ! followed by a space); start a new
+    paragraph once `soft` characters or `max_sent` sentences have accumulated;
+    semicolons do not split (a run of coordinated clauses is still one breath).
+    If it cannot be split, return the text unchanged — never drop a character.
     """
     text = re.sub(r"\s+", " ", text).strip()
     if not text:
@@ -120,7 +125,7 @@ def _split_paragraphs(text: str, soft: int = 380, max_sent: int = 3) -> list[str
             paras.append(buf)
             buf, cnt = "", 0
     if buf:
-        if paras and len(buf) < 120:          # 尾巴太短就并回上一段，避免孤零零一句
+        if paras and len(buf) < 120:          # tail too short: merge it back into the previous paragraph
             paras[-1] = paras[-1] + " " + buf
         else:
             paras.append(buf)
@@ -128,7 +133,7 @@ def _split_paragraphs(text: str, soft: int = 380, max_sent: int = 3) -> list[str
 
 
 def split_abstract(md: str) -> tuple[str, str]:
-    """摘要单独拿出来放到页头（正文里就不再重复）。"""
+    """Pull the abstract out to the page head (the body then no longer repeats it)."""
     m = re.search(r"^>\s*\*\*Abstract\.\*\*\s*(.+?)(?=\n\n##)", md, flags=re.S | re.M)
     if not m:
         return "", md
@@ -136,12 +141,13 @@ def split_abstract(md: str) -> tuple[str, str]:
     rest = md[: m.start()] + md[m.end():]
     return body, rest
 
-# ────────────────────────────────────────────── 图（分层布局）
+# ────────────────────────────────────────────── figure (layered layout)
 def graph_svg(nodes: list[dict], edges: list[dict]) -> str:
-    """按 network_metrics 的长路分层从左往右排；粗版，不做力导向、不做交互。"""
+    """Lay nodes out left to right by network_metrics' longest-path level; rough
+    cut, no force layout, no interaction."""
     ids = [n["id"] for n in nodes]
     if not ids:
-        return "<p>（没有节点）</p>"
+        return "<p>(no nodes)</p>"
     try:
         levels = NM.compute(nodes, edges)["levels"]
     except Exception:                                              # noqa: BLE001
@@ -153,7 +159,8 @@ def graph_svg(nodes: list[dict], edges: list[dict]) -> str:
         by_level.setdefault(levels.get(n["id"], 0), []).append(n["id"])
     pos: dict[str, tuple[float, float]] = {}
 
-    # 蛇形折行：一根很长的链直着排会变成 3000×400 的细带子，折成几行才看得清
+    # snake folding: one long chain laid out straight becomes a 3000×400 ribbon;
+    # folded over several rows it is readable
     SNAKE = 4
     band_rows: dict[int, int] = {}
     for lv, group in by_level.items():
@@ -167,7 +174,7 @@ def graph_svg(nodes: list[dict], edges: list[dict]) -> str:
     max_col = min(SNAKE, max(by_level) + 1) - 1
     for lv, group in by_level.items():
         b, k = lv // SNAKE, lv % SNAKE
-        col = k if b % 2 == 0 else SNAKE - 1 - k          # 偶数行左→右，奇数行右→左
+        col = k if b % 2 == 0 else SNAKE - 1 - k          # even rows left→right, odd rows right→left
         for i, nid in enumerate(group):
             pos[nid] = (46 + col * COL_GAP, band_y[b] + i * ROW_GAP)
 
@@ -192,7 +199,7 @@ def graph_svg(nodes: list[dict], edges: list[dict]) -> str:
             f'<path d="M0,0 L10,5 L0,10 z" fill="{c}"/></marker>')
     out.append("</defs>")
 
-    # 边先画，节点压在上面
+    # edges first, nodes drawn on top
     for e in edges:
         s, t = e.get("source"), e.get("target")
         if s not in pos or t not in pos:
@@ -201,7 +208,7 @@ def graph_svg(nodes: list[dict], edges: list[dict]) -> str:
         x2, y2 = pos[t][0], pos[t][1] + BOX_H / 2
         ty = e.get("type", "G")
         col = EDGE_COLORS.get(ty, "#8b8474")
-        if x2 <= x1:                       # 回头边：走下方绕一圈
+        if x2 <= x1:                       # back edge: loop round below
             dy = max(y1, y2) + 58
             d = f"M{x1},{y1} C{x1 + 70},{dy} {x2 - 70},{dy} {x2},{y2}"
         else:
@@ -212,7 +219,7 @@ def graph_svg(nodes: list[dict], edges: list[dict]) -> str:
             f'<path d="{d}" fill="none" stroke="{col}" stroke-width="1.6" stroke-opacity=".75" '
             f'marker-end="url(#arw{ty})"><title>{H.escape(tip)}</title></path>')
 
-    # 节点
+    # nodes
     for n in nodes:
         nid = n["id"]
         if nid not in pos:
@@ -237,15 +244,15 @@ def graph_svg(nodes: list[dict], edges: list[dict]) -> str:
         f'<span><i style="background:{EDGE_COLORS.get(t, "#8b8474")}"></i>'
         f'{H.escape(EDGE_NAMES.get(t, t))}</span>' for t in used)
     return (
-        '<div class="figure"><div class="cap">Figure 1 · 形式网络（'
-        f'{len(nodes)} 节点 / {len(edges)} 边，按最长路分层；把鼠标停在线上看这条边的机制）</div>'
+        '<div class="figure"><div class="cap">Figure 1 · formal network ('
+        f'{len(nodes)} nodes / {len(edges)} edges, layered by longest path; hover an edge to see its mechanism)</div>'
         + '<div class="figscroll">' + "".join(out) + "</div>"
-        + '<div class="swipe">← 图比屏幕宽，可左右滑动 →</div>'
+        + '<div class="swipe">← the figure is wider than the screen: swipe sideways →</div>'
         + f'<div class="legend">{legend}</div></div>')
 
 
 def insert_figure(html: str, fig: str) -> str:
-    """把图插在「§11.4 Graph」那节里，并把原来的 ASCII 图折起来。"""
+    """Insert the figure into the "§11.4 Graph" section and fold the original ASCII diagram away."""
     idx = html.find("§11.4")
     if idx < 0:
         return html
@@ -255,12 +262,12 @@ def insert_figure(html: str, fig: str) -> str:
     p1 = html.find("</pre>", p0) + len("</pre>")
     ascii_block = html[p0:p1]
     detail = ('<details><summary style="cursor:pointer;font-family:system-ui;font-size:12.5px;'
-              'color:#7d766a;margin:6px 0 18px">▸ 看管线算出来的原始 ASCII 图（无模型参与）</summary>'
+              'color:#7d766a;margin:6px 0 18px">▸ show the raw ASCII diagram computed by the pipeline (no model involved)</summary>'
               + ascii_block + "</details>")
     return html[:p0] + fig + detail + html[p1:]
 
 
-# ────────────────────────────────────────────── 页面
+# ────────────────────────────────────────────── page
 TPL = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -273,12 +280,12 @@ TPL = """<!DOCTYPE html>
 <body>
 <div class="wrap">
 <nav class="toc" id="toc">
-<h2 id="tocToggle">目录 · Contents</h2>
+<h2 id="tocToggle">Contents</h2>
 {toc}
 </nav>
 <article>
 <div class="lead">
-  <div class="eyebrow">VerbSphere · Atlas · 论文版</div>
+  <div class="eyebrow">VerbSphere · Atlas · paper</div>
   <h1><span class="w">{word}</span> — a reconstruction</h1>
   <div class="meta">{meta}</div>
 </div>
@@ -310,24 +317,25 @@ def build(batch: Path, md_path: Path | None, out: Path, tag: str = "") -> Path:
     if tag:
         jf = batch / f"{tag}_batch.json"
         if not jf.exists():
-            raise SystemExit(f"找不到指定批次 {jf}")
+            raise SystemExit(f"batch not found: {jf}")
     else:
         jf = batch / f"{batch.name.replace('batch_', '')}_batch.json"
         cands = sorted(batch.glob("*_batch.json"))
         if jf not in cands:
             if len(cands) != 1:
-                raise SystemExit(f"{batch} 里找不到唯一的 *_batch.json：{[c.name for c in cands]}")
+                raise SystemExit(f"no unique *_batch.json in {batch}: {[c.name for c in cands]}")
             jf = cands[0]
     data = json.loads(jf.read_text(encoding="utf-8"))
     tag = jf.name[: -len("_batch.json")]
     if md_path is None:
         md_path = batch / f"{tag}_batch_rendered.md"
     if not md_path.exists():
-        raise SystemExit(f"缺少渲染稿 {md_path}")
+        raise SystemExit(f"rendered draft missing: {md_path}")
 
     raw_md = md_path.read_text(encoding="utf-8")
     abstract, body_md = split_abstract(raw_md)
-    # 渲染稿开头自带一行 H1 标题，页头已经排过版了 → 去掉，别重复
+    # the rendered draft opens with an H1 title; the page head already typesets
+    # one, so drop it rather than repeat it
     body_md = re.sub(r"\A\s*#\s+.*?\n", "", body_md, count=1)
 
     content, toc = decorate(md_to_html(body_md))
@@ -341,28 +349,28 @@ def build(batch: Path, md_path: Path | None, out: Path, tag: str = "") -> Path:
 
     meta = data.get("$meta") or {}
     meta_items = [
-        ("词", f'{meta.get("word", tag)} · {meta.get("pos", "")}'),
+        ("word", f'{meta.get("word", tag)} · {meta.get("pos", "")}'),
         ("schema", meta.get("schema_version", "?")),
         ("prompt", meta.get("prompt_version", "?")),
-        ("生成于", (meta.get("generated_at") or "")[:19].replace("T", " ")),
-        ("规模", f'{len(nodes)} 节点 · {len(edges)} 边 · '
-                 f'{len(data.get("hypotheses") or [])} 假设 · '
-                 f'{len(data.get("rejected_hypotheses") or [])} 被否'),
+        ("generated", (meta.get("generated_at") or "")[:19].replace("T", " ")),
+        ("size", f'{len(nodes)} nodes · {len(edges)} edges · '
+                 f'{len(data.get("hypotheses") or [])} hypotheses · '
+                 f'{len(data.get("rejected_hypotheses") or [])} rejected'),
     ]
     meta_html = "".join(f"<span>{k} <b>{H.escape(str(v))}</b></span>" for k, v in meta_items)
 
     abs_html = ""
     if abstract:
         paras = _split_paragraphs(abstract)
-        abs_html = ('<div class="abstract"><div class="cap">Abstract · 摘要</div>'
+        abs_html = ('<div class="abstract"><div class="cap">Abstract</div>'
                     + "".join(f"<p>{H.escape(p)}</p>" for p in paras) + "</div>")
 
     page = TPL.format(
         title=f"{meta.get('word', tag)} — VerbSphere reconstruction",
         style=STYLE, toc=toc_html, word=H.escape(meta.get("word", tag)),
         meta=meta_html, abstract=abs_html, content=content,
-        foot=(f"批次 <code>{tag}</code> · 由 <code>src/display/paper.py</code> 生成 · "
-              f"展示层初版（第 2 步粗版）· 置信度评分留待评估层"),
+        foot=(f"batch <code>{tag}</code> · generated by <code>src/display/paper.py</code> · "
+              f"display layer, first version (step 2 rough cut) · confidence scoring left to the evaluation layer"),
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
@@ -372,7 +380,7 @@ def build(batch: Path, md_path: Path | None, out: Path, tag: str = "") -> Path:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--batch", default=str(PROJ / "spec/smoke/batch_noleak_flash"))
-    ap.add_argument("--tag", default="", help="批次名；目录里有多棵树时必须给")
+    ap.add_argument("--tag", default="", help="batch name; required when the directory holds more than one tree")
     ap.add_argument("--md", default="")
     ap.add_argument("--out", default="")
     a = ap.parse_args(argv[1:])

@@ -44,7 +44,7 @@ Before writing a single sentence, diagnose THIS WORD's story-worthiness. The wor
 
 ### ⚠️ You Do NOT Do Homograph Splitting
 
-The index/generator layer already split homographs into distinct `word_id`s (`bank_1` = 河岸, `bank_2` = 银行). You receive ONE already-split word with a `{{WORD_ID}}` and an optional `{{DISAMBIGUATION}}`. Your job:
+The index/generator layer already split homographs into distinct `word_id`s (`bank_1` = river bank, `bank_2` = financial institution). You receive ONE already-split word with a `{{WORD_ID}}` and an optional `{{DISAMBIGUATION}}`. Your job:
 
 - If `{{DISAMBIGUATION}}` is non-empty (a homograph case), copy it verbatim into `disambiguation`, and write the story for ONLY this sense.
 - If `{{DISAMBIGUATION}}` is empty, set `disambiguation: null`.
@@ -450,7 +450,7 @@ The `{{OUTPUT_TYPE}}` variable selects which of the two templates you output. De
     "register": "common",
     "plural_form": "spirits",
     "senses": [
-      { "gloss": "the mental or moral character or morale", "layer": "modern", "frequency": "high", "number": "both", "note": "现代最高频义。", "examples": ["team spirit", "school spirit"] }
+      { "gloss": "the mental or moral character or morale", "layer": "modern", "frequency": "high", "number": "both", "note": "the most frequent modern sense.", "examples": ["team spirit", "school spirit"] }
     ]
   },
 
@@ -491,7 +491,7 @@ The `{{OUTPUT_TYPE}}` variable selects which of the two templates you output. De
       { "node_id": "lat-spiritus", "language": "Latin", "lang_code": "lat", "time_period": "~ 1st century CE", "word_form": "spiritus", "meaning": "breath, wind, soul", "derivation_type": "DERIVED", "source_confidence": "ATTESTED", "first_attested": "~ 1st century CE" }
     ],
     "sound_changes": [
-      { "from_node": "fro-espirit", "to_node": "enm-spirit", "from_form": "espirit", "to_form": "spirit", "rule": "古法语词首 e- 脱落。", "linguistic_term": "Apheresis" }
+      { "from_node": "fro-espirit", "to_node": "enm-spirit", "from_form": "espirit", "to_form": "spirit", "rule": "loss of initial e- in Old French.", "linguistic_term": "Apheresis" }
     ],
     "all_cognates": [
       { "language": "French", "lang_code": "fr", "word": "esprit", "meaning": "spirit, wit", "relationship_type": "COGNATE", "shared_root": "Latin spiritus" }
