@@ -23,9 +23,10 @@ change it; silent edits are not allowed.
 """
 
 # ── four tiers (order = strength, 0 = no evidence)──────────────
-# tier labels stay in the project's working language: they appear in saved reports
+# tier labels are kept as they are published in old reports
+# (unknown / weak / fair / solid)
 TIERS = ["未知", "弱", "较稳", "稳"]
-LEVEL = {name: i for i, name in enumerate(TIERS)}      # 未知0 弱1 较稳2 稳3
+LEVEL = {name: i for i, name in enumerate(TIERS)}      # unknown 0, weak 1, fair 2, solid 3
 
 # ── evidence type → strength (0–3, mapping onto the four tiers above)──
 #
@@ -73,16 +74,18 @@ CORROBORATION_BONUS = 1
 CONTRADICTION_PENALTY = 1
 
 # ── notes that must be carried verbatim in the output ────────
-# these two notes stay in the project's working language: they are embedded
-# verbatim into saved reports
+# these two notes are carried verbatim into saved reports (human-facing text,
+# never sent to a model)
 WEIGHT_NOTE = (
-    "档位由代码按固定的证据类型权重表折算，不取 LLM 自评；"
-    "权重本身是判断，不是测量——它是人对“哪类证据更硬”的判断，"
-    "可质疑、可回溯，但不是客观测量值。"
+    "Tiers are folded by code from a fixed table of evidence-type weights; the model's own "
+    "self-rating is not used. The weights themselves are a judgement, not a measurement - "
+    "a human call about which kind of evidence is harder, arguable and traceable, but not an "
+    "objective quantity."
 )
 
 OPEN_PROBLEM_NOTE = (
-    "“音变是否符合规律 / 比较法是否成立”这一层，目前仍由人或模型判断，"
-    "尚未找到自动可检验的办法（2026-09-18 开放问题）。本层只把它的"
-    "结论记成证据类型与引文，不假装解决了它。"
+    "Whether a sound change is regular, and whether the comparative method holds, is still "
+    "judged by a human or a model: no automatically checkable procedure has been found for it "
+    "(open problem, 2026-09-18). This layer only records its conclusion as evidence types plus "
+    "quotations, and does not pretend to have solved it."
 )
