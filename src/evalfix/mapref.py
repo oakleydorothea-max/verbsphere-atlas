@@ -1,28 +1,32 @@
 #!/usr/bin/env python3
-"""evalfix/mapref.py — 「§编号 ↔ 字段路径」对照表 + 同一事实多处出现的机械索引。
+"""evalfix/mapref.py — "§number ↔ field path" table + a mechanical index of one fact appearing in several places.
 
-为什么需要（2026-11-05 项目负责人 拍板做第 5 步的三条）：
-评委读的是**渲染稿**（§1 … §14），改稿清单吃的是**字段路径**（`reconstruction.root.prose`）。
-中间没有桥，汇总那一步就只能靠字段名去猜评委说的是哪一段 —— cleave 那轮的实际故障：
-评委 argon 明确说「§2 和 §3 声称日耳曼语之外没有任何可靠同源词，这说法不成立」，
-汇总改了 `rejected_hypotheses[1].reason_rejected`（因为评委引用了那里的原句），
-而同一句话在 `reconstruction.root.prose` 里**原样还在**。
+Why this is needed (the three items the project owner signed off for step 5, 2026-11-05):
+judges read the **rendered article** (§1 … §14), while the fix list consumes **field paths**
+(`reconstruction.root.prose`). With no bridge in between, the merge step can only guess from field
+names which paragraph a judge meant — the actual failure in the cleave round: judge argon said outright
+"§2 and §3 claim there are no reliable cognates outside Germanic, and that does not hold", merge fixed
+`rejected_hypotheses[1].reason_rejected` (because the judge quoted the sentence from there), while the
+same sentence was **still there verbatim** in `reconstruction.root.prose`.
 
-本模块提供三件纯函数（零 API、零副作用）：
-    section_map(entry)       §1…§14 → 字段路径（与 smoke_v03.render_md 一一对应）
-    quote_hits(reports, entry)  评委引的原句 → 机械匹配到哪些字段
-    dup_sentences(entry)     同一句话重复出现在多个字段
-    expand_duplicates(...)   把「同一条事实的另一处」自动补成改稿条目
+This module provides pure functions (no API, no side effects):
+    section_map(entry)       §1…§14 → field paths (one-to-one with smoke_v03.render_md)
+    quote_hits(reports, entry)  sentences quoted by judges → which fields they mechanically match
+    dup_sentences(entry)     the same sentence repeated across several fields
+    expand_duplicates(...)   turn "another occurrence of the same fact" into fix items automatically
 
-⚠️ 与渲染器的对齐：`section_map` 里每个 `sec` 必须能在渲染稿里找到同名标题。
-   `scratch/test_mapref.py` 用真实批量产物反向核对，漂移会当场报错。
+⚠️ Alignment with the renderer: every `sec` in `section_map` must have a matching heading in the
+rendered article. `scratch/test_mapref.py` cross-checks against real batch artifacts and errors out
+on drift.
+
+Note: prompt text sent to the judge/fixer models is kept verbatim in Chinese; the parsing around it depends on Chinese punctuation.
 """
 import re
 
 
 
-# ---------------------------------------------------------------- 路径工具
-# 与 run.py 里的实现同源，这里复制一份以免循环 import（只有 5 行）。
+# ---------------------------------------------------------------- path helpers
+# Same implementation as in run.py, copied here to avoid a circular import (5 lines only).
 def _tokens(path):
     return re.findall(r"[^.\[\]]+|\[\d+\]", path)
 
@@ -50,7 +54,7 @@ def leaf_paths(obj, prefix=""):
 
 
 def _norm(s):
-    """把空白压平，供「同一句」比对用。保留大小写（比较时再忽略）。"""
+    """Flatten whitespace for "same sentence" comparison. Keeps case (ignored when comparing)."""
     return re.sub(r"\s+", " ", s or "").strip()
 
 
@@ -59,18 +63,18 @@ def _short(s, n=90):
     return s if len(s) <= n else s[:n] + "…"
 
 
-# ---------------------------------------------------------------- 1. 章节表
+# ---------------------------------------------------------------- 1. section table
 def section_map(entry):
-    """返回 [{"sec","title","paths","note"}] —— 渲染稿的章节 ↔ 字段路径。
+    """Return [{"sec","title","paths","note"}] — sections of the rendered article ↔ field paths.
 
-    `sec` 是渲染稿里 `## <sec>` 的那一段（如 "§3"），`paths` 按出现顺序排。
+    `sec` is the `## <sec>` block in the rendered article (e.g. "§3"); `paths` keeps appearance order.
     """
     out = []
     all_leaves = leaf_paths(entry)
 
     def add(sec, title, paths, note=""):
-        """容器路径（如 `object_of_reconstruction.functions`、`network.edge_types_used`）
-        自动展开成真实叶子路径 —— 汇总那一步只能填叶子，填容器会被丢弃。"""
+        """Container paths (e.g. `object_of_reconstruction.functions`, `network.edge_types_used`)
+        are expanded into real leaf paths — merge can only fill leaves; containers get dropped."""
         real = []
         for p in paths:
             if not p:
@@ -177,7 +181,7 @@ def section_map(entry):
 
 
 def render_map_block(entry):
-    """把 section_map 排成给模型看的一段纯文本。太长的 paths 折叠成 `network.nodes[*].definition`。"""
+    """Render section_map into plain text for the model. Long paths collapse to `network.nodes[*].definition`."""
     lines = []
     for row in section_map(entry):
         paths = row["paths"]
@@ -192,19 +196,20 @@ def render_map_block(entry):
     return "\n".join(lines)
 
 
-# ---------------------------------------------------------------- 2. 评委引的原句
+# ---------------------------------------------------------------- 2. sentences quoted by judges
 _QUOTE_PAT = re.compile(
     r"[\"“]([^\"”]{25,400})[\"”]"          # "..." / “...”
-    r"|「([^「」]{25,400})」"                # 中文引号（评委大量用这个，2026-11-05 实测）
+    r"|「([^「」]{25,400})」"                # CJK quotes (judges use these heavily; measured 2026-11-05)
     r"|`([^`]{25,400})`"                   # `...`
 )
 
 
 def quote_hits(reports, entry, max_quotes=40):
-    """从评委报告里抽出被引用的原句，机械匹配到字段路径。
+    """Pull the quoted sentences out of judge reports and mechanically match them to field paths.
 
-    返回 [{"judge","quote","paths"}]，只保留**在材料里真的找得到**的引用
-    （评委自己转述/改写的句子搜不到，就不列 —— 宁可少给，不给假线索）。
+    Returns [{"judge","quote","paths"}], keeping only quotes that **really are found in the material**
+    (sentences the judge paraphrased/rewrote are not found and stay unlisted — better too few than a
+    false lead).
     """
     leaves = leaf_paths(entry)
     hay = {p: _norm(getv(entry, p)).lower() for p in leaves}
@@ -219,7 +224,7 @@ def quote_hits(reports, entry, max_quotes=40):
             key = q.lower()
             if key in seen:
                 continue
-            # 逐字段找（也接受引文被截断：取前 60 字做子串探测）
+            # search field by field (also allow a truncated quote: first 60 chars as substring probe)
             probes = [key]
             if len(key) > 60:
                 probes.append(key[:60])
@@ -244,18 +249,19 @@ def render_hits_block(hits):
     return "\n".join(lines)
 
 
-# ------------------------------------------------- 2b. 评委自己写下的「§编号 / 实体号」
-# 实测（2026-11-05，cleave_2 那轮的真实漏改）：评委 argon 写
-#     「Middle Dutch cleven descends from …（§11.3 E6，同见 §12）」
-# 汇总只改了 E6（`network.edges[5].mechanism`），而 §12（`collateral_family.prose`）
-# 里那句 a-umlaut 归因**至今还错着**。评委已经把那两处都点出来了，我们却没用。
-# 这一段把「§编号」和「E6 / N4」这类实体号翻成字段路径 —— 纯机械，零推理。
+# ------------------------------------------------- 2b. the "§number / entity id" a judge wrote itself
+# Measured (2026-11-05, a real miss in the cleave_2 round): judge argon wrote
+#     "Middle Dutch cleven descends from …（§11.3 E6，同见 §12）"
+# merge only fixed E6 (`network.edges[5].mechanism`), while the a-umlaut attribution in §12
+# (`collateral_family.prose`) **is still wrong to this day**. The judge had already flagged both
+# spots and we did not use it. This section turns "§number" and entity ids like "E6 / N4" into field
+# paths — purely mechanical, zero inference.
 _REF_SEC = re.compile(r"§\s*([0-9]{1,2}(?:\.[0-9]{1,2})?[a-z]?)")
 _REF_ENT = re.compile(r"\b([EN])\s?([0-9]{1,3})\b")
 
 
 def _bullets(txt):
-    """把评委报告切成条目（它们基本都是 `- ` 开头的一行一条）。"""
+    """Split judge reports into bullets (they are basically one per `- ` line)."""
     out = []
     for raw in (txt or "").splitlines():
         s = raw.strip()
@@ -267,9 +273,9 @@ def _bullets(txt):
 
 
 def _paths_for_sec(rows, sec):
-    """`sec` 传进来是裸号（"11.3"），表里带 §（"§11.3"）。
-    §11 → §11.1/§11.3 都算；§3 → 只认 §3（不能顺带吃 §13a）；
-    §4 → 指 §4–8 那条链（只取各站的 prose，别把 form/gloss 也算成「可改文章」）。"""
+    """`sec` arrives as a bare number ("11.3"); the table has the § prefix ("§11.3").
+    §11 → counts as §11.1/§11.3; §3 → only §3 (must not swallow §13a as well);
+    §4 → means the §4–8 chain (take only each station's prose, do not count form/gloss as "editable prose")."""
     want = sec if sec.startswith("§") else "§" + sec
     bare = want[1:]
     hit = []
@@ -281,19 +287,19 @@ def _paths_for_sec(rows, sec):
         if s == want or s.startswith(want + " "):
             hit += row["paths"]
         elif re.fullmatch(r"§[0-9]+", want) and re.match(rf"§{bare}\.[0-9]", s):
-            hit += row["paths"]          # §11 这类大编号 → 含其下所有小节
+            hit += row["paths"]          # a top-level number like §11 → covers all its sub-sections
     return hit
 
 
-# 评委写「§4–8 第1步」/「§4–8 第3站」时，指的是链上第几个节点 —— 直接翻成 chain[i]
+# When a judge writes "§4–8 第1步" / "§4–8 第3站", it means the Nth node on the chain — map straight to chain[i]
 _REF_CHAIN_STEP = re.compile(r"§\s*4\s*[–\-]\s*8\s*第\s*([0-9]{1,2})\s*[步站]")
 
 
 def ref_hits(reports, entry, max_items=60):
-    """每条评委意见里写的 §编号 / E·N 实体号 → 涉案字段（机械展开，非模型判断）。
+    """§number / E·N entity ids written in each judge bullet → implicated fields (mechanical expansion, not a model call).
 
-    返回 [{"judge","bullet","secs","ents","paths"}]；只保留**涉案字段 ≥2 个**的条目 ——
-    只点一处的条目没有「另一处」问题，不必列（省 token，也少干扰）。
+    Returns [{"judge","bullet","secs","ents","paths"}], keeping only bullets with **≥2 implicated fields** —
+    a single-spot bullet has no "other occurrence" problem, so it is left out (saves tokens, less noise).
     """
     rows = section_map(entry)
     net = entry.get("network") or {}
@@ -322,8 +328,9 @@ def ref_hits(reports, entry, max_items=60):
                 if kind == "N" and 0 <= i < n_nodes:
                     paths_ent += [f"network.nodes[{i}].definition",
                                   f"network.nodes[{i}].label"]
-            # 「§11.3 E6」里的 §11.3 指代**全部**边，直接展开会变成几十个字段的噪声。
-            # 有实体号时以实体号为准，宽编号只贡献「非 network.* 的那些节」（如 §12、§10）。
+            # "§11.3 E6": the §11.3 covers **all** edges, so expanding it directly would become
+            # dozens of fields of noise. With an entity id present, the entity id wins and the broad
+            # number only contributes "the sections that are not network.*" (e.g. §12, §10).
             if paths_ent:
                 paths = paths_ent + [p for p in paths_sec if not p.startswith("network.")]
             else:
@@ -345,7 +352,7 @@ def ref_hits(reports, entry, max_items=60):
 
 
 def _compact(paths, keep=5):
-    """把 `x.members[0]…[7]` 折成 `x.members[*]（8 项）`，让模型/人一眼看重点。"""
+    """Fold `x.members[0]…[7]` into `x.members[*]（8 项）` so model and human see the point at a glance."""
     groups, order, single = {}, [], []
     for p in paths:
         m = re.match(r"^(.*\[)[0-9]+\](.*)$", p)
@@ -376,7 +383,7 @@ def render_refs_block(refs):
     return "\n".join(lines)
 
 
-# ---------------------------------------------------------------- 3. 重复句
+# ---------------------------------------------------------------- 3. duplicate sentences
 _SENT_SPLIT = re.compile(r"(?<=[.!?])[\"')\]]?\s+(?=[A-Z“\"(])")
 
 
@@ -385,9 +392,9 @@ def _sentences(text):
 
 
 def dup_sentences(entry, min_words=12, max_items=30):
-    """同一句话（≥min_words 词）出现在 ≥2 个不同字段 → 一处错，两处留。
+    """One sentence (≥min_words words) appearing in ≥2 different fields → one error, two places left.
 
-    只比字符串完全相同的句子（不做模糊匹配）：宁可漏，不给汇总假线索。
+    Compares only byte-identical sentences (no fuzzy matching): better to miss one than to hand merge a false lead.
     """
     leaves = leaf_paths(entry)
     index = {}
@@ -416,30 +423,33 @@ def render_dups_block(dups):
                      for i, d in enumerate(dups, 1))
 
 
-# ---------------------------------------------------------------- 4. 自动补条目
+# ---------------------------------------------------------------- 4. auto-add entries
 _PROSE_TAIL = (".prose", ".mechanism", ".interpretation", ".definition", ".reason_rejected",
                ".statement", ".falsification", ".backbone_summary", ".gloss")
 
 
 def prose_paths(paths):
-    """只留「能装一句话」的字段。
+    """Keep only fields that can hold a sentence.
 
-    `collateral_family.members[0..7]` 这种是名单里的一个词，不会写着「a-umlaut 归因」；
-    把它们算进「同一事实的另一处」只会把名额撑爆（实测：§12 那组就这么被挤出前 8 名）。
+    Something like `collateral_family.members[0..7]` is one word in a list and will not read
+    "the a-umlaut attribution"; counting those as "another occurrence of the same fact" only blows the
+    quota wide open (measured: that is how the §12 group got pushed out of the top 8).
     """
     return [p for p in paths
             if p.endswith(_PROSE_TAIL) or p in ("abstract", "conclusion")]
 
 
 def expand_duplicates(items, entry, hits, dups, refs=None, max_per_item=3, max_added=8):
-    """把「同一条事实的另一处」补成额外改稿条目（确定性，不经模型）。
+    """Turn "another occurrence of the same fact" into extra fix items (deterministic, no model).
 
-    规则（宁少不多）：
-      ① 评委条目里自己写的 §编号 / E·N 号（refs）→ 那些字段补一条；
-         ← 这一条就是为了修 cleave_2 那个真实漏改（§11.3 E6 改了、§12 没改）
-      ② 评委引的原句若落在多个字段，且其中某个字段已在清单里 → 其余字段补一条；
-      ③ 清单里某字段的现有文字中含一条「跨字段重复句」→ 另一处补一条（仅当前者被点名改）。
-    返回 (items, derived)；derived 里每条带 `derived_from` 便于审计。
+    Rules (fewer rather than more):
+      1) §numbers / E·N ids the judge bullet itself names (refs) → add one item per such field;
+         ← this rule exists to fix that real miss in cleave_2 (§11.3 E6 was fixed, §12 was not)
+      2) the judge's quoted sentence lands in several fields and one of them is already in the list
+         → add one item for the others;
+      3) the current text of a field in the list contains a "cross-field duplicate sentence"
+         → add one item for the other occurrence (only when the first one was flagged for fixing).
+    Returns (items, derived); every entry in derived carries `derived_from` for auditing.
     """
     refs = refs or []
     have = {it["path"] for it in items}
@@ -453,8 +463,8 @@ def expand_duplicates(items, entry, hits, dups, refs=None, max_per_item=3, max_a
         for p in d["paths"]:
             by_path_dups.setdefault(p, []).append(d)
 
-    # 第一遍：把所有候选收集起来（不去重就取前 N 个 → 弱信号会把强信号挤掉，
-    # 实测就是这么漏掉 §12 的：前 8 个名额被 abstract / edges[0] 这些先占了）
+    # First pass: collect every candidate (taking the first N without dedup → weak signals would push
+    # strong ones out; that is exactly how §12 got missed: the first 8 slots went to abstract / edges[0])
     PRIO = {"ref_ent": 0, "ref": 1, "quote": 2, "dup": 3}
     cands = {}
     order = 0
@@ -464,27 +474,27 @@ def expand_duplicates(items, entry, hits, dups, refs=None, max_per_item=3, max_a
         else:
             cur = ""
         sibs = []
-        # ① 评委自己点出的涉案字段（最强信号：他们同时写两个 § 才说明「两处都提」）
-        #    只认「窄」的分组（≤8 个字段）：像「§10 与 §11.3 矛盾」这种一展开几十个字段的，
-        #    当线索给汇总看可以，拿来自动改就是乱枪打鸟。
+        # 1) fields the judge itself flagged (strongest signal: writing two § at once means "flagged both")
+        #    only "narrow" groups (≤8 fields) count: something like "§10 contradicts §11.3", which
+        #    expands to dozens of fields, is fine as a hint to merge but wild shooting for auto-fixing.
         for r in refs:
             sub = prose_paths(r["paths"])
             if it["path"] not in sub or len(sub) > 8:
                 continue
-            # 评委写「§11.3 E6，同见 §12」这种（点了具体实体号 + 另一章）= 最硬的证据：
-            # 他们是在说「这两处都这么写着」。反过来只写两个大章节的，信息弱得多。
+            # a judge writing "§11.3 E6，同见 §12" (specific entity id + another section) = hardest evidence:
+            # they are saying "both places read like this". Two bare section numbers, by contrast, is much weaker.
             kind = "ref_ent" if r["ents"] else "ref"
             for p in sub:
                 if p != it["path"]:
                     sibs.append((p, f"评委同时点了 {'、'.join(r['secs'] + r['ents'])}", kind))
-        # ② 引文机械命中多处
+        # 2) a quoted sentence mechanically hitting several fields
         for quote, paths in qmap.items():
             if it["path"] not in paths or quote.lower() not in cur:
                 continue
             for p in paths:
                 if p != it["path"]:
                     sibs.append((p, f"“{_short(quote, 160)}”", "quote"))
-        # ③ 跨字段重复句
+        # 3) cross-field duplicate sentences
         for d in by_path_dups.get(it["path"], []):
             for p in d["paths"]:
                 if p != it["path"]:
@@ -501,7 +511,7 @@ def expand_duplicates(items, entry, hits, dups, refs=None, max_per_item=3, max_a
                 cands[p] = cand
             taken += 1
 
-    # 第二遍：按信号强度取前 N 个（同强度按出现顺序）
+    # Second pass: take the top N by signal strength (same strength → appearance order)
     picked = sorted(cands.values(), key=lambda c: (c["prio"], c["order"]))[:max_added]
     picked.sort(key=lambda c: (c["prio"], c["order"]))
     for c in picked:

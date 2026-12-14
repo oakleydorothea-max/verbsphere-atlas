@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""network_metrics.py — 从 edge list 计算结构量，供 §11.4 / §11.5 渲染。
+"""network_metrics.py — compute structural quantities from an edge list, for §11.4 / §11.5 rendering.
 
-为什么有这个文件（2026-10-30）
-------------------------------
-prompt 从 v0.3 起就写着「图论指标由脚本从你的 edge list 算」，但**那个脚本从来没写**，
-渲染器也没有 §11.4 / §11.5 两节 → 模型被要求不许自己算，而下游也没人算，等于这两节
-被静默删掉。本文件就是那笔欠账：零 token、确定性、可复算。
+Why this file exists (2026-10-30)
+---------------------------------
+From v0.3 on the prompt said "graph metrics are computed by a script from your edge list", but **that script was never written**,
+and the renderer had no §11.4 / §11.5 sections either → the model was forbidden to compute them and nobody downstream did,
+so both sections were silently dropped. This file pays that debt: zero tokens, deterministic, recomputable.
 
-口径（写清楚，免得日后当成「差不多就行」）
-----------------------------------------
-- 图按**有向**读（source → target），但**中心性 / 割点按无向版计算**：
-  词源图里「谁把哪两个传统接上了」是无向问题；方向只用于最长路径与层级。
-  两套口径都打印，误差不会被藏着。
-- betweenness = Brandes（无向，未加权），归一化到 [0,1]（除以 (n-1)(n-2)/2）。
-- 割点 = Tarjan（无向）。
-- 最长路径 = 先用 DFS 找 back edge 破环得到 DAG，再按拓扑序求最长路径；
-  **破环数必须一起打印**——有环就说明这棵树里存在双向/循环关系，读者有权知道。
-- 路径条数 = 在**破环后的 DAG** 上做 DP 计数（上限 999，超过记 "999+"）。
+Conventions (stated plainly, so they are not treated as "close enough" later)
+---------------------------------------------------------------------------
+- The graph is read as **directed** (source → target), but **centrality / cut vertices are computed on the undirected version**:
+  in an etymology graph "which two traditions does this connect" is an undirected question; direction only serves longest paths and levels.
+  Both sets of numbers are printed, so the difference is never hidden.
+- betweenness = Brandes (undirected, unweighted), normalised to [0,1] (divided by (n-1)(n-2)/2).
+- cut vertices = Tarjan (undirected).
+- longest path = first break cycles by finding back edges with DFS to get a DAG, then longest path in topological order;
+  **the number of broken cycles must be printed too** — a cycle means the tree contains a two-way/looping relation and the reader deserves to know.
+- path count = DP counting on the **cycle-broken DAG** (capped at 999, above that reported as "999+").
 
-用法
-----
+Usage
+-----
     python3 src/network_metrics.py --selftest
     from network_metrics import compute, render_graph_block, render_metrics_block
 """
@@ -31,7 +31,7 @@ from collections import defaultdict, deque
 PATH_CAP = 999
 
 
-# ── 图构造 ────────────────────────────────────────────────
+# ── graph construction ────────────────────────────────────
 def _build(nodes, edges):
     ids = [n.get("id") for n in nodes if n.get("id")]
     index = {nid: i for i, nid in enumerate(ids)}
@@ -54,7 +54,7 @@ def _build(nodes, edges):
     return ids, index, adj_out, adj_in, undirected, skipped
 
 
-# ── 无向：割点（Tarjan） ───────────────────────────────────
+# ── undirected: cut vertices (Tarjan) ──────────────────────
 def _articulation_points(n, undirected):
     disc = [-1] * n
     low = [0] * n
@@ -95,9 +95,9 @@ def _articulation_points(n, undirected):
     return aps
 
 
-# ── 无向：连通块 / 删点后还剩什么 ──────────────────────────
+# ── undirected: components / what is left after deleting a node ──
 def _components(n, undirected, removed=frozenset()):
-    """返回无向图（去掉 removed 里的点）的连通块列表，每块是节点索引的 set。"""
+    """Return the component list of the undirected graph with the nodes in removed taken out; each component is a set of node indices."""
     seen = set(removed)
     comps = []
     for s in range(n):
@@ -118,12 +118,12 @@ def _components(n, undirected, removed=frozenset()):
 
 
 def _detach(n, undirected, victim):
-    """删掉 victim 后各连通块的大小（降序）——两侧对称，不偏袒「剩下的那一大块」。"""
+    """Sizes of the components after deleting victim (descending) — symmetric on both sides, the big remaining piece gets no favour."""
     comps = _components(n, undirected, removed={victim})
     return sorted((len(c) for c in comps), reverse=True)
 
 
-# ── 无向：betweenness（Brandes） ────────────────────────────
+# ── undirected: betweenness (Brandes) ──────────────────────
 def _betweenness(n, undirected):
     bc = [0.0] * n
     for s in range(n):
@@ -152,14 +152,14 @@ def _betweenness(n, undirected):
             if w != s:
                 bc[w] += delta[w]
     for i in range(n):
-        bc[i] /= 2.0          # 无向图每条路径数两次
+        bc[i] /= 2.0          # every path is counted twice in an undirected graph
     norm = (n - 1) * (n - 2) / 2.0 if n > 2 else 1.0
     return [b / norm if norm else 0.0 for b in bc]
 
 
-# ── 有向：破环 → DAG → 最长路径 + 路径计数 ──────────────────
+# ── directed: break cycles → DAG → longest path + path count ──
 def _break_cycles(n, adj_out):
-    """DFS 找 back edge；返回 (dag_adj, back_edges)。顺序确定性：节点按 id 顺序、邻接按 target 排序。"""
+    """DFS for back edges; returns (dag_adj, back_edges). Deterministic order: nodes by id, adjacency sorted by target."""
     WHITE, GRAY, BLACK = 0, 1, 2
     color = [WHITE] * n
     back = []
@@ -249,7 +249,7 @@ def _count_paths(n, dag, src, dst):
     return cnt[dst]
 
 
-# ── 主计算 ────────────────────────────────────────────────
+# ── main computation ──────────────────────────────────────
 def compute(nodes, edges):
     ids, index, adj_out, adj_in, undirected, skipped = _build(nodes, edges)
     n = len(ids)
@@ -292,7 +292,7 @@ def compute(nodes, edges):
 
 
 def _levels(n, index, ids, dag):
-    """按「从源到该节点的最长路」分层，供 ASCII 图排序。"""
+    """Layer by the longest path from a source to each node, for ASCII graph ordering."""
     indeg = [0] * n
     for u in dag:
         for j, _ in dag[u]:
@@ -310,20 +310,20 @@ def _levels(n, index, ids, dag):
     return {ids[i]: lvl[i] for i in range(n)}
 
 
-# ── 渲染 ─────────────────────────────────────────────────
+# ── rendering ─────────────────────────────────────────────
 def _label_width(metrics, cap):
-    """按本文档实际标签长度决定显示宽度（上限 cap）——避免定点 34/24 硬切。"""
+    """Pick the display width from the actual label lengths in this document (capped at cap) — no hard-coded 34/24 cut."""
     lens = [len((v or "").replace("\n", " ").strip()) for v in metrics["labels"].values()]
     return min(max(lens) if lens else cap, cap)
 
 
 def _cut(lab, w):
-    """截断只在超宽时发生，且退到词边界——不再切出 `derivationa…` 这种词。"""
+    """Truncate only when too wide, and back off to a word boundary — no more `derivationa…` mid-word cuts."""
     if len(lab) <= w:
         return lab
     cut = lab[: w - 1]
     sp = cut.rfind(" ")
-    if sp >= max(6, (w - 1) // 2):      # 词边界太靠前就算了，别把整句砍成两三个字
+    if sp >= max(6, (w - 1) // 2):      # word boundary too far back — skip it, do not chop the phrase to two or three letters
         cut = cut[:sp]
     return cut.rstrip(" ,;/(:—-'") + "…"
 
@@ -334,7 +334,7 @@ def _short(metrics, nid, width=None):
 
 
 def _brief(metrics, nid, width=None):
-    """行内引用用：去掉括号里的补充说明，免得出 `Latin actu- (noun stem of actus)` 套括号。"""
+    """For inline references: drop the parenthetical gloss, so `Latin actu- (noun stem of actus)` does not nest brackets."""
     lab = (metrics["labels"].get(nid) or "").replace("\n", " ").strip()
     if " (" in lab:
         head = lab.split(" (")[0]
@@ -457,7 +457,7 @@ def render_metrics_block(nodes, edges):
     return "\n".join(L)
 
 
-# ── 自测 ─────────────────────────────────────────────────
+# ── selftest ──────────────────────────────────────────────
 def _selftest():
     nodes = [{"id": f"N{i}", "label": f"node {i}", "type": "t", "definition": "d"} for i in range(1, 6)]
     # N1→N2→N3→N5, N2→N4→N5 ; N5→N2 back edge (cycle)
@@ -477,11 +477,11 @@ def _selftest():
     assert m["longest_path"]["path_count_capped"] == 2, m["longest_path"]
     assert [e for e in m["cyclic_back_edges"]] == ["E6"], m["cyclic_back_edges"]
     assert m["betweenness"][0]["id"] == "N2", m["betweenness"]
-    # 孤立点 / 悬空边
+    # isolated node / dangling edge
     m2 = compute(nodes, [{"id": "E1", "source": "N1", "target": "N9", "type": "G"}])
     assert len(m2["skipped_edges"]) == 1, m2["skipped_edges"]
     assert m2["longest_path"]["edge_count"] == 0
-    # 空网络不得崩
+    # empty network must not crash
     m3 = compute([], [])
     assert m3["node_count"] == 0
     assert "empty" in render_graph_block([], []).lower()
@@ -489,11 +489,11 @@ def _selftest():
     assert "§11.4" in block and "▲" in block
     metrics = render_metrics_block(nodes, edges)
     assert "§11.5" in metrics and "Cut vertices" in metrics
-    # 2026-11-01 修 1：删点后「切下去什么」是真算的，不是形容词
+    # 2026-11-01 fix 1: "what gets cut off" after deleting a node is really computed, not an adjective
     assert m["components"] == 1, m["components"]
     assert m["detach"] == {"N2": [3, 1]}, m["detach"]
     assert "Terminal-branch nodes" in metrics and "N2." in metrics, metrics
-    assert "Load-bearing" not in metrics, metrics                    # 玩具图里 N2 只掉叶子
+    assert "Load-bearing" not in metrics, metrics                    # in the toy graph N2 only drops leaves
 
     def _mk(i):
         return {"id": f"B{i}", "label": f"label {i}", "type": "t"}
@@ -505,19 +505,19 @@ def _selftest():
           {"id": "BE5", "source": "B5", "target": "B6", "type": "S"}]
     mb = compute(bn, be)
     assert mb["detach"]["B2"] == [3, 2], mb["detach"]
-    assert "Load-bearing" in render_metrics_block(bn, be)            # 两侧都 ≥2 才算承重
-    assert "single point of failure" not in metrics          # 这句过头话已删
-    # 2026-11-01 修 1：截断退词边界，不切出半个词
+    assert "Load-bearing" in render_metrics_block(bn, be)            # load-bearing only when both sides are ≥2
+    assert "single point of failure" not in metrics          # that overreaching sentence has been deleted
+    # 2026-11-01 fix 1: truncation backs off to a word boundary, no half words
     long_nodes = nodes + [{"id": "N6", "label": "Latin actualis 'belonging to what is in act, "
                                                  "actual as opposed to potential'", "type": "t"}]
     lm = compute(long_nodes, edges)
     s = _short(lm, "N6", 40)
     assert len(s) <= 40 and s.endswith("…"), (len(s), s)
-    assert " " not in s[-3:] and not s[:-1].endswith("a"), s   # 不是砍在词中间
-    assert _short(lm, "N6", 200) == lm["labels"]["N6"]         # 够宽就不截
-    # 确定性：同一输入两次结果一致
+    assert " " not in s[-3:] and not s[:-1].endswith("a"), s   # not cut in the middle of a word
+    assert _short(lm, "N6", 200) == lm["labels"]["N6"]         # wide enough, no truncation
+    # determinism: same input gives the same result twice
     assert json.dumps(compute(nodes, edges), sort_keys=True) == json.dumps(m, sort_keys=True)
-    print("✅ network_metrics selftest: 24/24 通过")
+    print("✅ network_metrics selftest: 24/24 passed")
 
 
 if __name__ == "__main__":

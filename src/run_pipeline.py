@@ -1,53 +1,53 @@
 #!/usr/bin/env python3
-"""VerbSphere Atlas — 分批生成总脚本（batch pipeline orchestrator）v0.1
+"""VerbSphere Atlas — batch pipeline orchestrator v0.1
 
-这是管线里缺的那只「总脚本」。它把三个环节串起来：
+This is the "orchestrator" script that the pipeline was missing. It chains three stages:
 
-    闸门 (gate.py)  →  六步分批生成 (freeze + inject)  →  校验 + 渲染 (smoke_v03.py)
+    gate (gate.py)  →  six-step batch generation (freeze + inject)  →  validate + render (smoke_v03.py)
 
-规范依据
+Spec basis
 --------
-- `spec/STRUCTURE-CONTRACT-v0.3.md` §5「批次生成顺序（freeze + inject）」= 六步表
-- `spec/DIRECTION-v1.1.md` §9.5 = 闸门（同形异源）MVP
-- `notes/2026-09-25_pipeline-decisions.md` = 五步管线
-- 2026-09-28 项目负责人 拍板：先做生成层；**闸门保留**；评估层 / 根验证后置
+- `spec/STRUCTURE-CONTRACT-v0.3.md` §5 "batch generation order (freeze + inject)" = the six-step table
+- `spec/DIRECTION-v1.1.md` §9.5 = gate (same form, different origin) MVP
+- `notes/2026-09-25_pipeline-decisions.md` = the five-step pipeline
+- 2026-09-28 the project owner decided: build the generation layer first; **keep the gate**; eval layer / root verification deferred
 
-五步管线 ↔ 本脚本的映射（明确写出来，免得日后又说不清）
+Five-step pipeline ↔ mapping onto this script (spelled out, so it stays clear later)
 ------------------------------------------------------
-| 管线 | 本脚本里是什么 |
+| pipeline | what it is in this script |
 |---|---|
-| 0 探针 / 1 闸门 | `gate.py`（纯 LLM 最小版），产出每棵树一个 sense_id |
-| 2 盲追根 | 本脚本 **步1 + 步2**（网络 + root 假设，先网络后根，同一次分批链里完成）|
-| 3 根验证 | ⏸ 后置（09-28），本脚本不做 |
-| 4 跑全文 | 本脚本 步3–步6（语义轨迹 / 条件段 / 假设 / 结论+摘要）|
-| 5 评估层 | ⏸ 后置，本脚本不做 |
+| 0 probe / 1 gate | `gate.py` (minimal pure-LLM version), yields one sense_id per tree |
+| 2 blind root tracing | this script's **step1 + step2** (network + root hypothesis, network first then root, both in the same batch chain)|
+| 3 root verification | ⏸ deferred (09-28), this script does not do it |
+| 4 full run | this script's steps 3–6 (semantic trajectory / conditional section / hypotheses / conclusion+abstract)|
+| 5 eval layer | ⏸ deferred, this script does not do it |
 
-⚠️ 生成层零来源（铁律）：闸门只交出一条**共时** gloss 帮模型锁定是哪个 sense，
-**绝不交任何词源信息**；每棵树在各自上下文里盲追 root 假设。
+⚠️ zero-source generation layer (hard rule): the gate hands over only one **synchronic** gloss to help the model pin down which sense it is,
+**never any etymological information**; each tree blindly traces its root hypothesis in its own context.
 
-用法
+Usage
 ----
-    # 不发钱：只组装 prompt、查凭据、打印长度
+    # no money spent: only assemble the prompt, check credentials, print lengths
     python run_pipeline.py --words light --dry-run
-    # 只跑闸门（闸门同时负责判定词性，见下）
+    # run the gate only (the gate also determines part of speech, see below)
     python run_pipeline.py --words light,bank,cleave --gate-only
-    # 真正生成（花 项目负责人 的 DeepSeek key）
+    # real generation (spends the project owner's DeepSeek key)
     python run_pipeline.py --words actually --max-tokens 48000
-    # 断点续跑（已存在的步文件直接读回，不重复花钱）
+    # resume (existing step files are read straight back, no money spent twice)
     python run_pipeline.py --words actually --resume
 
-词性从哪来（2026-10-06 修正）
+Where part of speech comes from (2026-10-06 correction)
 ----
-    不由调用方预填。词性是**闸门的产物**：闸门枚举义项时顺带给出每个条目的词性，
-    生成层用该条目的词性。`--pos` / `--pos-map` 只是**显式覆盖**，留给人工实验用
-    （预填词性等于替测试做决定，会污染「跨词性同形异源」这类边界用例）。
+    Not pre-filled by the caller. Part of speech is **a product of the gate**: while enumerating senses the gate also gives the part of speech of each entry,
+    and the generation layer uses that entry's part of speech. `--pos` / `--pos-map` are only **explicit overrides**, left for manual experiments
+    (pre-filling part of speech amounts to deciding for the test, and would contaminate boundary cases like "same form, different origin across parts of speech").
 
-产物
+Outputs
 ----
-    spec/smoke/batch/<word>[_<sense>]_batch.json          合并且通过校验的完整 JSON
-    spec/smoke/batch/<word>[_<sense>]_batch_rendered.md   渲染出的可读文章
-    spec/smoke/batch/steps/<word>[_<sense>]_step<k>.json  每一步的冻结快照
-    spec/smoke/batch/run_report_<ts>.json                 每次调用的 token / 耗时 / 漂移记录
+    spec/smoke/batch/<word>[_<sense>]_batch.json          merged, validated full JSON
+    spec/smoke/batch/<word>[_<sense>]_batch_rendered.md   rendered readable article
+    spec/smoke/batch/steps/<word>[_<sense>]_step<k>.json  frozen snapshot of each step
+    spec/smoke/batch/run_report_<ts>.json                 token / elapsed / drift record for each call
 """
 import argparse
 import json
@@ -70,9 +70,9 @@ sys.path.insert(0, str(GENERATOR_DIR))
 sys.path.insert(0, str(SRC_DIR))
 import gate as gate_mod  # noqa: E402
 import smoke_v03 as sm  # noqa: E402
-from repair import bridge as bridge_mod  # noqa: E402  接骨（2026-11-14 进流水线）
+from repair import bridge as bridge_mod  # noqa: E402  bridge repair (into the pipeline 2026-11-14)
 
-# --------------------------------------------------------------- 六步表（contract §5）
+# --------------------------------------------------------------- six-step table (contract §5)
 STEPS = [
     {
         "k": 1,
@@ -178,8 +178,8 @@ trace the root yourself.
 
 """
 
-# 词性不由调用方预填（2026-10-06 项目负责人 指出）：闸门负责判定每个条目的词性。
-# 这两个只是「显式覆盖」，默认留空 = 让闸门说话。
+# Part of speech is not pre-filled by the caller (pointed out by the project owner 2026-10-06): the gate determines the part of speech of each entry.
+# These two are only "explicit overrides"; empty by default = let the gate speak.
 POS_DEFAULT: dict = {}
 
 
@@ -228,7 +228,7 @@ def build_user(word: str, pos: str, step: dict, frozen: dict):
 
 
 def detect_drift(frozen: dict, resp: dict) -> list:
-    """漂移检测：模型在后续步里重述并改动了冻结字段吗？（合同 §6 想要的那个漂移率）"""
+    """Drift detection: did the model restate and change frozen fields in a later step? (the drift rate contract §6 wants)"""
     drift = []
     for k, v in frozen.items():
         if k in resp and resp[k] != v:
@@ -238,9 +238,9 @@ def detect_drift(frozen: dict, resp: dict) -> list:
 
 def save_trace(tag: str, step: dict, attempt: int, system: str, user: str,
                content: str, usage: dict, meta: dict, elapsed: float) -> None:
-    """把「实际发出去的 prompt + 模型原始回答」落盘，供全流程可视化逐站展示。
+    """Write "the prompt actually sent + the model's raw answer" to disk, for the full-pipeline visualisation to show station by station.
 
-    只新增文件，不改任何既有产物；写失败也不许影响生成（try 包住）。
+    Only adds files, never modifies any existing artifact; a write failure must not affect generation either (wrapped in try).
     """
     try:
         trace_dir = BATCH_DIR / "trace"
@@ -264,37 +264,37 @@ def save_trace(tag: str, step: dict, attempt: int, system: str, user: str,
             "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
         out = trace_dir / f"{tag}_step{step['k']}.json"
-        if out.exists():   # 重试过就留档，别覆盖掉上一次的回答
+        if out.exists():   # if it was retried, keep the record, don't overwrite the previous answer
             out = trace_dir / f"{tag}_step{step['k']}_try{attempt}.json"
         out.write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     except Exception as e:  # noqa: BLE001
-        print(f"    ⚠️  trace 落盘失败（不影响生成）：{e}")
+        print(f"    ⚠️  trace write failed (does not affect generation): {e}")
 
 
 def call_step(system: str, user: str, max_tokens: int, retries: int = 1):
-    """返回 (parsed, content, usage, meta, elapsed)。
+    """Return (parsed, content, usage, meta, elapsed).
 
-    📌 2026-11-03 起把**原始正文 content 一并返回**（以前 discard 掉了），
-    只为了让「全流程可视化」能显示模型到底回了什么；解析逻辑一字未改。
+    📌 from 2026-11-03 the **raw body content is returned as well** (it used to be discarded),
+    purely so that the "full-pipeline visualisation" can show what the model actually replied; the parsing logic is unchanged word for word.
     """
     api_key, meta = sm.load_profile()
     last_err = None
     for attempt in range(retries + 1):
         t0 = time.time()
         try:
-            # call_llm 也放进 try：空对象/空正文守卫（bug 1）会在此抛错，
-            # 与 JSON 解析失败一样触发重试，而不是一路冒泡崩掉整批。
+            # call_llm goes inside the try too: the empty-object/empty-body guard (bug 1) raises here,
+            # and, like a JSON parse failure, it triggers a retry instead of bubbling all the way up and killing the whole batch.
             content, usage = sm.call_llm(api_key, meta, system, user, max_tokens=max_tokens)
             return sm.extract_json(content), content, usage, meta, time.time() - t0
         except Exception as e:
             last_err = e
-            print(f"    ⚠️  步生成失败（第 {attempt + 1} 次）：{e}")
-    raise RuntimeError(f"步生成连续失败：{last_err}")
+            print(f"    ⚠️  step generation failed (attempt {attempt + 1}): {e}")
+    raise RuntimeError(f"step generation failed repeatedly: {last_err}")
 
 
 def generate_entry(word: str, pos: str, entry: dict, n_entries: int, prompt_text: str,
                    args, report: list, tag: str) -> dict:
-    """一棵树：步1→步6，逐步冻结注入，最后合并。"""
+    """One tree: step1→step6, freezing and injecting step by step, merged at the end."""
     frozen, per_step = {}, {}
     step_range = args.steps or [s["k"] for s in STEPS]
     for step in STEPS:
@@ -304,23 +304,24 @@ def generate_entry(word: str, pos: str, entry: dict, n_entries: int, prompt_text
 
         if args.resume and part_file.exists():
             part = json.loads(part_file.read_text(encoding="utf-8"))
-            print(f"  ↺ 步{step['k']}：读回已有快照（不花钱）")
+            print(f"  ↺ step{step['k']}: reading back existing snapshot (no money spent)")
         else:
             system = build_system(prompt_text, word, pos, entry, n_entries, step)
             user = build_user(word, pos, step, frozen)
             if args.dry_run:
-                print(f"  · 步{step['k']}（dry-run）system={len(system)} 字符 "
-                      f"user={len(user)} 字符 字段={step['fields']}")
+                print(f"  · step{step['k']} (dry-run) system={len(system)} chars "
+                      f"user={len(user)} chars fields={step['fields']}")
                 continue
-            # 步级重试 + 缺字段兜底（2026-10-08 bug 1 修复）：空对象已由 call_llm/
-            # extract_json 拦截并走 call_step 重试；这里再兜一层「模型返回了非空但漏字段」
-            # 的情况。最多 2 次尝试，仍缺字段就中止本棵树——绝不再把半成品写盘继续跑，
-            # 否则后续步失去冻结网络参照，模型瞎编节点，引爆一串悬空引用错误。
+            # Step-level retry + missing-field fallback (2026-10-08 bug 1 fix): the empty object is already
+            # caught by call_llm/extract_json and goes through the call_step retry; this adds one more layer for
+            # "the model returned something non-empty but missing fields". At most 2 attempts; still missing fields → abort this tree —
+            # never write a half-finished part to disk and keep going, otherwise later steps lose the frozen network reference,
+            # the model invents nodes, and a string of dangling-reference errors goes off.
             part = None
             missing = []
             for attempt in range(2):
-                print(f"  → 步{step['k']}：生成 {', '.join(step['fields'])} …"
-                      + (f"（第 {attempt + 1} 次尝试）" if attempt else ""))
+                print(f"  → step{step['k']}: generating {', '.join(step['fields'])} …"
+                      + (f" (attempt {attempt + 1})" if attempt else ""))
                 part, content, usage, meta, elapsed = call_step(system, user, args.max_tokens)
                 report.append({
                     "tag": tag, "step": step["k"], "fields": step["fields"],
@@ -329,34 +330,34 @@ def generate_entry(word: str, pos: str, entry: dict, n_entries: int, prompt_text
                     "completion_tokens": usage.get("completion_tokens", 0),
                     "elapsed_sec": round(elapsed, 1), "model": meta.get("model_id"),
                 })
-                # 全流程可视化用：把「实际发出去的 prompt」和「模型原始回答」落盘
+                # For the full-pipeline visualisation: write "the prompt actually sent" and "the model's raw answer" to disk
                 save_trace(tag, step, attempt + 1, system, user, content,
                            usage, meta, elapsed)
                 missing = [f for f in step["fields"] if f not in part]
                 if not missing:
-                    print(f"    ✅ 完成 {elapsed:.0f}s  tokens: prompt={usage.get('prompt_tokens', 0)} "
+                    print(f"    ✅ done {elapsed:.0f}s  tokens: prompt={usage.get('prompt_tokens', 0)} "
                           f"completion={usage.get('completion_tokens', 0)}")
                     break
-                print(f"    ⚠️  本步缺字段：{missing} → 重跑")
+                print(f"    ⚠️  this step is missing fields: {missing} → rerun")
             if missing:
                 raise RuntimeError(
-                    f"步{step['k']} 重试 2 次仍缺字段 {missing} — 中止本棵树（不写半成品）")
+                    f"step{step['k']} still missing fields {missing} after 2 retries — aborting this tree (no half-finished part written)")
 
-        # 只认本步声明的字段；多出来的键不信任（可能是模型顺手重述了冻结内容）
+        # Only trust the fields this step declares; extra keys are not trusted (the model may have restated frozen content on the side)
         extra = [k for k in part if k not in step["fields"] and k != "$meta"]
         if extra:
-            print(f"    ⚠️  模型多给了未声明的键：{extra} → 只取本步声明的字段")
+            print(f"    ⚠️  the model gave undeclared keys: {extra} → only the fields declared by this step are taken")
         drift = detect_drift(frozen, part)
         if drift:
-            print(f"    ⚠️  漂移：模型改动了冻结字段 {drift}（已忽略改动，保留冻结版）")
+            print(f"    ⚠️  drift: the model changed frozen fields {drift} (change ignored, frozen version kept)")
             report.append({"tag": tag, "step": step["k"], "drift_fields": drift})
 
         clean = {k: part[k] for k in step["fields"] if k in part}
         missing = [f for f in step["fields"] if f not in clean]
         if missing:
             raise RuntimeError(
-                f"步{step['k']} 缺字段 {missing} — 中止本棵树（不写半成品）。"
-                f"若这是 --resume 读回的旧快照，请先删除该步文件重新生成。")
+                f"step{step['k']} missing fields {missing} — aborting this tree (no half-finished part written). "
+                f"If this is an old snapshot read back by --resume, delete that step file first and regenerate.")
         STEPS_DIR.mkdir(parents=True, exist_ok=True)
         part_file.write_text(json.dumps(clean, ensure_ascii=False, indent=2) + "\n",
                              encoding="utf-8")
@@ -367,17 +368,17 @@ def generate_entry(word: str, pos: str, entry: dict, n_entries: int, prompt_text
 
 
 def _steps_for_errors(errors):
-    """把 validator 的 error 归到「哪一步该重跑」（2026-10-30，C2 用）。
+    """Attribute the validator's errors to "which step should be rerun" (2026-10-30, for C2).
 
-    逐条打标签，不可归因的一律落到「全步重跑」——宁可多花钱，也不要拿一份
-    明知报了 error 的稿子当产物。
+    Tagged one by one; anything not attributable falls to "rerun all steps" — better to spend
+    more money than to treat a draft that knowingly reports errors as an artifact.
     """
     field_step = {}
     for s in STEPS:
         for f in s["fields"]:
             field_step[f] = s["k"]
-    # 顺序有意义：越具体的先判，「stage … not resolvable to a network node」属于步3，
-    # 不该因为出现 network 二字就归到步1（那会白白全步重跑）。
+    # Order matters: the more specific patterns are tested first; "stage … not resolvable to a network node" belongs to step3,
+    # and must not be attributed to step1 just because the word network appears (that would pointlessly rerun everything).
     keys = [
         (3, r"stage|sentence_function|semantic_trajectory"),
         (5, r"hypothes|derivation_from_network|rejected"),
@@ -397,37 +398,37 @@ def _steps_for_errors(errors):
                 hit.add(k)
                 break
         else:
-            hit.add(0)          # 无法归因 → 全步重跑
+            hit.add(0)          # not attributable → rerun all steps
     if 0 in hit or 1 in hit:
-        # 步1 是骨架，它的产物被冻进了后续每一步的上下文 → 重跑步1 等于全部重来
+        # step1 is the skeleton, its output is frozen into the context of every later step → rerunning step1 means redoing everything
         return {s["k"] for s in STEPS}
     return hit
 
 
 
 def _root_steps(errors):
-    """根因步 vs 连带步（2026-11-05，第 6 步用）。
+    """Root-cause steps vs collateral steps (2026-11-05, used by step 6).
 
-    为什么单独算：把步1 的 network 砍断，会让「语义轨迹引用不到节点」之类**下游**的
-    检查一起报错，逐条归因就成了「步 1,2,3,4,5,6 全要重跑」—— 说的没错，
-    但对着这句人不知道该先修哪儿。
+    Why computed separately: cutting step1's network breaks it, and that makes **downstream** checks such as
+    "semantic trajectory cannot resolve a node" report errors too, so per-item attribution becomes "steps 1,2,3,4,5,6 all need rerunning" — true,
+    but looking at that line a person does not know what to fix first.
 
-    结构化根因优先：只要报的是 E2c/E2d（图不连通/孤岛），根因就是步1（画骨架），
-    其余报错先当连带。修完步1 再跑，多半就一起好了。
+    Structured root cause wins: if E2c/E2d (graph disconnected / islands) is reported, the root cause is step1 (drawing the skeleton),
+    and the other errors are treated as collateral. Fix step1 and rerun, and most of them usually clear up together.
     """
     if any(e.startswith(("E2c", "E2d")) for e in errors):
         return [1]
     return sorted(_steps_for_errors(errors))
 
 def _post_evalfix(tag: str, bdir: Path, report: list, reuse: str = "", judges: str = "") -> bool:
-    """第 3 步：接上「模型评估」（src/evalfix/run.py）：评委挑错 → 汇总 → 改稿。
+    """Step 3: hook up "model evaluation" (src/evalfix/run.py): judges find faults → collect → revise the draft.
 
-    跑完后 <tag>_batch.json / <tag>_batch_rendered.md 已被改写稿版本覆盖。
-    失败**不阻断**后面的出网页 —— 改稿没成功时，网页就渲染未改稿的版本，
-    这样一条命令至少还能看见东西。结论记进 report。
-    judges 非空时转发 `--judges`（例：flash = 只用一个便宜模型）。
+    When it finishes, <tag>_batch.json / <tag>_batch_rendered.md have been overwritten by the revised version.
+    Failure **does not block** the later web page — if the revision did not succeed, the page renders the unrevised
+    version, so one command still shows something. The verdict goes into report.
+    When judges is non-empty, forward `--judges` (e.g. flash = use only one cheap model).
     """
-    print(f"\n  ⚙️  模型评估（评委挑错 → 汇总 → 改稿 → 重渲染 → 校验）…")
+    print(f"\n  ⚙️  model evaluation (judges find faults → collect → revise → re-render → validate)…")
     t0 = time.time()
     cmd = [sys.executable, str(SRC_DIR / "evalfix" / "run.py"),
            "--batch", str(bdir), "--tag", tag]
@@ -438,8 +439,8 @@ def _post_evalfix(tag: str, bdir: Path, report: list, reuse: str = "", judges: s
     rc = subprocess.run(cmd, cwd=str(PROJECT_DIR)).returncode
     secs = round(time.time() - t0)
     ok = rc == 0
-    # 改稿这一步的 API 花费不经过 run_report → 记账器扫不到它。
-    # 这里把 evalfix 自己记的金额读出来打印，免得「钱去哪了」说不清。
+    # The API cost of the revision step does not go through run_report → the ledger cannot see it.
+    # So read out the amount evalfix recorded itself and print it, so "where did the money go" is not unclear.
     cost_usd = None
     try:
         dirs = sorted((bdir / "_evalfix").glob("*/run.json"), key=lambda p: p.stat().st_mtime)
@@ -448,26 +449,26 @@ def _post_evalfix(tag: str, bdir: Path, report: list, reuse: str = "", judges: s
     except Exception:                                  # noqa: BLE001
         pass
     if cost_usd is not None:
-        print(f"  ⚙️  改稿花费 ${cost_usd:.4f} ≈ ¥{cost_usd * 6.671:.2f}"
-              f"（来自 {dirs[-1].relative_to(bdir)}；记账器不扫这一步）")
-    print(f"  ⚙️  评估改稿{'完成 ✅' if ok else '未通过/出错 ❌'}（{secs}s，exit={rc}）")
+        print(f"  ⚙️  revision cost ${cost_usd:.4f} ≈ ¥{cost_usd * 6.671:.2f}"
+              f" (from {dirs[-1].relative_to(bdir)}; the ledger does not scan this step)")
+    print(f"  ⚙️  evaluated revision {'done ✅' if ok else 'not passed/error ❌'} ({secs}s, exit={rc})")
     report.append({"tag": tag, "stage": "evalfix", "status": "PASS" if ok else "FAIL",
                    "exit": rc, "secs": secs, "cost_usd": cost_usd})
     return ok
 
 
 def _post_web(tag: str, bdir: Path, report: list, outdir: str = "") -> str:
-    """第 3 步：接上第 2 步的展示层（src/display/paper.py），出一个单文件网页。"""
+    """Step 3: hook up step 2's display layer (src/display/paper.py), producing a single-file web page."""
     dest = Path(outdir) if outdir else (bdir / "display")
     out = dest / f"{tag}_paper.html"
-    print(f"\n  🖥  出网页：{out}")
+    print(f"\n  🖥  web page: {out}")
     rc = subprocess.run(
         [sys.executable, str(SRC_DIR / "display" / "paper.py"),
          "--batch", str(bdir), "--tag", tag, "--out", str(out)],
         cwd=str(PROJECT_DIR),
     ).returncode
     ok = rc == 0 and out.exists()
-    print(f"  🖥  网页{'已生成 ✅' if ok else '生成失败 ❌'}（exit={rc}）")
+    print(f"  🖥  web page {'generated ✅' if ok else 'generation failed ❌'} (exit={rc})")
     report.append({"tag": tag, "stage": "web", "status": "PASS" if ok else "FAIL",
                    "exit": rc, "file": str(out) if ok else "",
                    "bytes": out.stat().st_size if ok else 0})
@@ -478,56 +479,56 @@ def main():
     global BATCH_DIR, STEPS_DIR
     ap = argparse.ArgumentParser()
     ap.add_argument("--words", default="actually",
-                    help="逗号分隔的单词表")
-    ap.add_argument("--pos", default="", help="[可选覆盖] 给所有词统一指定词性提示；默认留空 = 由闸门判定")
-    ap.add_argument("--pos-map", default="", help="[可选覆盖] 每词词性提示，如 actually=adverb；默认留空 = 由闸门判定")
+                    help="comma-separated word list")
+    ap.add_argument("--pos", default="", help="[optional override] one part-of-speech hint for all words; empty by default = decided by the gate")
+    ap.add_argument("--pos-map", default="", help="[optional override] per-word part-of-speech hint, e.g. actually=adverb; empty by default = decided by the gate")
     ap.add_argument("--prompt", choices=["v0.3", "e3sharp", "v0.4spec", "gaps", "noleak"], default="e3sharp",
-                    help="默认 e3sharp（2026-10-06 项目负责人 拍板：E3SHARP 本就是为解决普通版缺陷而生，测试直接用 E3SHARP）")
-    ap.add_argument("--gate-only", action="store_true", help="只跑闸门，不生成")
-    ap.add_argument("--no-gate", action="store_true", help="跳过闸门，按单树生成")
-    ap.add_argument("--steps", default="", help="只跑指定步，如 1,2")
-    ap.add_argument("--sense", help="只生成某个 sense_id")
+                    help="default e3sharp (2026-10-06 the project owner decided: E3SHARP was created precisely to fix the defects of the plain version, so tests use E3SHARP directly)")
+    ap.add_argument("--gate-only", action="store_true", help="run the gate only, do not generate")
+    ap.add_argument("--no-gate", action="store_true", help="skip the gate, generate as a single tree")
+    ap.add_argument("--steps", default="", help="run only the given steps, e.g. 1,2")
+    ap.add_argument("--sense", help="generate only one sense_id")
     ap.add_argument("--max-entries", type=int, default=4)
     ap.add_argument("--max-tokens", type=int, default=48000)
     ap.add_argument("--max-retries", type=int, default=2,
-                    help="validator 报 error 时最多重跑几次（0 = 不重跑，退回旧行为）；"
-                         "超过则整棵树标 FAIL、不写正式产物（2026-10-30 C2）")
-    ap.add_argument("--resume", action="store_true", help="已有步快照直接读回，不重复花钱")
+                    help="maximum number of reruns when the validator reports errors (0 = do not rerun, fall back to old behaviour); "
+                         "beyond that the whole tree is marked FAIL and no formal artifact is written (2026-10-30 C2)")
+    ap.add_argument("--resume", action="store_true", help="existing step snapshots are read straight back, no money spent twice")
     ap.add_argument("--evalfix", action="store_true",
-                    help="生成通过后接上「模型评估」（评委挑错 → 汇总 → 改稿，要花钱）")
+                    help="after generation passes, hook up \"model evaluation\" (judges find faults → collect → revise, costs money)")
     ap.add_argument("--judges", default="",
-                    help="评委名单，逗号分隔（例：flash = 只用一个便宜模型）。"
-                         "留空 = 默认三位（astra / gemini31 / argon）")
+                    help="judge list, comma-separated (e.g. flash = use only one cheap model). "
+                         "empty = the default three (astra / gemini31 / argon)")
     ap.add_argument("--no-bridge", action="store_true",
-                    help="关掉接骨（默认开着：validator 报错时先花几分钱接一次，再考虑重跑）")
+                    help="turn off bridge repair (on by default: when the validator reports errors, spend a few cents on one repair first, then consider rerunning)")
     ap.add_argument("--no-bridge-check", action="store_true",
-                    help="接骨时不叫第二个模型复查「接的线站不站得住」")
+                    help="do not call a second model to double-check whether \"the repaired links hold up\" during bridge repair")
     ap.add_argument("--web", action="store_true",
-                    help="生成通过后接上第 2 步的展示层，出一个单文件网页")
-    ap.add_argument("--full", action="store_true", help="= --evalfix + --web，一条命令走到网页")
-    ap.add_argument("--web-out", default="", help="网页输出目录；默认 <产物目录>/display")
+                    help="after generation passes, hook up step 2's display layer, producing a single-file web page")
+    ap.add_argument("--full", action="store_true", help="= --evalfix + --web, one command all the way to the web page")
+    ap.add_argument("--web-out", default="", help="web page output directory; default <artifact dir>/display")
     ap.add_argument("--reuse-judges", default="",
-                    help="把已有评委报告目录传给评估改稿，不花评委的钱（调试／重跑用）")
-    ap.add_argument("--dry-run", action="store_true", help="只组装 prompt，不调 API")
+                    help="pass an existing judge report directory to the evaluated revision, so the judges' money is not spent (for debugging / reruns)")
+    ap.add_argument("--dry-run", action="store_true", help="only assemble the prompt, do not call the API")
     ap.add_argument("--model", default="",
-                    help="覆盖 profile 里的 model_id（如 deepseek-v4-flash）；留空 = 用 profile 原值。"
-                         "不改 profile 文件本身，只覆盖本次运行。")
+                    help="override the profile's model_id (e.g. deepseek-v4-flash); empty = use the profile's value. "
+                         "The profile file itself is not modified, only this run is overridden.")
     ap.add_argument("--outdir", default="",
-                    help="产物目录；默认 spec/smoke/batch。"
-                         "⚠️ 换模型做对比时**务必另给一个目录**，否则会覆盖旧结果。")
+                    help="artifact directory; default spec/smoke/batch. "
+                         "⚠️ when comparing models **always give a separate directory**, otherwise old results are overwritten.")
     args = ap.parse_args()
 
-    # 模型覆盖（2026-10-12）：写进 smoke_v03 的模块级开关，gate.py 也走同一条路径
-    # （gate.py 内部调用 sm.load_profile），所以闸门与生成用同一个模型。
+    # Model override (2026-10-12): written into smoke_v03's module-level switch; gate.py goes through the same path
+    # (gate.py calls sm.load_profile internally), so the gate and generation use the same model.
     sm.MODEL_OVERRIDE = (args.model or None)
     if sm.MODEL_OVERRIDE:
-        print(f"⚠️  模型覆盖：{sm.MODEL_OVERRIDE}（profile 里的 model_id 本次忽略）")
-    # 产物目录覆盖：只动 BATCH_DIR / STEPS_DIR；SMOKE_DIR 保持原样，
-    # 这样闸门快照（<word>_gate.json）仍能读回既有结果，树集不变 → 变量只剩模型。
+        print(f"⚠️  model override: {sm.MODEL_OVERRIDE} (the profile's model_id is ignored for this run)")
+    # Artifact directory override: only BATCH_DIR / STEPS_DIR move; SMOKE_DIR stays as is,
+    # so gate snapshots (<word>_gate.json) can still be read back, the tree set is unchanged → the only variable left is the model.
     if args.outdir:
         BATCH_DIR = Path(args.outdir)
         STEPS_DIR = BATCH_DIR / "steps"
-        print(f"⚠️  产物目录覆盖：{BATCH_DIR}")
+        print(f"⚠️  artifact directory override: {BATCH_DIR}")
 
     pos_map = dict(POS_DEFAULT)
     for pair in filter(None, args.pos_map.split(",")):
@@ -539,34 +540,34 @@ def main():
             pos_map[w] = args.pos
     args.steps = [int(x) for x in args.steps.split(",") if x.strip()]
     prompt_text = prompt_path(args.prompt).read_text(encoding="utf-8")
-    print(f"总脚本启动 | prompt={args.prompt}（{len(prompt_text)} 字符）"
+    print(f"orchestrator started | prompt={args.prompt} ({len(prompt_text)} chars)"
           f" | max_tokens={args.max_tokens} | dry-run={args.dry_run}")
 
     BATCH_DIR.mkdir(parents=True, exist_ok=True)
     report, started = [], datetime.now(timezone.utc)
 
     for word in words:
-        pos_hint = pos_map.get(word, "")   # 默认空 = 让闸门判词性；只有显式覆盖才非空
+        pos_hint = pos_map.get(word, "")   # empty by default = let the gate decide the part of speech; non-empty only for explicit overrides
         print(f"\n################ {word}"
-              f"{'（词性提示：' + pos_hint + '）' if pos_hint else '（词性：由闸门判定）'} ################")
+              f"{' (pos hint: ' + pos_hint + ')' if pos_hint else ' (pos: decided by the gate)'} ################")
 
         gate_file = SMOKE_DIR / f"{word}_gate.json"
         if args.no_gate:
             g = {"decision": "single", "n": 1, "quarantine": False, "entries": [
                 {"sense_id": f"{word}_1", "parent_word": word, "label": word, "pos": pos_hint,
                  "gloss": "", "example": ""}]}
-            print("（--no-gate：跳过闸门，按单树处理）")
+            print("(--no-gate: skip the gate, treat as a single tree)")
         elif gate_file.exists() and not args.dry_run and not args.gate_only:
             g = json.loads(gate_file.read_text(encoding="utf-8"))
-            print(f"闸门：读回 {gate_file.name} → {g['decision']} / {g['n']} 棵树")
+            print(f"gate: read back {gate_file.name} → {g['decision']} / {g['n']} trees")
         else:
             if args.dry_run:
                 g = {"decision": "single", "n": 1, "quarantine": False, "entries": [
                     {"sense_id": f"{word}_1", "parent_word": word, "label": word, "pos": pos_hint,
                      "gloss": "", "example": ""}]}
-                print("（dry-run：不跑闸门，按单树组装）")
+                print("(dry-run: gate not run, assembled as a single tree)")
             else:
-                print("闸门：纯 LLM 共时判断中 …")
+                print("gate: pure-LLM synchronic judgement in progress …")
                 raw, usage, meta = gate_mod.call_gate_llm(word, pos_hint)
                 g = gate_mod.decide(raw, word, pos_hint)
                 g["llm_raw"], g["llm_usage"], g["model"] = raw, usage, meta.get("model_id")
@@ -575,7 +576,7 @@ def main():
                 report.append({"tag": word, "step": 0, "stage": "gate",
                                "prompt_tokens": usage.get("prompt_tokens", 0),
                                "completion_tokens": usage.get("completion_tokens", 0)})
-                # 全流程可视化用：闸门这一站的 prompt / 原始回答
+                # For the full-pipeline visualisation: the prompt / raw answer of the gate station
                 try:
                     io = dict(getattr(gate_mod, "LAST_IO", {}) or {})
                     io.update({"tag": word, "kind": "gate", "word": word,
@@ -585,7 +586,7 @@ def main():
                     (td / f"{word}_step0_gate.json").write_text(
                         json.dumps(io, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
                 except Exception as e:  # noqa: BLE001
-                    print(f"    ⚠️  闸门 trace 落盘失败（不影响生成）：{e}")
+                    print(f"    ⚠️  gate trace write failed (does not affect generation): {e}")
                 gate_mod.print_summary(g)
 
         if args.sense:
@@ -595,18 +596,18 @@ def main():
             continue
 
         for entry in g["entries"]:
-            # --sense 单棵重跑时 g["n"] 已被筛成 1，但 tag 仍要带义项号，
-            # 否则单棵产物会顶着整个词的名字落盘，下游分不清「半个词」和「整个词」。
+            # On a --sense single-tree rerun g["n"] has already been filtered to 1, but the tag still needs the sense id,
+            # otherwise a single-tree artifact lands on disk under the whole word's name and downstream cannot tell "half a word" from "the whole word".
             single_sense_rerun = bool(args.sense)
             tag = entry["sense_id"] if (g["n"] > 1 or single_sense_rerun) else word
             entry_pos = entry.get("pos") or pos_hint or "unspecified (determine it yourself)"
-            print(f"\n--- {tag}｜词性：{entry_pos}"
-                  f"（{g['decision']}，共 {g['n']} 棵树）---")
-            # ── C2：error 必须有个后果（2026-10-30）───────────────────────
-            # 以前拿到 errors 只打印 ❌，然后**照常写 json 和 md**——2026-10-25 那份
-            # 带 numeric-confidence error 的 actually 就是这么流出去的，后来还被拿去对比。
-            # 现在：能归因的步重跑，最多 args.max_retries 次；仍不过 → 整棵树标 FAIL，
-            # **不写正式产物**（只留 <tag>_batch.FAIL.json 供人看），免得再被下游误用。
+            print(f"\n--- {tag} | pos: {entry_pos}"
+                  f" ({g['decision']}, {g['n']} trees in total) ---")
+            # ── C2: an error must have a consequence (2026-10-30)───────────────────────
+            # Previously errors were only printed with ❌ and then **json and md were written as usual** — that is exactly how the
+            # 2026-10-25 actually with a numeric-confidence error got out, and it was later used for comparison.
+            # Now: the steps that can be attributed are rerun, at most args.max_retries times; still failing → the whole tree is marked FAIL
+            # and **no formal artifact is written** (only <tag>_batch.FAIL.json is left for humans), so downstream cannot misuse it again.
             attempt = 0
             while True:
                 merged, _ = generate_entry(word, entry_pos, entry, g["n"], prompt_text, args, report, tag)
@@ -630,13 +631,13 @@ def main():
                 obs = []
                 errors, warnings = sm.validate(merged, observations=obs)
 
-                # ── 接骨（2026-11-14 进流水线）────────────────────────────
-                # 断链 / 跨学科站缺 = 结构错，模型漏画一根线；整棵重跑 ¥0.5–1.9 且可能再漏。
-                # 先让接骨补（几分钱）：只加边、只补站，不动任何已有字段。
-                # 补完再跑一次完整 validator —— 不是只查连通性。
-                # 接骨也修不动（比如形式对不上）才退回重跑。
+                # ── bridge repair (into the pipeline 2026-11-14)────────────────────────────
+                # Broken link / missing cross-disciplinary station = structural error, the model missed one line; rerunning the whole tree costs ¥0.5–1.9 and may miss it again.
+                # Let bridge repair fix it first (a few cents): only adds edges, only fills stations, touches no existing field.
+                # Then run the full validator once more — not just a connectivity check.
+                # Only if bridge repair cannot fix it either (e.g. the form does not match) fall back to a rerun.
                 if errors and not args.no_bridge and attempt == 0 and not args.dry_run:
-                    print(f"  🦴 接骨先试一次（{len(errors)} 条 error，几分钱 vs 重跑几毛）")
+                    print(f"  🦴 trying bridge repair once ({len(errors)} errors, a few cents vs. a few dimes for a rerun)")
                     try:
                         repairs = bridge_mod.repair_entry(
                             merged, tag,
@@ -655,9 +656,9 @@ def main():
                         obs = []
                         errors, warnings = sm.validate(merged, observations=obs)
                         if not errors:
-                            print("     ✅ 接骨后 error 清空，不重跑了")
+                            print("     ✅ errors cleared after bridge repair, no rerun")
                     except Exception as exc:                     # noqa: BLE001
-                        print(f"     ⚠️  接骨自己出错，忽略、照常重跑：{exc!r}"[:300])
+                        print(f"     ⚠️  bridge repair itself errored, ignoring it and rerunning as usual: {exc!r}"[:300])
                         report.append({"tag": tag, "stage": "bridge",
                                        "status": "ERROR", "error": repr(exc)[:400]})
 
@@ -671,8 +672,8 @@ def main():
                     if f.exists():
                         f.unlink()
                         cleared.append(k)
-                print(f"  🔁 重跑 {attempt}/{args.max_retries}：{len(errors)} 条 error "
-                      f"→ 重生成步 {sorted(steps_todo)}（清掉快照 {cleared}）")
+                print(f"  🔁 rerun {attempt}/{args.max_retries}: {len(errors)} errors "
+                      f"→ regenerating steps {sorted(steps_todo)} (cleared snapshots {cleared})")
                 for e in errors:
                     print(f"       ↳ {e}")
                 report.append({"tag": tag, "stage": "retry", "attempt": attempt,
@@ -680,14 +681,14 @@ def main():
             if args.dry_run:
                 continue
 
-            # 每条 error 归到哪一步（第 6 步，2026-11-05）：FAIL 时也写进 FAIL 文件，
-            # 这样产物自己就带着「坏在步几」，不用回头翻日志。
+            # Which step each error is attributed to (step 6, 2026-11-05): on FAIL this also goes into the FAIL file,
+            # so the artifact itself carries "which step is broken" and nobody has to dig through logs again.
             failed_steps = sorted(_steps_for_errors(errors)) if errors else []
             root_steps = _root_steps(errors) if errors else []
 
             md = sm.render_md(merged)
-            # 零成本文档自洽检查（2026-11-01）：JSON ↔ 渲染后的 Markdown 逐项对齐。
-            # 不花钱、不调模型；只写进 run report，**不拦**发布（拦的是 validator 的 error）。
+            # Zero-cost document self-consistency check (2026-11-01): JSON ↔ rendered Markdown aligned item by item.
+            # Costs nothing, calls no model; only written into the run report, **does not block** publishing (what blocks is the validator's error).
             try:
                 sys.path.insert(0, str(Path(__file__).resolve().parent))
                 import check_doc as _cd
@@ -701,11 +702,11 @@ def main():
                 for _f in _fails:
                     print(f"    🔎 {_f['tag']}: {_f['detail']}")
                 for _w in _obs_warn:
-                    print(f"    🔎(待看) {_w['tag']}: {_w['detail']}")
-            except Exception as _exc:                     # noqa: BLE001 —— 检查器坏了不许挡住生成
+                    print(f"    🔎(to look at) {_w['tag']}: {_w['detail']}")
+            except Exception as _exc:                     # noqa: BLE001 — a broken checker must not block generation
                 report.append({"tag": tag, "stage": "doccheck", "status": "SKIP",
                                "why": repr(_exc)})
-                print(f"    🔎 doccheck 跳过：{_exc!r}")
+                print(f"    🔎 doccheck skipped: {_exc!r}")
             json_file = BATCH_DIR / f"{tag}_batch.json"
             md_file = BATCH_DIR / f"{tag}_batch_rendered.md"
             passed = not errors
@@ -720,14 +721,14 @@ def main():
                      "observations": obs, "failed_steps": failed_steps,
                      "root_steps": root_steps, "entry": merged},
                     ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-                # 不留下上一轮（偶然）成功的产物，免得没人注意时被当成品
+                # Do not leave the previous round's (accidentally) successful artifact behind, so nobody mistakes it for the real one
                 for stale in (json_file, md_file):
                     if stale.exists():
                         stale.unlink()
 
-            print(f"\n  === {tag} 结果 ===")
+            print(f"\n  === {tag} result ===")
             print(f"  errors={len(errors)} warnings={len(warnings)} "
-                  f"观察项={len(obs)} 词数={sm.word_count(md)} 尝试={attempt + 1} 次")
+                  f"observations={len(obs)} words={sm.word_count(md)} attempts={attempt + 1} times")
             for e in errors:
                 print(f"    ❌ {e}")
             for w in warnings:
@@ -735,9 +736,9 @@ def main():
             for o in obs:
                 print(f"    👁 {o}")
 
-            # ── 第 6 步（2026-11-05）：把检验装进系统 ───────────────────────
-            # 以前「坏在哪一步」只在重试时打印到屏幕上；一旦 FAIL，人得自己翻日志。
-            # 现在两件事落盘：① 连通性数字 ② 每条 error 归到哪一步。
+            # ── step 6 (2026-11-05): build the checks into the system ───────────────────────
+            # Previously "which step is broken" was only printed to the screen during retries; once it FAILed, a person had to dig through logs.
+            # Now two things go to disk: ① connectivity numbers ② which step each error is attributed to.
             conn = {}
             try:
                 _c = sm.connectivity(merged)
@@ -745,7 +746,7 @@ def main():
                         "components": _c["n_components"],
                         "isolated": _c["isolated"],
                         "ok": _c["n_components"] <= 1 and not _c["isolated"]}
-            except Exception as _exc:                     # noqa: BLE001 —— 检查坏了不许挡生成
+            except Exception as _exc:                     # noqa: BLE001 — a broken check must not block generation
                 conn = {"ok": None, "why": repr(_exc)}
             check_rec = {"tag": tag, "status": "PASS" if passed else "FAIL",
                          "attempts": attempt + 1,
@@ -757,10 +758,10 @@ def main():
                 (BATCH_DIR / f"{tag}_check.json").write_text(
                     json.dumps(check_rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             except Exception as _exc:                     # noqa: BLE001
-                print(f"    ⚠️  check.json 没写成：{_exc!r}")
+                print(f"    ⚠️  check.json could not be written: {_exc!r}")
             if conn.get("ok") is False:
-                print(f"    ⚠️  连通性：{conn['components']} 个分量 / "
-                      f"孤岛 {conn['isolated'] or '无'}")
+                print(f"    ⚠️  connectivity: {conn['components']} components / "
+                      f"islands {conn['isolated'] or 'none'}")
             report.append({"tag": tag, "stage": "validate", "status": "PASS" if passed else "FAIL",
                            "attempts": attempt + 1,
                            "errors": errors, "warnings": warnings,
@@ -771,24 +772,24 @@ def main():
             if passed:
                 print(f"  JSON: {json_file}\n  MD:   {md_file}")
 
-                # ── 第 3 步（2026-11-01）：一条命令走到网页 ───────────────────
-                # 生成 → 评估改稿 → 出网页。改稿那步失败只报告、不中止，
-                # 这样至少还能渲染未改稿的版本，人总能看见东西。
+                # ── step 3 (2026-11-01): one command all the way to the web page ───────────────────
+                # generate → evaluated revision → web page. A failure in the revision step is only reported, not fatal,
+                # so at least the unrevised version can still be rendered and a person always sees something.
                 if args.evalfix or args.full:
                     _post_evalfix(tag, BATCH_DIR, report, args.reuse_judges, args.judges)
                 if args.web or args.full:
                     _post_web(tag, BATCH_DIR, report, args.web_out)
             else:
-                print(f"  ❌ FAIL：重跑 {attempt} 次仍有 {len(errors)} 条 error → "
-                      f"未写正式产物，只留 {fail_file}")
+                print(f"  ❌ FAIL: {attempt} reruns still left {len(errors)} errors → "
+                      f"no formal artifact written, only {fail_file}")
                 def _fields_of(k):
-                    return "、".join(f for s in STEPS if s["k"] == k for f in s["fields"])
+                    return ", ".join(f for s in STEPS if s["k"] == k for f in s["fields"])
 
-                print(f"  🎯 根因在步 {root_steps}："
-                      + "; ".join(f"步{k}={_fields_of(k)}" for k in root_steps))
+                print(f"  🎯 root cause in step {root_steps}: "
+                      + "; ".join(f"step{k}={_fields_of(k)}" for k in root_steps))
                 if sorted(root_steps) != sorted(failed_steps):
-                    print(f"     连带涉及步 {failed_steps}（先修根因那步，其余多半跟着好）")
-                print("     修法：删掉根因那几步的快照后重跑（`--resume` 只会重生成被删的步）")
+                    print(f"     collateral steps {failed_steps} (fix the root-cause step first, most of the rest usually follow)")
+                print("     fix: delete the snapshots of the root-cause steps and rerun (`--resume` regenerates only the deleted steps)")
 
     if report and not args.dry_run:
         stamp = started.strftime("%Y%m%d_%H%M%S")
@@ -802,22 +803,22 @@ def main():
                                    "total_prompt_tokens": pt, "total_completion_tokens": ct,
                                    "calls": report}, ensure_ascii=False, indent=2) + "\n",
                        encoding="utf-8")
-        print(f"\n=== 本次总账：prompt={pt} tokens / completion={ct} tokens "
-              f"｜模型={sm.MODEL_OVERRIDE or 'profile-default'} ===")
-        print(f"运行报告：{rep}")
+        print(f"\n=== run total: prompt={pt} tokens / completion={ct} tokens "
+              f"| model={sm.MODEL_OVERRIDE or 'profile-default'} ===")
+        print(f"run report: {rep}")
 
-        # 顺手记账（2026-10-21 项目负责人: 「从今往后的注意就行」）
-        # 刻意包 try —— 记账坏了绝不能连累生成。token 已经落盘在报告里，
-        # 事后随时 `python3 src/cost_ledger.py scan` 能补记。
+        # Also record the cost on the way out (2026-10-21 the project owner: "just be careful from now on")
+        # Deliberately wrapped in try — a broken ledger must never drag generation down. The tokens are already in the report,
+        # so `python3 src/cost_ledger.py scan` can backfill them at any time.
         try:
             import cost_ledger
             got = cost_ledger.scan_reports(quiet=True)
             if got["new"]:
-                print(f"💰 记账：新记 {got['new']} 条调用 ≈ {cost_ledger.money(got['cost'])} 元"
-                      f"（单价 src/generator/providers.yaml）")
-            print("   " + "—" * 8 + " 看总账：python3 src/cost_ledger.py report")
-        except Exception as exc:                    # noqa: BLE001 —— 记账不许挡住生成
-            print(f"💰 记账跳过（不影响本次结果）：{exc}")
+                print(f"💰 ledger: {got['new']} new calls ≈ {cost_ledger.money(got['cost'])} yuan"
+                      f" (unit price src/generator/providers.yaml)")
+            print("   " + "—" * 8 + " see the total: python3 src/cost_ledger.py report")
+        except Exception as exc:                    # noqa: BLE001 — the ledger must not block generation
+            print(f"💰 ledger skipped (does not affect this run's result): {exc}")
 
 
 if __name__ == "__main__":

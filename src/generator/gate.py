@@ -1,44 +1,49 @@
 #!/usr/bin/env python3
-"""VerbSphere Atlas — 闸门 (gate) v0.1
+"""VerbSphere Atlas -- gate v0.1
 
-职责：回答一个问题 —— **这个拼写在生成层要生成几棵树？**
+Duty: answer one question -- **how many trees does the generation layer need for this spelling?**
 
-规范依据
---------
-- `spec/DIRECTION-v1.1.md` §9.5（同形异源处理 MVP：默认拆分、下游合并、隔离、允许失败）
-- `notes/2026-09-25_pipeline-decisions.md`（管线：0 探针 → 1 闸门 → 2 盲追根 → 3 根验证 → 4 跑全文 → 5 评估层）
-- 2026-09-28 项目负责人 拍板：闸门 = 生成的前置动作，**不能后置**；
-  本版按拍板做 **纯 LLM 最小版**（词典证据路径后置）。
+Normative basis
+---------------
+- `spec/DIRECTION-v1.1.md` §9.5 (homograph handling MVP: split by default, merge downstream, isolation, allow failure)
+- `notes/2026-09-25_pipeline-decisions.md` (pipeline: 0 probe -> 1 gate -> 2 blind root tracing -> 3 root validation -> 4 full-text run -> 5 evaluation layer)
+- 2026-09-28 the project owner decided: the gate is a precondition of generation, **it cannot be
+  bolted on afterwards**; this version follows that decision with a **pure-LLM minimal version**
+  (the dictionary-evidence path is deferred).
 
-设计（纯 LLM 最小版）
---------------------
-- 信号 = **共时义项枚举** + **共时「语义桥可桥接性」(synchronic bridgeability)**
-- ⚠️ **零词源承诺**：闸门绝不问、也绝不答「这个词从哪来」；
-  闸门产出的任何内容都不得携带词源信息（生成层必须盲追 root 假设）。
-- 反幻觉三杠杆的落地：
-  ① 隔离 —— 拿到每个 sense 之后，生成层**一次只见一个 sense**（由 run_pipeline 保证）
-  ② 允许失败 —— 模型可以答 `uncertain`，有合法出口
-  ③ 默认合并、只拆真同形异源 —— 不确定时合成一篇
-   ⚠️ 2026-11-13 v0.2 **反转了 v0.1**：v0.1 写的是「不确定就拆（误拆廉价可逆）」，
-   实测反了 —— 误拆的代价是多一倍钱 + 一篇讲的是别的词。见 notes/2026-11-13_闸门v02.md。
-   判据同时由「普通说话人怎么觉得」(v0.2) 换成「词典会怎么印」(v0.3)，她 2026-11-13 晚驳回 v0.2。
+Design (pure-LLM minimal version)
+---------------------------------
+- Signal = **synchronic sense enumeration** + **synchronic semantic bridgeability**
+- ⚠️ **Zero etymology commitment**: the gate never asks and never answers "where does this word
+  come from"; nothing the gate produces may carry etymological information (the generation layer
+  must trace the root hypothesis blind).
+- The three anti-hallucination levers in practice:
+  ① Isolation -- after the senses are obtained, the generation layer **sees only one sense at a
+     time** (guaranteed by run_pipeline)
+  ② Allow failure -- the model may answer `uncertain`; there is a legal exit
+  ③ Merge by default, split only true homographs -- when unsure, merge into one article
+   ⚠️ 2026-11-13 v0.2 **reversed v0.1**: v0.1 said "when unsure, split (a wrong split is cheap and
+   reversible)"; measurement showed the opposite -- the cost of a wrong split is double the money
+   plus an article about a different word. See notes/2026-11-13_闸门v02.md.
+   The criterion also moved from "how an ordinary speaker feels" (v0.2) to "how a dictionary would
+   print it" (v0.3); the project owner rejected v0.2 on the evening of 2026-11-13.
 
-决策规则（确定性代码，不是模型说几句就算）
-----------------------------------------
-| 情况 | 结果 |
+Decision rule (deterministic code, not whatever the model says)
+---------------------------------------------------------------
+| Case | Result |
 |---|---|
-| 模型 decision = split **且** 桥接 = none | split（同形异源，按 entries 篇数拆） |
-| 其余全部（single / uncertain / weak / 缺字段 / 0 条） | single（合成一篇） |
-| 判断自相矛盾或含糊 | 仍 single，但 quarantine=True 标记复核 |
+| model decision = split **and** bridgeability = none | split (homographs, split by number of entries) |
+| everything else (single / uncertain / weak / missing fields / 0 entries) | single (merge into one article) |
+| judgement self-contradictory or vague | still single, but quarantine=True flagged for review |
 
-用法
-----
+Usage
+-----
     python gate.py --word light --pos "noun/adjective"
     python gate.py --word bat --pos noun
-    python gate.py --self-test          # 只测决策规则，不调 API、不花钱
-    python gate.py --word light --fixture fixtures/light_gate_llm.json   # 用现成 LLM 输出重放
+    python gate.py --self-test          # test the decision rule only, no API, no money
+    python gate.py --word light --fixture fixtures/light_gate_llm.json   # replay existing LLM output
 
-输出：`spec/smoke/<word>_gate.json`
+Output: `spec/smoke/<word>_gate.json`
 """
 import argparse
 import json
@@ -55,11 +60,11 @@ SMOKE_DIR = SPEC_DIR / "smoke"
 GATE_VERSION = "0.3"
 MAX_ENTRIES = 4
 
-# 最近一次闸门调用的输入输出（2026-11-03 加，全流程可视化用；调用方可选读取）
+# input/output of the most recent gate call (added 2026-11-03, for full-pipeline visualization; the caller may read it)
 LAST_IO: dict = {}
 
-# ---------------------------------------------------------------- LLM 指令
-# 注意：全英文（与 GENERATION-PROMPT 同风格）。核心两句：零词源 + 偏向拆分。
+# ---------------------------------------------------------------- LLM instruction
+# Note: all English (same style as GENERATION-PROMPT). Two core lines: zero etymology + lean toward splitting.
 GATE_SYSTEM = """You are a descriptive lexicographer working on **present-day English only**.
 
 This is a purely SYNCHRONIC task. Do not use, mention, or reason from etymology, word origins,
@@ -123,7 +128,7 @@ Return ONLY a JSON object, exactly this shape:
 
 
 def _load_llm_helpers():
-    """复用 smoke_v03 的 profile 读取 + API 调用，保证两条线用同一套凭据/配置。"""
+    """Reuse smoke_v03's profile loading + API call so both paths share one set of credentials/config."""
     sys.path.insert(0, str(GENERATOR_DIR))
     import smoke_v03 as sm  # noqa: E402
     return sm
@@ -131,9 +136,11 @@ def _load_llm_helpers():
 
 def call_gate_llm(word: str, pos: str, max_tokens: int = 8000, retries: int = 1,
                   model: str | None = None):
-    """闸门调用。thinking 默认开着，reasoning token 会把预算吃光导致正文为空 ——
-    所以：预算给足 + 空正文自动加倍重试 + 失败时把 usage 一并报出来（2026-10-06 修）。
-    v0.2（2026-11-13）：temperature 固定 0 —— 这是分类判断，不该有随机性；另开 --model 便于低价模型对比。"""
+    """Gate call. thinking is on by default, and reasoning tokens can eat the whole budget leaving the
+    body empty -- so: give a generous budget + auto-retry with a doubled budget on empty body + report
+    usage on failure (fixed 2026-10-06).
+    v0.2 (2026-11-13): temperature pinned to 0 -- this is a classification judgement, it should not
+    have randomness; --model is also added to make cheap-model comparison easy."""
     sm = _load_llm_helpers()
     if model:
         sm.MODEL_OVERRIDE = model
@@ -146,8 +153,9 @@ def call_gate_llm(word: str, pos: str, max_tokens: int = 8000, retries: int = 1,
     budget, last = max_tokens, None
     for attempt in range(retries + 1):
         content, usage = sm.call_llm(api_key, meta, system, user, max_tokens=budget)
-        # 旁路留档（2026-11-03，全流程可视化用）：不改签名、不改返回，
-        # 只把「发出去的 prompt + 原始回答」挂到模块级 LAST_IO 上，调用方可选读。
+        # Side-channel record (2026-11-03, for full-pipeline visualization): no signature change, no
+        # return change, only hang "the prompt sent + the raw answer" onto module-level LAST_IO so the
+        # caller may read it.
         try:
             LAST_IO.clear()
             LAST_IO.update({"system": system, "user": user, "response": content,
@@ -160,26 +168,27 @@ def call_gate_llm(word: str, pos: str, max_tokens: int = 8000, retries: int = 1,
         except Exception as exc:  # noqa: BLE001
             last = (content, usage, exc)
             rt = usage.get("completion_tokens_details", {}).get("reasoning_tokens")
-            print(f"    ⚠️  闸门第 {attempt + 1} 次返回无法解析为 JSON"
-                  f"（completion={usage.get('completion_tokens')}，reasoning={rt}）"
-                  f"{' → 预算加倍重试' if attempt < retries else ' → 放弃'}")
+            print(f"    ⚠️  gate attempt {attempt + 1} returned something unparseable as JSON"
+                  f" (completion={usage.get('completion_tokens')}, reasoning={rt})"
+                  f"{' -> retrying with doubled budget' if attempt < retries else ' -> giving up'}")
             budget *= 2
     content, usage, exc = last
     rt = usage.get("completion_tokens_details", {}).get("reasoning_tokens")
     raise RuntimeError(
-        f"闸门调用失败：正文空/非 JSON（completion={usage.get('completion_tokens')}，reasoning={rt}）；"
-        f"原始内容前 200 字：{content[:200]!r}") from exc
+        f"gate call failed: empty/non-JSON body (completion={usage.get('completion_tokens')}, reasoning={rt}); "
+        f"first 200 chars of raw content: {content[:200]!r}") from exc
 
 
-# ---------------------------------------------------------------- 决策规则
+# ---------------------------------------------------------------- Decision rule
 def decide(raw: dict, word: str, pos: str) -> dict:
-    """把 LLM 的共时判断 + 固定规则，压成「生成几棵树」的决定。纯函数，可离线测。"""
+    """Compress the LLM's synchronic judgement + fixed rules into a "how many trees to generate"
+    decision. Pure function, offline-testable."""
     entries = raw.get("entries") or []
     bridge = (raw.get("bridgeability") or "").strip().lower()
     decision = (raw.get("decision") or "").strip().lower()
     rationale = (raw.get("rationale") or "").strip()
 
-    # 清洗 + 编号（每个 sense 一份 JSON 时用 sense_id / parent_word 关联父词）
+    # clean up + number (when each sense gets its own JSON, sense_id / parent_word link back to the parent word)
     clean = []
     for i, e in enumerate(entries[:MAX_ENTRIES], start=1):
         if not isinstance(e, dict):
@@ -188,7 +197,7 @@ def decide(raw: dict, word: str, pos: str) -> dict:
             "sense_id": f"{word}_{i}",
             "parent_word": word,
             "label": (e.get("label") or f"sense {i}").strip(),
-            # 词性由闸门判定，不由调用方预填（2026-10-06 项目负责人 指出：预填词性是替测试做决定）
+            # part of speech is decided by the gate, not pre-filled by the caller (2026-10-06 the project owner pointed out: pre-filling the POS decides the test for it)
             "pos": (e.get("pos") or "").strip(),
             "gloss": (e.get("gloss") or "").strip(),
             "example": (e.get("example") or "").strip(),
@@ -196,8 +205,9 @@ def decide(raw: dict, word: str, pos: str) -> dict:
 
     notes = []
     if not clean:
-        # 模型什么都没给：不猜，按「不确定 → 默认拆分」处理成 1 条的保守态
-        notes.append("模型未返回可用条目 → 按 1 条处理，但标记 quarantine 供人工复核")
+        # the model gave nothing: do not guess, take the conservative 1-entry state of
+        # "unsure -> split by default"
+        notes.append("model returned no usable entries -> treated as 1 entry, but flagged quarantine for human review")
         clean = [{"sense_id": f"{word}_1", "parent_word": word, "label": word,
                   "pos": pos, "gloss": "", "example": ""}]
         quarantine = True
@@ -209,18 +219,18 @@ def decide(raw: dict, word: str, pos: str) -> dict:
         final, quarantine = "split", False
     elif decision == "split":
         final, quarantine = "single", True
-        notes.append(f"模型要拆分，但 bridgeability={bridge or 'missing'}（它自己也能说出一条联系）"
-                     f" → 按 v0.2 规则合并成 1 棵树")
+        notes.append(f"model wants a split, but bridgeability={bridge or 'missing'} (it can itself state a link)"
+                     f" -> merged into 1 tree per the v0.2 rule")
     elif decision == "single":
         final = "single"
         quarantine = (bridge == "none")
-        notes.append("模型判为一词多义 → 合并为一棵树"
-                     + ("（但它同时说无桥接，自相矛盾 → 标 quarantine 供复核）" if quarantine else ""))
+        notes.append("model judged it as one polysemous word -> merged into one tree"
+                     + (" (but it also reports no bridgeability, self-contradictory -> flagged quarantine for review)" if quarantine else ""))
     else:
         final = "single"
         quarantine = True
-        notes.append(f"非明确判断（decision={decision or 'missing'}, bridgeability={bridge or 'missing'}）"
-                     f" → 默认 1 棵树 + quarantine（v0.2：不确定时不拆）")
+        notes.append(f"not a clear-cut judgement (decision={decision or 'missing'}, bridgeability={bridge or 'missing'})"
+                     f" -> 1 tree by default + quarantine (v0.2: do not split when unsure)")
 
     return {
         "word": word,
@@ -239,51 +249,51 @@ def decide(raw: dict, word: str, pos: str) -> dict:
     }
 
 
-# ---------------------------------------------------------------- 输出 / 自检
+# ---------------------------------------------------------------- Output / self-test
 def print_summary(g: dict):
-    icon = {"split": "✂️  拆分", "single": "🌳 单树"}[g["decision"]]
-    print(f"\n=== 闸门结果：{g['word']} ({g['pos']}) ===")
-    print(f"决定：{icon} → 要生成 {g['n']} 棵树")
-    print(f"信号：{g['signal']}")
-    print(f"桥接性：{g['bridgeability']} | 模型判断：{g['llm_decision']}"
-          f" | quarantine（隔离待复核）：{'是' if g['quarantine'] else '否'}")
+    icon = {"split": "✂️  split", "single": "🌳 single tree"}[g["decision"]]
+    print(f"\n=== gate result: {g['word']} ({g['pos']}) ===")
+    print(f"decision: {icon} -> generate {g['n']} trees")
+    print(f"signal: {g['signal']}")
+    print(f"bridgeability: {g['bridgeability']} | model decision: {g['llm_decision']}"
+          f" | quarantine (isolated, pending review): {'yes' if g['quarantine'] else 'no'}")
     for e in g["entries"]:
-        print(f"  - {e['sense_id']}: {e['label']}｜词性：{e.get('pos') or '（闸门未给出）'}"
-              f" — {e['gloss']}")
+        print(f"  - {e['sense_id']}: {e['label']}| pos: {e.get('pos') or '(not given by the gate)'}"
+              f" -- {e['gloss']}")
     if g.get("rationale"):
-        print(f"理由：{g['rationale']}")
+        print(f"rationale: {g['rationale']}")
     for n in g.get("notes", []):
         print(f"  ⚠️  {n}")
 
 
 SELF_TEST_CASES = [
-    # (说明, 原始 LLM 输出, 期望 decision, 期望 n, 期望 quarantine)
-    ("一条含义 → 单树",
+    # (description, raw LLM output, expected decision, expected n, expected quarantine)
+    ("one meaning -> single tree",
      {"entries": [{"label": "beef (meat)", "pos": "noun", "gloss": "meat of a cow"}],
       "bridgeability": "strong", "decision": "single"},
      "single", 1, False),
-    ("干净拆分（bat）",
+    ("clean split (bat)",
      {"entries": [{"label": "bat (animal)", "pos": "noun"}, {"label": "bat (club)", "pos": "noun"}],
       "bridgeability": "none", "decision": "split"},
      "split", 2, False),
-    ("模型说不确定 → 合并为 1 棵 + quarantine（v0.2 反向：不确定时不拆）",
+    ("model says unsure -> merge into 1 tree + quarantine (v0.2 reversal: do not split when unsure)",
      {"entries": [{"label": "cleave (split)", "pos": "verb"}, {"label": "cleave (adhere)", "pos": "verb"}],
       "bridgeability": "weak", "decision": "uncertain"},
      "single", 1, True),
-    ("模型说合并但无法桥接 → 仍按模型合并，但标 quarantine 待复核",
+    ("model says merge but no bridgeability -> still merge as the model says, but flag quarantine for review",
      {"entries": [{"label": "bank (riverside)", "pos": "noun"}, {"label": "bank (institution)", "pos": "noun"}],
       "bridgeability": "none", "decision": "single"},
      "single", 1, True),
-    ("一词多义 → 单树",
+    ("one polysemous word -> single tree",
      {"entries": [{"label": "head (body part)", "pos": "noun"}, {"label": "head (leader)", "pos": "noun"}],
       "bridgeability": "strong", "decision": "single"},
      "single", 1, False),
-    ("跨词性同形异源（light）→ 拆，且词性随条目走",
+    ("cross-POS homographs (light) -> split, and POS follows each entry",
      {"entries": [{"label": "light (illumination)", "pos": "noun"},
                   {"label": "light (not heavy)", "pos": "adjective"}],
       "bridgeability": "none", "decision": "split"},
      "split", 2, False),
-    ("spirit 那种情况（含短语动词 / 名词转动词）→ 1 棵（v0.2 新增）",
+    ("the spirit case (includes phrasal verb / noun-turned-verb) -> 1 tree (new in v0.2)",
      {"entries": [{"label": "spirit (soul)", "pos": "noun"},
                   {"label": "spirit (alcohol)", "pos": "noun"},
                   {"label": "spirit (carry secretly)", "pos": "verb"}],
@@ -293,23 +303,23 @@ SELF_TEST_CASES = [
 
 
 def self_test() -> int:
-    print("闸门决策规则自检（不调 API，不花钱）")
+    print("Gate decision rule self-test (no API calls, no money)")
     bad = 0
     for desc, raw, want_d, want_n, want_q in SELF_TEST_CASES:
         g = decide(raw, "testword", "noun")
         ok = (g["decision"], g["n"], g["quarantine"]) == (want_d, want_n, want_q)
-        print(f"  {'✅' if ok else '❌'} {desc} → {g['decision']} n={g['n']} "
-              f"quarantine={g['quarantine']}（期望 {want_d} n={want_n} quarantine={want_q}）")
+        print(f"  {'✅' if ok else '❌'} {desc} -> {g['decision']} n={g['n']} "
+              f"quarantine={g['quarantine']} (expected {want_d} n={want_n} quarantine={want_q})")
         bad += 0 if ok else 1
 
-    # 词性随条目走（不再由调用方预填）
+    # POS follows each entry (no longer pre-filled by the caller)
     g = decide(SELF_TEST_CASES[5][1], "light", "")
     poss = [e["pos"] for e in g["entries"]]
     ok = g["decision"] == "split" and poss == ["noun", "adjective"]
-    print(f"  {'✅' if ok else '❌'} 每个条目的词性由闸门给出 → {poss}")
+    print(f"  {'✅' if ok else '❌'} per-entry POS is given by the gate -> {poss}")
     bad += 0 if ok else 1
 
-    print(f"\n{'✅ 全部通过' if not bad else f'❌ {bad} 项失败'}")
+    print(f"\n{'✅ all passed' if not bad else f'❌ {bad} failed'}")
     return bad
 
 
@@ -317,11 +327,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--word")
     ap.add_argument("--pos", default="",
-                    help="[可选] 词性提示；默认留空 = 由闸门自行判定（词性本就该是闸门的产物）")
+                    help="[optional] POS hint; empty by default = let the gate decide (the POS should be a product of the gate anyway)")
     ap.add_argument("--max-tokens", type=int, default=8000)
-    ap.add_argument("--model", default=None, help="模型覆盖（默认用 profile 里的模型）")
-    ap.add_argument("--fixture", help="用现成的 LLM 输出 JSON 重放决策（不调 API）")
-    ap.add_argument("--self-test", action="store_true", help="只测决策规则，不调 API")
+    ap.add_argument("--model", default=None, help="model override (defaults to the model in the profile)")
+    ap.add_argument("--fixture", help="replay the decision from existing LLM output JSON (no API call)")
+    ap.add_argument("--self-test", action="store_true", help="test the decision rule only, no API")
     ap.add_argument("--outdir", default=str(SMOKE_DIR))
     args = ap.parse_args()
 
@@ -329,7 +339,7 @@ def main():
         sys.exit(1 if self_test() else 0)
 
     if not args.word:
-        ap.error("要么给 --word，要么用 --self-test")
+        ap.error("either give --word or use --self-test")
 
     if args.fixture:
         raw = json.loads(Path(args.fixture).read_text(encoding="utf-8"))
@@ -349,9 +359,9 @@ def main():
 
     print_summary(g)
     if usage:
-        print(f"token：prompt={usage.get('prompt_tokens', 0)} "
+        print(f"tokens: prompt={usage.get('prompt_tokens', 0)} "
               f"completion={usage.get('completion_tokens', 0)}")
-    print(f"\n闸门文件：{path}")
+    print(f"\ngate file: {path}")
 
 
 if __name__ == "__main__":

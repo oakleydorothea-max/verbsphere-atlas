@@ -1,22 +1,29 @@
 #!/usr/bin/env python3
-"""claims.py — 从一棵产物树里切出「可单独查证据的 claim」。
+"""claims.py — cut a produced tree into claims whose evidence can be checked one by one.
 
-铁律：**这一步不调用任何模型**。它只是把已经写出来的东西拆成一条条可以被
-单独追问「你凭什么这么说」的最小单位。
+Hard rule: **this step calls no model**. It only splits what has already been
+written into the smallest units that can each be asked "what makes you say that".
 
-拆法（2026-09-18 定的那六类，见 notes/2026-09-18_core-problem-confidence-calibration.md）：
-    根的形式 / 中间形（链上每一站）/ 音变 / 义变 / 同源词 / 借词还是继承
-再加两类这棵树上实际存在的：
-    边（edge = 一次具体的「从 A 到 B 由机制 M」）/ 假设（hypothesis，自带证伪条件）
+Split (the six kinds fixed on 2026-09-18, see
+notes/2026-09-18_core-problem-confidence-calibration.md):
+    root form / intermediate forms (each stop on the chain) / sound change /
+    semantic change / cognates / borrowing or inheritance
+plus two kinds that actually occur in this tree:
+    edge (one concrete "from A to B by mechanism M") / hypothesis (carries its
+    own falsification condition)
 
-用法：
-    python3 src/condeval/claims.py <batch.json>            # 打印清单
-    python3 src/condeval/claims.py <batch.json> --json     # 输出 JSON
+The claim `text` built below is prompt material — it is rendered into the
+evidence prompt, so it stays in the project's working language.
+
+Usage:
+    python3 src/condeval/claims.py <batch.json>            # print the list
+    python3 src/condeval/claims.py <batch.json> --json     # emit JSON
 """
 import json
 import sys
 from pathlib import Path
 
+# claim labels stay in the project's working language: they are injected into the evidence prompt
 CLAIM_KINDS = {
     "root": "根的形式与身份",
     "edge": "链上一节（A → B，由机制 M）",
@@ -28,7 +35,7 @@ CLAIM_KINDS = {
 
 
 def _s(v, n=400):
-    """把任意字段压成一行，太长就截。"""
+    """Flatten any field to one line; truncate if too long."""
     if v is None:
         return ""
     if isinstance(v, (dict, list)):
@@ -40,7 +47,7 @@ def extract(batch: dict) -> list[dict]:
     word = (batch.get("$meta") or {}).get("word") or "?"
     out: list[dict] = []
 
-    # 1) 根
+    # 1) root
     root = (batch.get("reconstruction") or {}).get("root") or {}
     if root.get("present", True) and root.get("form"):
         out.append({
@@ -52,7 +59,7 @@ def extract(batch: dict) -> list[dict]:
             "ref": "reconstruction.root",
         })
 
-    # 2) 链上的站（chain）
+    # 2) stops on the chain
     for st in (batch.get("reconstruction") or {}).get("chain") or []:
         tag = st.get("stage", "?")
         out.append({
@@ -64,7 +71,7 @@ def extract(batch: dict) -> list[dict]:
             "ref": f"reconstruction.chain[{tag}]",
         })
 
-    # 3) 图上的边（比 chain 更细：每个机制一条）
+    # 3) edges on the graph (finer than chain: one per mechanism)
     net = batch.get("network") or {}
     nodes = {n.get("id"): n for n in net.get("nodes") or []}
     for e in net.get("edges") or []:
@@ -79,7 +86,7 @@ def extract(batch: dict) -> list[dict]:
             "ref": f"network.edges[{e.get('id')}]",
         })
 
-    # 4) 语义演变
+    # 4) semantic change
     for s in (batch.get("semantic_trajectory") or {}).get("stages") or []:
         out.append({
             "id": f"C-{s.get('id')}",
@@ -89,7 +96,7 @@ def extract(batch: dict) -> list[dict]:
             "ref": f"semantic_trajectory.stages[{s.get('id')}]",
         })
 
-    # 5) 同源词
+    # 5) cognates
     for i, m in enumerate((batch.get("collateral_family") or {}).get("members") or [], 1):
         name = m if isinstance(m, str) else _s(m, 160)
         out.append({
@@ -100,7 +107,7 @@ def extract(batch: dict) -> list[dict]:
             "ref": f"collateral_family.members[{i - 1}]",
         })
 
-    # 6) 借词 / 继承
+    # 6) borrowing / inheritance
     bt = batch.get("borrowing_transmission") or {}
     if bt.get("present"):
         out.append({
@@ -111,7 +118,7 @@ def extract(batch: dict) -> list[dict]:
             "ref": "borrowing_transmission",
         })
 
-    # 7) 假设
+    # 7) hypotheses
     for h in batch.get("hypotheses") or []:
         out.append({
             "id": f"C-{h.get('id')}",
@@ -121,7 +128,7 @@ def extract(batch: dict) -> list[dict]:
             "ref": f"hypotheses[{h.get('id')}]",
         })
 
-    # 8) 音变（整体一段，本来就在 phonology_orthography.prose 里）
+    # 8) sound change (one block; it already lives in phonology_orthography.prose)
     ph = batch.get("phonology_orthography") or {}
     if ph.get("present") and ph.get("prose"):
         out.append({
@@ -145,7 +152,7 @@ def main(argv):
         return
     from collections import Counter
     c = Counter(x["kind"] for x in cs)
-    print(f"{len(cs)} 条 claim：" + " · ".join(f"{CLAIM_KINDS[k]} {v}" for k, v in c.items()))
+    print(f"{len(cs)} claims：" + " · ".join(f"{CLAIM_KINDS[k]} {v}" for k, v in c.items()))
     for x in cs:
         print(f"\n[{x['id']}] {x['text'][:160]}")
 

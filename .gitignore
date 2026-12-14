@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 *.key
 profiles/
+spec/smoke/    # per-run artifacts: batches, reports, caches. Never shipped.

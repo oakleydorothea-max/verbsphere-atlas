@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""evalfix/run.py — 一条命令跑完「评估 → 汇总 → 改稿 → 重渲染 → 校验」。
+"""evalfix/run.py — one command runs the whole "evaluate → merge → fix → re-render → verify" chain.
 
-六步路线第 1 步（2026-11-01 项目负责人 定案）。**粗版**：能跑通、能以 validator 0 errors 收尾
-就够；评分锚、误报率、成本报表、代码整洁**这一版都不做**。
+Step 1 of the six-step route (settled by the project owner on 2026-11-01). **Rough version**: it only
+has to run through and finish with validator 0 errors; scoring anchors, false-positive rates, cost
+reports and code tidiness are **all out of scope for this version**.
 
-    python3 src/evalfix/run.py                       # 默认 batch_noleak_flash，跑三家评委
-    python3 src/evalfix/run.py --reuse-judges DIR    # 复用已有评委报告，不花评委的钱
-    python3 src/evalfix/run.py --dry-run             # 只打印各阶段规模，不调 API
+    python3 src/evalfix/run.py                       # default batch_noleak_flash, all three judges
+    python3 src/evalfix/run.py --reuse-judges DIR    # reuse existing judge reports, no judge spend
+    python3 src/evalfix/run.py --dry-run             # only print stage sizes, no API calls
 
-阶段产物全部落在 <batch>/_evalfix/<时间戳>/：
-    judges/{astra,gemini31,argon}.md   三家评委原始回答
-    merged.json                        汇总后的待改清单（{path, instruction, why}）
-    fixes.json                         改稿模型返回的 {path: 新文字}
-    run.json                           计数 / 成本 / validator 结论 / 被丢掉的路径
+All stage artifacts land in <batch>/_evalfix/<timestamp>/:
+    judges/{astra,gemini31,argon}.md   raw answers from the three judges
+    merged.json                        merged fix list ({path, instruction, why})
+    fixes.json                         {path: new text} returned by the fixer model
+    run.json                           counts / cost / validator verdict / dropped paths
+
+Note: prompt text sent to the judge/fixer models is kept verbatim in Chinese; the parsing around it depends on Chinese punctuation.
 """
 import argparse
 import json
@@ -31,7 +34,7 @@ sys.path.insert(0, str(PROJ / "src" / "generator"))
 sys.path.insert(0, str(PROJ / "src"))
 import smoke_v03 as S  # noqa: E402
 sys.path.insert(0, str(HERE))
-import mapref  # noqa: E402  —— §↔字段对照表 / 引句命中 / 重复句（2026-11-05）
+import mapref  # noqa: E402  —— section↔field table / quote hits / duplicate sentences (2026-11-05)
 
 REQUESTY = "https://router.requesty.ai/v1/chat/completions"
 JUDGES = [
@@ -40,9 +43,10 @@ JUDGES = [
     ("argon", "vertex/gemini-4-argon"),
 ]
 
-# 2026-11-14 项目负责人 定：接下来的测试**只用一个模型**，看便宜模型够不够。
+# 2026-11-14, settled by the project owner: upcoming tests use **a single model**, to see whether a
+#   cheap model is enough.
 #   python3 src/evalfix/run.py --judges flash
-# 别名表（一个名字 = 一位评委）；也可以用「名字=完整模型名」自定义，见 parse_judges()。
+# Alias table (one name = one judge); you can also define "name=full-model-name" yourself, see parse_judges().
 JUDGE_ALIASES = {
     "flash": ("flash", "deepseek-v4-flash"),
     "deepseek": ("flash", "deepseek-v4-flash"),
@@ -53,11 +57,11 @@ JUDGE_ALIASES = {
 
 
 def parse_judges(spec):
-    """把 --judges 的字符串翻成 [(tag, model), ...]。
+    """Turn the --judges string into [(tag, model), ...].
 
     "flash"                  → [("flash", "deepseek-v4-flash")]
     "flash,gpt=openai/gpt-x" → [("flash", ...), ("gpt", "openai/gpt-x")]
-    不认识的名字直接报错（不静默忽略 —— 少一位评委没人会注意到）。
+    Unknown names are a hard error (no silent skip — a missing judge goes unnoticed).
     """
     out, seen = [], set()
     for raw in (spec or "").split(","):
@@ -68,28 +72,28 @@ def parse_judges(spec):
             tag, _, model = raw.partition("=")
             tag, model = tag.strip(), model.strip()
             if not tag or not model:
-                raise SystemExit(f"--judges 写法不对：{raw!r}（要 名字=模型名）")
+                raise SystemExit(f"--judges malformed: {raw!r} (expected name=model)")
         else:
             if raw not in JUDGE_ALIASES:
-                raise SystemExit(f"--judges 不认识 {raw!r}；可用："
-                                 f"{', '.join(sorted(JUDGE_ALIASES))} 或 名字=模型名")
+                raise SystemExit(f"--judges unknown {raw!r}; available: "
+                                 f"{', '.join(sorted(JUDGE_ALIASES))} or name=model")
             tag, model = JUDGE_ALIASES[raw]
-        if tag in seen:                      # 同名两位评委 → 报告互相覆盖，直接拦
-            raise SystemExit(f"--judges 里名字重复：{tag!r}")
+        if tag in seen:                      # same name twice → reports overwrite each other, reject
+            raise SystemExit(f"--judges duplicate name: {tag!r}")
         seen.add(tag)
         out.append((tag, model))
     if not out:
-        raise SystemExit("--judges 是空的")
+        raise SystemExit("--judges is empty")
     return out
 
 
-# 哪个评委走哪条通道：Requesty（聚合平台，$ 计价、实时回传费用）
-# 还是 profile（DeepSeek 直连，￥ 计价、按价目表折 $）。2026-11-14 加。
+# Which judge goes over which channel: Requesty (aggregator, priced in $, reports cost live)
+# or profile (DeepSeek direct, priced in CNY, converted to $ from the price table). Added 2026-11-14.
 JUDGE_ROUTER = {"flash": "profile"}
-# 直连通道的单价：元 / 百万 token（取自 cost_ledger 里实测的 pin / pout）
+# Unit price on the direct channel: CNY / million tokens (measured pin / pout from cost_ledger)
 PRICE_CNY_PER_M = {"deepseek-v4-flash": (1.02, 2.04), "deepseek-v4-pro": (3.17, 6.34)}
 USD_CNY = 6.671
-FIX_BATCH = 12          # 每次改几个字段（太大模型容易漏项）
+FIX_BATCH = 12          # how many fields per fix call (too many and the model drops items)
 
 
 def tok(usage):
@@ -102,9 +106,9 @@ def log(msg=""):
 
 
 def trace(outdir, name, rec):
-    """全流程可视化用：把「发出去的 prompt + 原始回答」落盘。
+    """For end-to-end visualization: dump "prompt sent + raw answer" to disk.
 
-    只新增文件、不改既有产物；任何异常都不许影响主流程（2026-11-03 加）。
+    Adds files only, never touches existing artifacts; no exception may affect the main flow (added 2026-11-03).
     """
     try:
         d = Path(outdir) / "trace"
@@ -112,10 +116,10 @@ def trace(outdir, name, rec):
         (d / f"{name}.json").write_text(
             json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     except Exception as exc:                                       # noqa: BLE001
-        log(f"    ⚠️  trace 落盘失败（不影响主流程）：{exc}")
+        log(f"    ⚠️  trace dump failed (main flow unaffected): {exc}")
 
 
-# ---------------------------------------------------------------- 路径工具
+# ---------------------------------------------------------------- path helpers
 def tokens(path):
     return re.findall(r"[^.\[\]]+|\[\d+\]", path)
 
@@ -140,7 +144,7 @@ def setv(obj, path, val):
 
 
 def leaf_paths(obj, prefix=""):
-    """所有非空字符串字段的路径（$meta 除外）。"""
+    """Paths of all non-empty string fields (except $meta)."""
     out = []
     if isinstance(obj, dict):
         for k, v in obj.items():
@@ -156,10 +160,10 @@ def leaf_paths(obj, prefix=""):
 
 
 def parse_json_any(text):
-    """从模型回答里取出 JSON —— 对象或数组都行。"""
+    """Pull JSON out of a model answer — object or array both fine."""
     t = (text or "").strip()
     if not t:
-        raise ValueError("空回答")
+        raise ValueError("empty answer")
     m = re.search(r"```(?:json)?\s*(.+?)\s*```", t, re.DOTALL)
     if m:
         t = m.group(1).strip()
@@ -173,7 +177,7 @@ def parse_json_any(text):
                 return json.JSONDecoder().raw_decode(t[i:])[0]
             except Exception:                                      # noqa: BLE001
                 continue
-    raise ValueError("找不到可解析的 JSON")
+    raise ValueError("no parsable JSON found")
 
 
 # ---------------------------------------------------------------- API
@@ -186,14 +190,15 @@ def requesty_key():
             for line in p.read_text(encoding="utf-8").splitlines():
                 if line.strip().startswith("REQUESTY_API_KEY"):
                     return line.split("=", 1)[1].strip().strip("\"'")
-    raise SystemExit("没有 REQUESTY_API_KEY（环境变量或项目 .env）")
+    raise SystemExit("no REQUESTY_API_KEY (env var or project .env)")
 
 
 def call_direct(model, user, max_tokens=32000):
-    """走 profile 里的 DeepSeek 直连，**不强制 JSON 输出**。
+    """Go through the DeepSeek direct channel in profile, **without forcing JSON output**.
 
-    为什么不复用 smoke_v03.call_llm：那个函数带 response_format={"type":"json_object"}，
-    是给生成层逐字段产出 JSON 用的；评委写的是一份 markdown 报告，硬按 JSON 要会退化。
+    Why not reuse smoke_v03.call_llm: that one carries response_format={"type":"json_object"},
+    which is for the generation layer producing JSON field by field; a judge writes a markdown
+    report, and forcing JSON on it degrades the output.
     """
     api_key, meta = S.load_profile()
     url = (meta["base_url"] or "").rstrip("/") + "/chat/completions"
@@ -247,7 +252,7 @@ def call_requesty(model, user, key, max_tokens=32000):
         raise RuntimeError(f"{model} HTTP {e.code}: {msg}")
 
 
-# ---------------------------------------------------------------- 阶段 1：评委
+# ---------------------------------------------------------------- stage 1: judges
 def stage_judge(mat, outdir, key, reuse=None, max_tokens=32000):
     jdir = outdir / "judges"
     jdir.mkdir(parents=True, exist_ok=True)
@@ -256,9 +261,9 @@ def stage_judge(mat, outdir, key, reuse=None, max_tokens=32000):
         for tag, _ in JUDGES:
             f = src / f"{tag}.md"
             if not f.exists():
-                raise SystemExit(f"--reuse-judges 缺少 {f}")
+                raise SystemExit(f"--reuse-judges is missing {f}")
             shutil.copy(f, jdir / f.name)
-        log(f"[1 评委] 复用 {len(JUDGES)} 份（{src}），未调用 API")
+        log(f"[1 judges] reusing {len(JUDGES)} reports ({src}), no API calls")
         return {t: (jdir / f"{t}.md").read_text(encoding="utf-8") for t, _ in JUDGES}, 0.0
 
     prompt = (HERE / "prompt_judge.md").read_text(encoding="utf-8")
@@ -268,9 +273,10 @@ def stage_judge(mat, outdir, key, reuse=None, max_tokens=32000):
         t0 = time.time()
         try:
             if JUDGE_ROUTER.get(tag) == "profile":
-                # 2026-11-14：便宜评委走 DeepSeek 直连（跟改稿同一条通道）。
-                # 好处：不依赖请求聚合平台的模型名怎么写、每百万 token 单价一眼可见；
-                # 代价：￥计价，下面按价目表折成 $ 好跟 Requesty 那几位并到一栏里。
+                # 2026-11-14: the cheap judge goes DeepSeek direct (same channel as the fixer).
+                # Upside: independent of how the aggregator names models, and the per-million-token
+                # price is visible at a glance; downside: priced in CNY, converted to $ below from
+                # the price table so it can sit in one column with the Requesty judges.
                 txt, u = call_direct(model, user, max_tokens)
                 u = u or {}
                 pt = int(u.get("prompt_tokens") or 0)
@@ -287,14 +293,14 @@ def stage_judge(mat, outdir, key, reuse=None, max_tokens=32000):
                     "response": txt, "response_chars": len(txt),
                     "usage": u, "cost_usd": c, "cost_cny": round(cny, 6),
                     "elapsed_sec": round(time.time() - t0, 1),
-                    "note": "便宜评委：DeepSeek 直连（与改稿同一条通道），单价来自价目表",
+                    "note": "cheap judge: DeepSeek direct (same channel as the fixer), unit price from the price table",
                 })
-                log(f"[1 评委] {tag:9s} {time.time()-t0:5.0f}s ans={len(txt)}字 "
+                log(f"[1 judges] {tag:9s} {time.time()-t0:5.0f}s ans={len(txt)}chars "
                     f"¥{cny:.4f}")
                 continue
             d = call_requesty(model, user, key, max_tokens)
         except Exception as exc:                                   # noqa: BLE001
-            log(f"[1 评委] {tag} 失败：{exc}")
+            log(f"[1 judges] {tag} failed: {exc}")
             reports[tag] = ""
             continue
         ch = d["choices"][0]
@@ -313,14 +319,14 @@ def stage_judge(mat, outdir, key, reuse=None, max_tokens=32000):
             "system_chars": 0, "user_chars": len(user),
             "response": txt, "response_chars": len(txt),
             "usage": u, "cost_usd": c, "elapsed_sec": round(time.time() - t0, 1),
-            "note": "评委收到的是「prompt_judge.md 模板 + 待审材料」拼成的一条 user 消息（无 system）",
+            "note": "the judge gets a single user message made of the prompt_judge.md template plus the material under review (no system)",
         })
-        log(f"[1 评委] {tag:9s} {time.time()-t0:5.0f}s finish={ch.get('finish_reason')} "
-            f"ans={len(txt)}字 ${c:.4f}")
+        log(f"[1 judges] {tag:9s} {time.time()-t0:5.0f}s finish={ch.get('finish_reason')} "
+            f"ans={len(txt)}chars ${c:.4f}")
     return reports, cost
 
 
-# ---------------------------------------------------------------- 阶段 2：汇总
+# ---------------------------------------------------------------- stage 2: merge
 MERGE_SYS = """你在整理一份或多份独立评估者对同一篇英文词源长文的错误报告，把它们合成一份可执行的改稿清单。
 （评估者可能只有一位，也可能有几位；**不要因为只有一位就自己替它补意见**，也不要凑条数。）
 
@@ -349,7 +355,7 @@ MERGE_SYS = """你在整理一份或多份独立评估者对同一篇英文词�
 def stage_merge(reports, batch, outdir, key, model, dry_run=False):
     paths = leaf_paths(batch)
     listed = "\n".join(paths)
-    # ↓↓↓ 2026-11-05 第 5 步三条之二：给汇总补「§ ↔ path」的桥（断点 A）
+    # ↓↓↓ 2026-11-05, second of the three step-5 items: give merge the "§ ↔ path" bridge (breakpoint A)
     smap = mapref.render_map_block(batch)
     hits = mapref.quote_hits(reports, batch)
     dups = mapref.dup_sentences(batch)
@@ -370,10 +376,10 @@ def stage_merge(reports, batch, outdir, key, model, dry_run=False):
             + mapref.render_refs_block(refs)
             + f"\n\n===== 可改路径清单（共 {len(paths)} 条）=====\n\n" + listed
             + "\n\n" + "\n".join(blocks))
-    log(f"[2 汇总] 输入 {len(user)} 字（路径 {len(paths)} 条，报告 "
-        f"{sum(1 for t,_ in JUDGES if (reports.get(t) or '').strip())} 份）"
-        f" · §对照表 {len(mapref.section_map(batch))} 行 · 引句命中 {len(hits)} 条"
-        f" · 重复句 {len(dups)} 条 · 评委点出多处 {len(refs)} 条")
+    log(f"[2 merge] input {len(user)} chars ({len(paths)} paths, "
+        f"{sum(1 for t,_ in JUDGES if (reports.get(t) or '').strip())} reports)"
+        f" · § table {len(mapref.section_map(batch))} rows · quote hits {len(hits)}"
+        f" · duplicate sentences {len(dups)} · multi-§ refs {len(refs)} items")
     json.dump({"section_map": mapref.section_map(batch), "quote_hits": hits,
                "dup_sentences": dups, "ref_hits": refs},
               open(outdir / "mapref.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -391,12 +397,12 @@ def stage_merge(reports, batch, outdir, key, model, dry_run=False):
         "system_chars": len(MERGE_SYS), "user_chars": len(user),
         "response": content, "response_chars": len(content),
         "usage": usage,
-        "note": "汇总的 system 是 MERGE_SYS 规则，user 里是「§对照表 + 引句命中 + 重复句 + 可改路径清单 + 三份评委报告」",
+        "note": "merge system is the MERGE_SYS rules; user holds the § table + quote hits + duplicate sentences + editable path list + the three judge reports",
     })
     try:
         items = parse_json_any(content)
     except Exception as exc:                                       # noqa: BLE001
-        raise SystemExit(f"[2 汇总] 解析不出 JSON：{exc}（原文见 merge_raw.md）")
+        raise SystemExit(f"[2 merge] cannot parse JSON: {exc} (raw text in merge_raw.md)")
     if isinstance(items, dict):
         items = items.get("items") or items.get("fixes") or []
     good, bad = [], []
@@ -410,7 +416,8 @@ def stage_merge(reports, batch, outdir, key, model, dry_run=False):
             continue
         good.append({"path": p, "instruction": it["instruction"],
                      "why": it.get("why", ""), "confidence": it.get("confidence", "high")})
-    # 同一 path 出现多次时合并指令 —— 否则下一步 dict 会把前一条静默覆盖掉
+    # when the same path shows up several times, merge the instructions — otherwise the next dict
+    # silently drops the earlier ones
     by_path, order = {}, []
     for it in good:
         if it["path"] in by_path:
@@ -425,33 +432,34 @@ def stage_merge(reports, batch, outdir, key, model, dry_run=False):
     cost = float((usage or {}).get("cost") or 0)
     json.dump(good, open(outdir / "merged.json", "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
-    log(f"[2 汇总] 有效 {merged_n} 条 → 合并同字段后 {len(good)} 条 · "
-        f"丢弃 {len(bad)} 条（路径不存在或指令为空） · ${cost:.4f}")
+    log(f"[2 merge] {merged_n} valid → {len(good)} after merging same-field entries · "
+        f"{len(bad)} dropped (path missing or instruction empty) · ${cost:.4f}")
     if bad:
-        log(f"         丢弃的 path: {bad[:8]}{' …' if len(bad) > 8 else ''}")
+        log(f"         dropped paths: {bad[:8]}{' …' if len(bad) > 8 else ''}")
     return good, cost, hits, dups, refs
 
 
-# ------------------------------------------------- 阶段 2.5：补「同一条事实的另一处」
+# --------------------------------- stage 2.5: add "another occurrence of the same fact"
 def stage_expand(items, batch, hits, dups, refs, outdir):
-    """断点 B 的确定性补丁（2026-11-05）：
-    汇总有可能还是只点了其中一处（它毕竟是个模型）。这里用机械比对再兜一次底 ——
-    评委引的原句若在多个字段都有，把其余字段补成条目；跨字段重复句同理。
-    零 API、零额外推理；补出来的每条都留痕（derived_from / matched_quote）。"""
+    """Deterministic patch for breakpoint B (2026-11-05):
+    merge may still have flagged only one of the occurrences (it is a model, after all). Mechanical
+    matching catches it here once more — if a judge-quoted sentence appears in several fields, add
+    entries for the remaining ones; same for cross-field duplicate sentences.
+    Zero API, zero extra inference; every derived entry keeps a trail (derived_from / matched_quote)."""
     before = len(items)
     items2, derived = mapref.expand_duplicates(items, batch, hits, dups, refs)
     if derived:
         json.dump(derived, open(outdir / "derived_items.json", "w", encoding="utf-8"),
                   ensure_ascii=False, indent=1)
-        log(f"[2.5 补漏] 同一条事实的另一处：{before} 条 → {len(items2)} 条（补 {len(derived)} 条，零 token）")
+        log(f"[2.5 fill gaps] another occurrence of the same fact: {before} → {len(items2)} entries ({len(derived)} added, zero tokens)")
         for d in derived:
             log(f"           + {d['path']}  ← {d['derived_from']}")
     else:
-        log(f"[2.5 补漏] 无需补条目（{before} 条）")
+        log(f"[2.5 fill gaps] nothing to add ({before} entries)")
     return items2
 
 
-# ---------------------------------------------------------------- 阶段 3：改稿
+# ---------------------------------------------------------------- stage 3: fix
 FIX_SYS = """你是学术编辑，负责修正一篇已完成的英文词源长文的局部错误。你只会收到若干条
 {path, instruction, current}：current 是该字段现有文字，instruction 说明要改什么、正确的语言事实是什么。
 要求：① **只做外科手术，不重写整段**：instruction 点名改哪一句就只改那一句，同段其余句子、例子、括号注释、破折号风格、
@@ -477,7 +485,7 @@ def stage_fix(items, batch, outdir, key, model):
         try:
             content, usage = S.call_llm(api_key, meta, FIX_SYS, user, max_tokens=32000)
         except Exception as exc:                                   # noqa: BLE001
-            log(f"[3 改稿] 第 {i//FIX_BATCH+1} 批失败：{exc}")
+            log(f"[3 fix] batch {i//FIX_BATCH+1} failed: {exc}")
             continue
         cost += float((usage or {}).get("cost") or 0)
         trace(outdir, f"step30_fix_{i//FIX_BATCH+1}", {
@@ -486,7 +494,7 @@ def stage_fix(items, batch, outdir, key, model):
             "system_chars": len(FIX_SYS), "user_chars": len(user),
             "response": content, "response_chars": len(content),
             "usage": usage,
-            "note": "改稿的 system 是 FIX_SYS 规则（外科手术式修改），user 是待改字段清单",
+            "note": "fixer system is the FIX_SYS rules (surgical edits), user is the list of fields to rewrite",
         })
         _i, _o = tok(usage)
         tin += _i
@@ -494,12 +502,12 @@ def stage_fix(items, batch, outdir, key, model):
         try:
             got = parse_json_any(content)
         except Exception as exc:                                   # noqa: BLE001
-            log(f"[3 改稿] 第 {i//FIX_BATCH+1} 批 JSON 解析失败：{exc}")
+            log(f"[3 fix] batch {i//FIX_BATCH+1} JSON parse failed: {exc}")
             continue
         if isinstance(got, list):
             got = {g["path"]: g.get("text", "") for g in got if isinstance(g, dict)}
         miss = [c["path"] for c in chunk if c["path"] not in got]
-        for c in chunk:                       # 长度闸门：模型爱把整段压成提纲
+        for c in chunk:                       # length gate: models love to squeeze a paragraph into an outline
             new = got.get(c["path"])
             if not (isinstance(new, str) and new.strip()):
                 continue
@@ -508,21 +516,21 @@ def stage_fix(items, batch, outdir, key, model):
                 rejected.append({"path": c["path"], "old": oldlen, "new": len(new)})
                 continue
             fixes[c["path"]] = new
-        log(f"[3 改稿] 第 {i//FIX_BATCH+1} 批：要 {len(chunk)} 回 {len(got)}"
-            + (f" · 缺 {miss}" if miss else ""))
+        log(f"[3 fix] batch {i//FIX_BATCH+1}: asked {len(chunk)} got {len(got)}"
+            + (f" · missing {miss}" if miss else ""))
     json.dump(fixes, open(outdir / "fixes.json", "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
-    log(f"[3 改稿] 合计 {len(fixes)} 条改写 · ${cost:.4f} · tokens {tin}+{tout}")
+    log(f"[3 fix] {len(fixes)} rewrites total · ${cost:.4f} · tokens {tin}+{tout}")
     if rejected:
-        log(f"[3 改稿] ⛔ 长度突变被拒 {len(rejected)} 条（原文保留）：")
+        log(f"[3 fix] ⛔ {len(rejected)} rejected for abrupt length change (original text kept):")
         for r in rejected:
-            log(f"         {r['path']}  {r['old']} → {r['new']} 字")
+            log(f"         {r['path']}  {r['old']} → {r['new']} chars")
     json.dump(rejected, open(outdir / "rejected_length.json", "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
     return fixes, cost, tin, tout
 
 
-# ---------------------------------------------------------------- 阶段 4/5：落地 + 校验
+# ---------------------------------------------------------------- stages 4/5: apply + verify
 def stage_apply(batch, fixes):
     changed = 0
     for path, new in fixes.items():
@@ -545,7 +553,7 @@ def stage_verify(batch):
         doc_fails = [f"{r['tag']}: {r['detail']}" for r in rep.fails()]
         doc_look = [f"{r['tag']}: {r['detail']}" for r in rep.rows if not r["ok"] and r["warn"]]
     except Exception as exc:                                       # noqa: BLE001
-        doc_fails, doc_look = [f"doccheck 起不来：{exc!r}"], []
+        doc_fails, doc_look = [f"doccheck failed to start: {exc!r}"], []
     return errors, warnings, md, doc_fails, doc_look
 
 
@@ -553,12 +561,12 @@ def stage_verify(batch):
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--batch", default=str(PROJ / "spec/smoke/batch_noleak_flash"))
-    ap.add_argument("--tag", default="", help="默认自动找目录里唯一的 *_batch.json")
-    ap.add_argument("--reuse-judges", default="", help="复用已有评委报告的目录")
-    ap.add_argument("--judge-model", default="", help="覆盖评委模型（调试用；会让每位都是同一个模型）")
+    ap.add_argument("--tag", default="", help="defaults to auto-finding the single *_batch.json in the directory")
+    ap.add_argument("--reuse-judges", default="", help="directory of existing judge reports to reuse")
+    ap.add_argument("--judge-model", default="", help="override the judge model (debug only; makes every judge the same model)")
     ap.add_argument("--judges", default="",
-                    help="评委名单，逗号分隔。别名：flash / astra / gemini31 / argon；"
-                         "也可 名字=完整模型名。例：--judges flash（一位，最便宜）")
+                    help="judge list, comma separated. Aliases: flash / astra / gemini31 / argon; "
+                         "or name=full-model-name. e.g. --judges flash (one judge, cheapest)")
     ap.add_argument("--fix-model", default="deepseek-v4-flash")
     ap.add_argument("--max-tokens", type=int, default=32000)
     ap.add_argument("--dry-run", action="store_true")
@@ -569,20 +577,20 @@ def main(argv):
     if a.tag:
         cands = [p for p in cands if p.name.startswith(a.tag)]
     if len(cands) != 1:
-        raise SystemExit(f"{bdir} 里找到 {len(cands)} 个候选 *_batch.json："
-                         f"{[c.name for c in cands]} —— 用 --tag 指定")
+        raise SystemExit(f"{bdir} holds {len(cands)} candidate *_batch.json: "
+                         f"{[c.name for c in cands]} —— pick one with --tag")
     jf = cands[0]
     tag = jf.name[:-len("_batch.json")]
     mf = bdir / f"{tag}_batch_rendered.md"
     if not mf.exists():
-        raise SystemExit(f"缺少渲染稿 {mf}")
+        raise SystemExit(f"missing rendered article {mf}")
 
     stamp = time.strftime("%Y%m%d_%H%M%S")
     outdir = bdir / "_evalfix" / stamp
     outdir.mkdir(parents=True, exist_ok=True)
     shutil.copy(jf, outdir / f"{tag}_batch.before.json")
     shutil.copy(mf, outdir / f"{tag}_batch_rendered.before.md")
-    log(f"▶ {tag} · 产物目录 {outdir}")
+    log(f"▶ {tag} · output dir {outdir}")
     t0 = time.time()
 
     batch = json.loads(jf.read_text(encoding="utf-8"))
@@ -591,23 +599,23 @@ def main(argv):
     global JUDGES
     if a.judges:
         JUDGES = parse_judges(a.judges)
-    if a.judge_model:                  # 旧参数：把每一位都换成同一个模型（会变成 N 份同模型）
+    if a.judge_model:                  # legacy flag: every judge becomes the same model (N copies of one)
         JUDGES = [(t, a.judge_model) for t, _ in JUDGES]
         if len(JUDGES) > 1:
-            log("⚠️  --judge-model 让同一个人当了几位评委；只想一位请用 --judges flash")
+            log("⚠️  --judge-model makes one model sit as several judges; use --judges flash for a single one")
     need_requesty = any(JUDGE_ROUTER.get(t) != "profile" for t, _ in JUDGES)
     key = requesty_key() if need_requesty else ""
-    log(f"[0 启动] 评委 {len(JUDGES)} 位：" +
+    log(f"[0 start] {len(JUDGES)} judges: " +
         " / ".join(f"{t}={m}" for t, m in JUDGES))
 
     if a.dry_run and not a.reuse_judges:
         reports, c1 = {t: "" for t, _ in JUDGES}, 0.0
-        log("[1 评委] dry-run：不调用")
+        log("[1 judges] dry-run: not calling")
     else:
         reports, c1 = stage_judge(mat, outdir, key, a.reuse_judges or None, a.max_tokens)
     items, c2, hits, dups, refs = stage_merge(reports, batch, outdir, key, a.fix_model, a.dry_run)
     if a.dry_run:
-        log("（--dry-run：到此为止，未调用任何 API）")
+        log("(--dry-run: stopping here, no API calls)")
         return 0
     items = stage_expand(items, batch, hits, dups, refs, outdir)
     fixes, c3, tin, tout = stage_fix(items, batch, outdir, key, a.fix_model)
@@ -629,14 +637,14 @@ def main(argv):
         }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     log("")
-    log(f"■ 改 {changed}/{len(fixes)} 个字段 · validator error {len(errors)} · "
+    log(f"■ changed {changed}/{len(fixes)} fields · validator error {len(errors)} · "
         f"doccheck fail {len(doc_fails)}")
     for e in errors[:10]:
         log(f"    ✗ {e}")
     for f in doc_fails[:10]:
         log(f"    ✗ {f}")
-    log(f"■ 花费 ${c1 + c2 + c3:.4f} · 耗时 {time.time()-t0:.0f}s · 结论 "
-        f"{'PASS ✅' if passed else 'FAIL ❌（未覆盖原文件）'}")
+    log(f"■ cost ${c1 + c2 + c3:.4f} · took {time.time()-t0:.0f}s · verdict "
+        f"{'PASS ✅' if passed else 'FAIL ❌ (original files not overwritten)'}")
     return 0 if passed else 1
 
 

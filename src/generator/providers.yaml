@@ -1,6 +1,6 @@
 # VerbSphere Provider Presets
-# 所有模型厂商的配置数据，代码只负责读取此文件。
-# 新增厂商/模型/定价 → 只改这里，不动 server.py。
+# Configuration data for every model vendor; the code only reads this file.
+# Adding a vendor/model/price -> only change here, do not touch server.py.
 
 providers:
   deepseek:
@@ -33,9 +33,11 @@ providers:
       gpt-4o:      { input: 18.25, output: 73.00 }
       gpt-4o-mini: { input: 1.10,  output: 4.40 }
 
-  # ⚠️ 这一家的报价是**美元**，不是元。
-  # 写 USD 原价 + currency: USD，由 src/cost_ledger.py 按**实时汇率**折算成元再记账。
-  # 千万别在这里手填人民币数——汇率一变账本就悄悄错了（2026-10-25 就是这么错过一次）。
+  # ⚠️ This vendor quotes prices in **USD**, not CNY.
+  # Write the original USD price + currency: USD; src/cost_ledger.py converts it to CNY at the
+  # **live FX rate** before recording.
+  # Never hand-fill a CNY number here -- one FX move and the ledger is silently wrong (that is
+  # exactly how it went wrong on 2026-10-25).
   requesty:
     name: "Requesty"
     base_url: "https://router.requesty.ai/v1"
@@ -44,6 +46,6 @@ providers:
     models:
       - id: "google/gemini-3.1-pro-preview"
         name: "Gemini 3.1 Pro (Requesty)"
-        description: "实测单价 $2 / $12 每百万 token（2026-10-25 两次探针解方程）"
+        description: "measured unit price $2 / $12 per million tokens (derived from two probe runs on 2026-10-25)"
     pricing:
       google/gemini-3.1-pro-preview: { input: 2.00, output: 12.00 }

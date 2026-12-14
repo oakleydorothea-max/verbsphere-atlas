@@ -1,40 +1,46 @@
 #!/usr/bin/env python3
-"""config.py — 评估层档位表（证据类型 → 强度）。
+"""config.py — tier table for the eval layer (evidence type → strength).
 
 ═══════════════════════════════════════════════════════════════════
-  权重本身是判断，不是测量。
+  The weights themselves are a judgement, not a measurement.
 ═══════════════════════════════════════════════════════════════════
 
-为什么必须把这句话写死在配置里
---------------------------------
-词源学是**论证学科**，不是测量学科（2026-09-18 笔记）。把
-`dict_named` 记为 3、`typology` 记为 1，再让代码算出一个"稳/较稳"，
-这个 3 和 1 **不是从数据里量出来的**，是人对"哪类证据更硬"的判断。
+Why this sentence has to be nailed into the config
+--------------------------------------------------
+Etymology is an **argumentative discipline**, not a measuring one (2026-09-18
+notes). Record `dict_named` as 3 and `typology` as 1, then let code compute a
+"稳/较稳": that 3 and that 1 are **not measured out of the data**, they are a
+human judgement of "which kind of evidence is harder".
 
-所以：
-- 不要在任何页面/JSON 里把它包装成"客观测量结果"；
-- 不要输出小数点分数（0.73 是假装精确）；
-- 有人质疑档位时，答案必须是「回到证据清单 + 回到这张表」，
-  而不是「模型说的」。
+So:
+- do not dress it up as an "objective measurement result" in any page/JSON;
+- do not emit decimal scores (0.73 is false precision);
+- when someone challenges a tier, the answer must be "go back to the evidence
+  list + go back to this table", never "the model said so".
 
-改这张表 = 改判断。改之前先写进 notes，不许静默改。
+Changing this table = changing the judgement. Write it into notes before you
+change it; silent edits are not allowed.
 """
 
-# ── 四档（顺序即强弱，0 = 无证据）──────────────────────────────
+# ── four tiers (order = strength, 0 = no evidence)──────────────
+# tier labels stay in the project's working language: they appear in saved reports
 TIERS = ["未知", "弱", "较稳", "稳"]
 LEVEL = {name: i for i, name in enumerate(TIERS)}      # 未知0 弱1 较稳2 稳3
 
-# ── 证据类型 → 强度（0–3，对应上面四档）───────────────────────
+# ── evidence type → strength (0–3, mapping onto the four tiers above)──
 #
-# 这里的排序理由（也是判断，写出来供质疑）：
-#   dict_named  3  点得出名字的辞书/文献，是"别人已经论证过"的二手结论
-#   attested    3  有文献/语料直接记载这个形式，一手材料
-#   comparative 2  同语族姐妹词的词形对应：硬证据，但"这些词真同源"仍是判断
-#   sound_law   2  音变律本身可写死，但"这个形式确实按这条律变"仍是判断
-#                  （09-18 开放问题就在这层，尚未自动可检验）
-#   typology    1  别处有同类演变先例 = 类比，不是这个词的证据
-#   dict_vague  1  只能说"一般认为"，点不出名字，无法回溯
-#   none        0  拿不出任何东西
+# Reasoning for the ordering below (also a judgement; written out to be challenged):
+#   dict_named  3  a named dictionary/source: a secondhand conclusion someone
+#                  else already argued for
+#   attested    3  the form is directly recorded in a text/corpus: first-hand material
+#   comparative 2  form correspondence with sister words of the family: hard
+#                  evidence, but "these words really are cognate" is still a judgement
+#   sound_law   2  the sound law itself can be written down, but "this form really
+#                  changed by this law" is still a judgement
+#                  (the 09-18 open problem sits on this layer, not yet machine-checkable)
+#   typology    1  a parallel change elsewhere = analogy, not evidence for this word
+#   dict_vague  1  only "it is generally held", no name, no traceback
+#   none        0  nothing to show
 SOURCE_STRENGTH = {
     "dict_named": 3,
     "attested": 3,
@@ -45,23 +51,30 @@ SOURCE_STRENGTH = {
     "none": 0,
 }
 
-# 允许的 verdict。LLM 只许在这三个里选，绝不许交分数。
+# Allowed verdicts. The LLM may only pick one of these three; never a score.
 VERDICTS = ["supports", "contradicts", "silent"]
 
-# ── 汇总规则（同样是判断）─────────────────────────────────────
-# 1. 单条 claim 的底档 = 支持它的证据里最强的那一类（取 max，不做平均）。
-#    为什么不平均：一条具名词典 + 三条含糊说法，不应该被"稀释"成较稳。
-# 2. 互证升一档：至少 2 类不同的强证据（>=2）同时支持 → +1，封顶 3。
-#    为什么：独立来源互相印证比单一来源硬，但升幅只给一档，不吹。
-# 3. 反证降一档：出现任何 contradicts → -1。
-# 4. 链/词整体：按最弱一环定档（min），有反证再降一档。
-#    为什么：一条链的可信度不可能高于它最薄的那一节。
+# ── aggregation rules (also a judgement)───────────────────────
+# 1. Base tier of a single claim = the strongest kind among the evidence that
+#    supports it (max, no averaging).
+#    Why no averaging: one named dictionary plus three vague statements should
+#    not get "diluted" down to 较稳.
+# 2. Corroboration lifts one tier: at least 2 distinct strong types (>=2)
+#    supporting at the same time → +1, capped at 3.
+#    Why: independent sources backing each other are harder than a single
+#    source, but the lift is only one tier, no inflation.
+# 3. Contradiction drops one tier: any contradicts → -1.
+# 4. Chain/word overall: tier by the weakest link (min); any contradiction
+#    drops one more tier.
+#    Why: a chain can never be more credible than its thinnest link.
 CORROBORATION_MIN_TYPES = 2
 CORROBORATION_MIN_STRENGTH = 2
 CORROBORATION_BONUS = 1
 CONTRADICTION_PENALTY = 1
 
-# ── 输出时必须原样带上的说明 ─────────────────────────────────
+# ── notes that must be carried verbatim in the output ────────
+# these two notes stay in the project's working language: they are embedded
+# verbatim into saved reports
 WEIGHT_NOTE = (
     "档位由代码按固定的证据类型权重表折算，不取 LLM 自评；"
     "权重本身是判断，不是测量——它是人对“哪类证据更硬”的判断，"

@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""run_evidence.py — 证据 pass：一条 claim 一次调用，只收证据。
+"""run_evidence.py — evidence pass: one call per claim, evidence only.
 
-用法（先估算，不花钱）：
+Usage (estimate first, spend nothing):
     python3 src/condeval/run_evidence.py --batch runs/.../window_batch.json --dry-run
-真跑：
+Real run:
     python3 src/condeval/run_evidence.py --batch ... --out runs/20261113_cond-eval-window
 
-约束：
-- LLM 只交 verdict / source_type / what / quote，**绝不交分数**。
-- key 从项目已有配置读（环境变量 或 项目 .env），
-  不打印、不落盘、不外传。
-- 先估算并写日志，再发第一次调用；估算超预算就抽样，并在 JSON 里标 coverage。
+Constraints:
+- The LLM hands back verdict / source_type / what / quote only, **never a score**.
+- The key is read from the project's existing config (env var or project .env);
+  never printed, never written to disk, never passed on.
+- Estimate and log first, then send the first call; if the estimate exceeds the
+  budget, sample, and mark coverage in the JSON.
 """
 from __future__ import annotations
 
@@ -34,7 +35,7 @@ import config as C                   # noqa: E402
 import cost_ledger                   # noqa: E402
 
 
-# ── 复用 evalfix/run.py 的调用方式（不重写一份 API 层）──────────
+# ── reuse evalfix/run.py's call path (no second API layer)──────
 def _load_evalfix():
     p = PROJ / "src" / "evalfix" / "run.py"
     spec = importlib.util.spec_from_file_location("verbsphere_evalfix_run", p)
@@ -47,18 +48,19 @@ EVALFIX = _load_evalfix()
 
 DEFAULT_MODEL = "google/gemini-3.1-pro-preview"
 BUDGET_CNY = 5.0
-# 🔴 2026-11-13 实测：这个模型是「思考模型」，reasoning_tokens 也算 output。
-# 一次调用光思考就 ~1.7k → max_tokens=1200 会把 JSON 截断，43 条里 22 条
-# 被判「调用失败」而原文其实是对的。回答本身只有 ~200 token，但预算必须按
-# 「思考 + 回答」给。别改回 1200。
+# 🔴 measured 2026-11-13: this model is a "thinking model"; reasoning_tokens
+# count as output too. Reasoning alone is ~1.7k per call → max_tokens=1200
+# truncates the JSON, and 22 of 43 records were marked "call failed" while the
+# actual answer was fine. The answer itself is only ~200 tokens, but the budget
+# must cover "thinking + answer". Do not set this back to 1200.
 MAX_TOKENS = 4000
-ASSUMED_OUT_TOKENS = 1800         # 含 reasoning；估钱用，不要再按 260 算
+ASSUMED_OUT_TOKENS = 1800         # includes reasoning; used for cost estimates, don't go back to 260
 
 
 def parse_json_array(text: str):
     t = (text or "").strip()
     if not t:
-        raise ValueError("空回答")
+        raise ValueError("empty response")
     if t.startswith("```"):
         t = t.split("```")[1]
         if t.lower().startswith("json"):
@@ -69,9 +71,10 @@ def parse_json_array(text: str):
                 return json.JSONDecoder().raw_decode(t[i:])[0]
             except Exception:                                     # noqa: BLE001
                 continue
-    raise ValueError("找不到 JSON 数组")
+    raise ValueError("no JSON array found")
 
 
+# the per-claim block built here is prompt material: it stays in the project's working language
 def build_prompt(tpl: str, word: str, lang: str, claim: dict) -> str:
     block = (f"- id: {claim['id']}\n"
              f"  kind: {claim['kind']}\n"
@@ -92,7 +95,7 @@ def estimate_one(prompt: str, prices: dict, model: str) -> tuple[float, int]:
 
 
 def sample_claims(cs: list[dict], allowed: int) -> list[dict]:
-    """超预算时的抽样：root/hyp 全留，其余每种 kind 均匀取代表。"""
+    """Sampling when over budget: keep every root/hyp, spread the other kinds evenly."""
     must = [c for c in cs if c["kind"] in ("root", "hyp")]
     rest = [c for c in cs if c["kind"] not in ("root", "hyp")]
     if allowed >= len(cs):
@@ -120,17 +123,17 @@ def main(argv=None) -> int:
     ap.add_argument("--budget", type=float, default=BUDGET_CNY)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--limit", type=int, default=0, help="只跑前 N 条（调试）")
+    ap.add_argument("--limit", type=int, default=0, help="only run the first N claims (debug)")
     ap.add_argument("--max-tokens", type=int, default=MAX_TOKENS,
-                    help="单次回答上限（含思考 token，别调小）")
+                    help="cap per response (includes thinking tokens; do not lower)")
     ap.add_argument("--fresh", action="store_true",
-                    help="无视已有 trace，全部重发（默认断点续跑）")
+                    help="ignore existing traces and resend everything (default: resume)")
     args = ap.parse_args(argv)
 
     batch_path = Path(args.batch)
     if not batch_path.exists():
         cands = sorted(glob.glob(str(PROJ / "runs" / "*" / "words" / "*" / "*.json")))
-        raise SystemExit(f"找不到 {batch_path}；候选示例：{cands[:3]}")
+        raise SystemExit(f"not found: {batch_path}; candidate examples: {cands[:3]}")
 
     batch = json.loads(batch_path.read_text(encoding="utf-8"))
     word = (batch.get("$meta") or {}).get("word") or batch_path.stem
@@ -148,13 +151,13 @@ def main(argv=None) -> int:
     import cost_ledger
     prices = cost_ledger.load_prices()
     if args.model not in prices:
-        raise SystemExit(f"价目表里没有 {args.model}，先补 providers.yaml（不许套别人的价）")
+        raise SystemExit(f"no price for {args.model} in the price table; add it to providers.yaml first (do not reuse someone else's price)")
 
     trace_dir = outdir / "trace"
     trace_dir.mkdir(exist_ok=True)
 
     def _usable_trace(cid: str) -> bool:
-        """已有且可用的 trace → 续跑时不再花钱。"""
+        """Existing usable trace → no spend on resume."""
         if args.fresh:
             return False
         f = trace_dir / f"evidence_{cid}.json"
@@ -172,25 +175,25 @@ def main(argv=None) -> int:
     todo = [c for c in cs if c["id"] not in cached]
     est_total = sum(per_call[c["id"]][0] for c in todo)
 
-    print(f"🔮 估算：{len(cs)} 条 claim ｜ 已有 trace 复用 {len(cached)} 条 ｜ "
-          f"本次待发 {len(todo)} 条 ｜ 模型 {args.model}")
+    print(f"🔮 estimate: {len(cs)} claims ｜ {len(cached)} reusable traces ｜ "
+          f"{len(todo)} to send this run ｜ model {args.model}")
     if todo:
-        print(f"   单条约 {per_call[todo[0]['id']][0]:.4f} 元（按 prompt "
-              f"{per_call[todo[0]['id']][1]} tokens + 回答 {ASSUMED_OUT_TOKENS} tokens，含思考）")
-        print(f"   本次合计约 {est_total:.4f} 元 ｜ 上限 {args.budget} 元")
+        print(f"   ~{per_call[todo[0]['id']][0]:.4f} CNY per claim (prompt "
+              f"{per_call[todo[0]['id']][1]} tokens + answer {ASSUMED_OUT_TOKENS} tokens, thinking included)")
+        print(f"   ~{est_total:.4f} CNY this run ｜ cap {args.budget} CNY")
     else:
-        print("   全部命中 trace，本次不发调用（¥0）")
+        print("   all traces hit, no calls this run (¥0)")
 
     if todo and est_total > args.budget:
         allowed = max(1, int(args.budget / max(est_total / len(todo), 1e-9) * 0.9))
         sampled = sample_claims(cs, allowed + len(cached))
-        print(f"   ⚠️ 估算超上限 → 抽样 {len(sampled)}/{len(cs)} 条（root/hyp 全留，其余每 kind 取代表）")
+        print(f"   ⚠️ estimate over cap → sampled {len(sampled)}/{len(cs)} claims (all root/hyp kept, one per kind otherwise)")
         cs = sampled
         prompts = {c["id"]: prompts[c["id"]] for c in cs}
         todo = [c for c in cs if c["id"] not in cached]
         est_total = sum(per_call[c["id"]][0] for c in todo)
     elif todo:
-        print(f"   ✅ 在预算内（估算 {est_total:.2f} 元 ≤ {args.budget} 元）")
+        print(f"   ✅ within budget (estimate {est_total:.2f} CNY ≤ {args.budget} CNY)")
 
     try:
         batch_rel = str(batch_path.resolve().relative_to(PROJ))
@@ -210,23 +213,24 @@ def main(argv=None) -> int:
         "estimated_total_cny": round(est_total, 4),
         "budget_cny": args.budget,
         "price": {k: prices[args.model][k] for k in ("input", "output", "currency", "fx", "orig_input", "orig_output")},
-        "coverage_note": "全跑" if len(cs) == len(claims_mod.extract(batch)) else f"抽样 {len(cs)}/{len(claims_mod.extract(batch))}",
+        "coverage_note": "full run" if len(cs) == len(claims_mod.extract(batch)) else f"sampled {len(cs)}/{len(claims_mod.extract(batch))}",
     }
     (outdir / "estimate.json").write_text(json.dumps(estimate_doc, ensure_ascii=False, indent=2), encoding="utf-8")
 
     if args.dry_run:
-        print(f"   dry-run：本次应花 {est_total:.4f} 元；估算已写入 {outdir / 'estimate.json'}，未发任何调用。")
+        print(f"   dry-run: this run would cost {est_total:.4f} CNY; estimate written to {outdir / 'estimate.json'}, no calls sent.")
         return 0
 
-    key = EVALFIX.requesty_key()          # 只在本进程内存里用，绝不打印
+    key = EVALFIX.requesty_key()          # memory of this process only, never printed
     if not key:
-        raise SystemExit("没有 REQUESTY_API_KEY")
+        raise SystemExit("no REQUESTY_API_KEY")
 
     def one(c: dict) -> dict:
         cid = c["id"]
         prompt = prompts[cid]
         path = trace_dir / f"evidence_{cid}.json"
-        # ── 断点续跑：已有可用 trace 就不重发（省钱，也不覆盖已花过的钱）──
+        # ── resume: an existing usable trace means no resend (saves money, and
+        #    does not overwrite money already spent)──
         if not args.fresh and path.exists():
             try:
                 old = json.loads(path.read_text(encoding="utf-8"))
@@ -254,12 +258,12 @@ def main(argv=None) -> int:
                 try:
                     arr = parse_json_array(raw)
                 except Exception as exc:                          # noqa: BLE001
-                    raise ValueError(f"回答不是 JSON 数组（finish_reason={finish}，"
-                                     f"chars={len(raw)}）：{exc}")
+                    raise ValueError(f"response is not a JSON array (finish_reason={finish}, "
+                                     f"chars={len(raw)}): {exc}")
                 rec = next((r for r in arr if isinstance(r, dict) and r.get("id") == cid), None)
                 if rec is None:
-                    raise ValueError(f"回答里没有 id={cid}"
-                                     f"（finish_reason={finish}，chars={len(raw)}）")
+                    raise ValueError(f"no id={cid} in response"
+                                     f"(finish_reason={finish}, chars={len(raw)})")
                 rec = {k: rec.get(k) for k in ("id", "verdict", "source_type", "what", "quote")}
                 rec["_audit"] = []
                 rec["_elapsed_sec"] = round(time.time() - t0, 1)
@@ -274,9 +278,10 @@ def main(argv=None) -> int:
             except Exception as exc:                              # noqa: BLE001
                 last_err = str(exc)[:300]
                 time.sleep(2 * attempt)
-        # 🔴 失败也要留证据（本轮教训：只存成功 = 把唯一的诊断线索丢掉）
+        # 🔴 failures must leave evidence too (lesson of this round: storing only
+        #    successes = throwing away the only diagnostic clue)
         bad = {"id": cid, "verdict": "silent", "source_type": "none",
-               "what": "", "quote": "—", "_audit": [f"调用失败：{last_err}"],
+               "what": "", "quote": "—", "_audit": [f"call failed: {last_err}"],
                "_elapsed_sec": 0, "_usage": {}, "_attempt": 0}
         try:
             path.write_text(
@@ -306,9 +311,10 @@ def main(argv=None) -> int:
     (outdir / "all_evidence.json").write_text(
         json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # ── 给 cost_ledger.py 的正式报告（scan 会按同一口径折算成元）──
-    # 🔴 续跑复用来的记录不计入本次账单：它们上次已经花过钱、也已有自己的
-    # run_report；再算一遍 = 记账翻倍（2026-11-13 实测抓到）。
+    # ── formal report for cost_ledger.py (scan converts it to CNY the same way)──
+    # 🔴 records reused from resume are not billed to this run: they were already
+    # paid for last time and already have their own run_report; counting them
+    # again = double booking (caught in practice on 2026-11-13).
     fresh = [r for r in results if not r.get("_resumed")]
     resumed = len(results) - len(fresh)
     report = {
@@ -335,10 +341,10 @@ def main(argv=None) -> int:
     cost = sum(c["prompt_tokens"] / 1e6 * prices[args.model]["input"] +
                c["completion_tokens"] / 1e6 * prices[args.model]["output"]
                for c in report["calls"])
-    print(f"\n✅ 证据 pass 完成：{len(results)} 条（本次真发 {len(fresh)} 条 ｜ 复用旧 trace {resumed} 条）"
-          f" ｜ 输入 {pt:,} / 输出 {ct:,} tokens ｜ 本次实际 {cost:.4f} 元（口径同 cost_ledger）")
-    print(f"   证据：{outdir / 'all_evidence.json'}")
-    print(f"   账单：{rep_path.relative_to(PROJ)}（可跑 python3 src/cost_ledger.py scan 入账）")
+    print(f"\n✅ evidence pass done: {len(results)} claims ({len(fresh)} actually sent this run ｜ {resumed} reused from trace)"
+          f" ｜ input {pt:,} / output {ct:,} tokens ｜ {cost:.4f} CNY actual (same basis as cost_ledger)")
+    print(f"   evidence: {outdir / 'all_evidence.json'}")
+    print(f"   bill: {rep_path.relative_to(PROJ)} (run python3 src/cost_ledger.py scan to book it)")
     return 0
 
 

@@ -6,10 +6,10 @@ Exhaustiveness Mandate) against the DeepSeek profile,
 produces a single JSON, validates it, renders it to markdown, and reports
 word count + rule checks.
 
-对齐基线（2026-10-03，P0-1）：SCHEMA-v0.3.md / STRUCTURE-CONTRACT-v0.3.md 现行版。
-已删除的陈旧校验：certainty_band（09-13 删）、density_report（09-13 删）、
-4–8 hypotheses 下限（09-13 删，现「任意条数，0 条合法」）、字数硬预算（09-13 删，
-contract §7「不设字数硬指标」）。新增：reconstruction.root.falsification（10-03 加）。
+Alignment baseline (2026-10-03, P0-1): current versions of SCHEMA-v0.3.md / STRUCTURE-CONTRACT-v0.3.md.
+Stale checks removed: certainty_band (removed 09-13), density_report (removed 09-13),
+the 4–8 hypotheses lower bound (removed 09-13; now "any number of items, 0 is legal"), the hard word-count budget (removed 09-13,
+contract §7 "no hard word-count target"). Added: reconstruction.root.falsification (added 10-03).
 
 Usage:
   python smoke_v03.py --word actually --pos adverb
@@ -18,6 +18,7 @@ Usage:
 import argparse
 import json
 import difflib
+import os
 import re
 import sys
 from datetime import datetime, timezone
@@ -31,16 +32,16 @@ WEBAPP_DIR = GENERATOR_DIR.parent / "webapp"
 SPEC_DIR = GENERATOR_DIR.parent.parent / "spec"
 SMOKE_DIR = SPEC_DIR / "smoke"
 PROMPT_FILE = SPEC_DIR / "GENERATION-PROMPT-v0.3.md"
-# 2026-10-25：允许用环境变量 VS_PROFILE_ID 覆盖 profile（跨厂商对比时用，如 gemini31pro-rq）。
-# 默认值不变，webapp 与既有脚本零影响。
+# 2026-10-25: allow the VS_PROFILE_ID environment variable to override the profile (used for cross-vendor comparison, e.g. gemini31pro-rq).
+# The default is unchanged; zero impact on the webapp and existing scripts.
 PROFILE_ID = __import__("os").environ.get("VS_PROFILE_ID", "95bbc73d-898")
-# 本次运行的模型覆盖（2026-10-12）：由 run_pipeline.py --model 设置；None = 用 profile 里的 model_id。
-# 放在这里而不是改 profile 文件，是因为 profile 是 webapp 生成入口共用的，改文件会连带影响它。
+# Model override for this run (2026-10-12): set by run_pipeline.py --model; None = use the profile's model_id.
+# It lives here rather than in the profile file because the profile is shared by the webapp generation entry point, so editing it would affect that too.
 MODEL_OVERRIDE = None
 
 LEGAL_EDGE_BASE = {"G", "M", "B", "C", "R", "S", "P"}
 SENTENCE_STATUS = {"write", "na", "weakened"}
-# 顶层字段 = 14（SCHEMA-v0.3.md §1）。density_report 已于 2026-09-13 提交 7b4554f 删除。
+# Top-level fields = 14 (SCHEMA-v0.3.md §1). density_report was deleted in commit 7b4554f on 2026-09-13.
 TOP_FIELDS = [
     "$meta", "abstract", "object_of_reconstruction", "evidence_scope_certainty",
     "reconstruction", "cross_disciplinary", "borrowing_transmission",
@@ -51,52 +52,52 @@ CONDITIONAL = [
     "cross_disciplinary", "borrowing_transmission",
     "phonology_orthography", "collateral_family",
 ]
-# 陈旧字段（已于 2026-09-13 从 schema 删除）：出现即说明喂进来的是旧 prompt 的产物。
+# Stale fields (removed from the schema on 2026-09-13): their presence means the input is the output of an old prompt.
 STALE_FIELDS = ["certainty_band", "density_report"]
 
-# E1–E7 穷尽性下界阈值（warn-only，黄灯交人工复核；见 notes/2026-09-04_threshold-calibration.md）
-# ⚠️ LESSONS #32：这些数字只存在于 validator（质检器），绝不允许出现在 prompt 里。
-# 宁可亮黄灯交 项目负责人 人工复核，也不用数字逼模型凑数产生幻觉。
+# E1–E7 exhaustiveness lower-bound thresholds (warn-only, yellow light → manual review; see notes/2026-09-04_threshold-calibration.md)
+# ⚠️ LESSONS #32: these numbers exist only in the validator (the QA checker); they must never appear in the prompt.
+# Better to raise a yellow light for the project owner to review manually than to use numbers to force the model to pad and hallucinate.
 THRESHOLD_WARN = {
-    "edges": 20,   # E2b 网络边数（fail < 14）
-    "blocks": 3,   # E3 跨学科层数（fail < 2）
+    "edges": 20,   # E2b network edge count (fail < 14)
+    "blocks": 3,   # E3 cross-disciplinary layer count (fail < 2)
 }
-# E1 `stages` 已于 2026-10-12 由 项目负责人 拍板**同病同治 → 降为观察项**（见 THRESHOLD_OBSERVE）。
-# 理由与 nodes 完全同构：现行分批运行的 stages 普遍 3–6 站，恒低于 warn 线 7；
-# 且 E1 自己要求每个 stage 必须是 **independently attested** 的中转态，而把构拟形式链
-# 塞进语义轨迹恰恰是**违规**（TOBO「E1 warn 7 / fail 5」在奖励违规行为）。
-# 同上：数字只存在于 validator，绝不回流进 prompt（LESSONS #32）。
-# 观察项（2026-10-11 起，E1 于 10-12 加入）：**不计入 warnings、不影响 PASS/FAIL**，只在结果里打印给人看。
-# 为什么把「nodes ≥ 24」降级：这条线**从未被任何一次运行达到过**——连 2026-09-04 校准笔记里
-# 自认的"好版本"都过不了（v03=16 节点、v04=20 节点），09-04 当时的结论就是"不能机械下调"。
-# 而 2026-10-10 的 A/B 又显示：同一份 prompt 下 nodes 反而升到 26/27（比 v04 的 20 更厚）。
-# 即：掉下去的从来不是「节点厚度」，而是别的东西（阶段数，机制=节点类型标注 / E2 双射规则）。
-# 结论：数字本身是过期的尺子，留着看趋势可以，当考核项不行。
-# 判据改用「链的完整性 + 冻结一致性」（见 notes/2026-10-11_门槛降级.md）。
-# ⚠️ 同样适用 LESSONS #32：这些数字只存在于 validator，绝不允许回流进 prompt。
+# E1 `stages` was ruled by the project owner on 2026-10-12 to be **the same disease, the same cure → downgraded to an observation item** (see THRESHOLD_OBSERVE).
+# The reasoning is exactly parallel to nodes: stages in current batched runs are typically 3–6 stations, always below the warn line of 7;
+# and E1 itself requires every stage to be an **independently attested** intermediate state, while stuffing reconstructed forms into the
+# semantic trajectory is precisely a **violation** (TOBO "E1 warn 7 / fail 5" was rewarding the violation).
+# Same as above: the numbers exist only in the validator and never flow back into the prompt (LESSONS #32).
+# Observation items (since 2026-10-11; E1 joined on 10-12): **not counted in warnings, no effect on PASS/FAIL**, only printed in the result for humans.
+# Why "nodes ≥ 24" was downgraded: this line **was never once reached by any run** — even the 2026-09-04 calibration note's
+# own admitted "good version" fails it (v03=16 nodes, v04=20 nodes), and the 09-04 conclusion was already "cannot be mechanically lowered".
+# Meanwhile the 2026-10-10 A/B showed that under the same prompt nodes actually rose to 26/27 (thicker than v04's 20).
+# That is: what kept dropping was never "node thickness" but something else (stage count, mechanism = node-type labelling / E2 bijection rule).
+# Conclusion: the numbers themselves are an expired ruler; keeping them to watch the trend is fine, using them as a grading item is not.
+# The criterion is now "chain completeness + freeze consistency" (see notes/2026-10-11_门槛降级.md).
+# ⚠️ LESSONS #32 applies equally: these numbers exist only in the validator and must never flow back into the prompt.
 THRESHOLD_OBSERVE = {
-    "nodes": 24,   # E2 网络节点数（参考线，仅打印；2026-10-11 降级）
-    "stages": 7,   # E1 语义阶段数（参考线，仅打印；2026-10-12 降级）
+    "nodes": 24,   # E2 network node count (reference line, print only; downgraded 2026-10-11)
+    "stages": 7,   # E1 semantic stage count (reference line, print only; downgraded 2026-10-12)
 }
-# ── 连通性（2026-11-05 加）──────────────────────────────────
-# 加检查之前先量了历史产物（`python3 scratch/probe_connectivity.py`，覆盖
-# `spec/smoke/**/*_batch.json` + `spec/smoke/*_v0*.json`）：
-#   **56 份里 31 份网络不连通，17 份存在零边的孤立节点。**
-# 也就是说「一张连通的图」从来不是模型的默认行为 —— 而且 **prompt 里从没要求过**。
-# 第一步：只报警告（把「断在哪、谁是孤岛」说清楚），同时在
-# `GENERATION-PROMPT-v0.6-NOLEAK.md` 的 E2(f) 补上这条要求。
-# ✅ 2026-11-05 已收紧成 "error"：用带 E2(f) 的新 prompt 重跑 cleave_2，
-#    **31 节点 / 30 边 / 1 个连通分量 / 0 孤岛**（旧 prompt 同词是 18/15/3 分量 + N18 孤岛），
-#    6 步全程 errors=0，没有一条 E2c/E2d。→ 「prompt 说了要求，模型就做」有实测了。
-#    仍然保留的代价：以后真遇到不连通的树，会走 C2「error→重跑 → 整棵 FAIL」，
-#    最多白花两轮钱换一棵干净的图 —— 这个钱值得花，因为断图是**结构性错误**，
-#    不是文风问题（列了却没接进历史的节点，等于没解释它为什么在那儿）。
-CONNECTIVITY_LEVEL = "error"   # "warn" | "error"（2026-11-05 从 warn 收紧）
-# ── C1 硬断言用的词表（2026-10-30）───────────────────────────
-# 为什么要有词表：A1 的毛病是「一站只写『经阿拉伯中转』、不点词形」，A4 的毛病是
-# 「一句散文敷衍四项语用功能」。这两件**能被机械判**，所以给它们牙；E1 的粒度
-# 老实承认没有可靠机械判据（机器不知道少了哪一站），仍然靠人读样本。
-# 词表只用于**否定式检查**（标题里有没有点名一个语言/传统），不用于判断内容真假。
+# ── connectivity (added 2026-11-05)────────────────────────────
+# Before adding the check, historical artifacts were measured (`python3 scratch/probe_connectivity.py`, covering
+# `spec/smoke/**/*_batch.json` + `spec/smoke/*_v0*.json`):
+#   **31 of 56 have disconnected networks, 17 have isolated nodes with zero edges.**
+# In other words "a connected graph" was never the model's default behaviour — and **the prompt had never asked for it**.
+# Step one: warn only (say clearly "where it breaks and which nodes are islands"), and at the same time add this
+# requirement to E2(f) of `GENERATION-PROMPT-v0.6-NOLEAK.md`.
+# ✅ 2026-11-05 tightened to "error": rerunning cleave_2 with the new prompt carrying E2(f) gave
+#    **31 nodes / 30 edges / 1 connected component / 0 islands** (same word under the old prompt was 18/15/3 components + N18 island),
+#    and all 6 steps had errors=0, not a single E2c/E2d. → "the prompt states the requirement, the model does it" now has empirical backing.
+#    The cost still kept: a genuinely disconnected tree later takes the C2 path "error → rerun → whole tree FAILs",
+#    burning at most two rounds of money to get a clean graph — money worth spending, because a broken graph is a **structural error**,
+#    not a style problem (a node that is listed but never wired into the history has not been explained: why is it there at all).
+CONNECTIVITY_LEVEL = "error"   # "warn" | "error" (tightened from warn on 2026-11-05)
+# ── word lists for the C1 hard assertions (2026-10-30)────────
+# Why word lists: A1's flaw is "a station just says 'via Arabic transmission' without naming the form", A4's flaw is
+# "one sentence of prose dismisses four pragmatic functions". Both **can be judged mechanically**, so give them teeth; E1's granularity
+# honestly admits no reliable mechanical criterion exists (a machine does not know which station is missing), so it still relies on humans reading samples.
+# The word lists are used only for **negative checks** (does the title name a language/tradition), not to judge whether the content is true.
 LANGUAGE_NAMES = [
     "proto-indo-european", "pie", "greek", "latin", "syriac", "aramaic", "arabic",
     "hebrew", "persian", "sanskrit", "avestan", "old norse", "gothic", "german",
@@ -107,26 +108,45 @@ LANGUAGE_NAMES = [
     "common law", "ecclesiastical", "medical", "scientific", "mathematical",
     "philosophical", "grammatical", "rhetorical", "computational", "liturgical",
 ]
-# A4：四项语用功能的关键词（大小写不敏感；模型用粗体标签或小标题都算命中）
+# A4: keywords for the four pragmatic functions (case-insensitive; a bold label or a subheading both count as a hit)
 SENTENCE_FUNCTION_MARKERS = {
     "mitigation / face": r"mitigat|face[- ]?(?:management|threat|saving)",
     "self-repair / postposed": r"self[- ]repair|postpos|afterthought",
     "negation / interrogation": r"negati|interrogat|question",
     "turn-initial / position": r"turn[- ]?initial|utterance[- ]?initial|sentence[- ]?initial|position[- ]?effect",
 }
-# E7（假设的可检验性）已于 2026-10-08 由 项目负责人 拍板定案：**撤掉「必须点名具体语料库」的硬要求**，
-# 改为「必须说清证据源类型 + 看什么数据」；点名具体库名 = 可选、非必须（生成层无查询工具，点名库名 = 诱导编造）。
-# validator 侧仍**刻意不实现** E7 的数字/词表检查：正则匹配库名词表正是要避免的东西；等评估层做真正的证据源检查。
-# 见 TODO.md「E7 语料库死结」（已按此结案）。
+# E7 (testability of hypotheses) was settled by the project owner on 2026-10-08: **drop the hard requirement to name a specific corpus**,
+# replacing it with "must state the evidence-source type + what data to look at"; naming a specific corpus = optional, not required (the generation layer has no query tools, so naming a corpus = inviting fabrication).
+# The validator side still **deliberately does not** implement a numeric/word-list check for E7: a regex over a list of corpus names is exactly what we want to avoid; leave real evidence-source checking to the evaluation layer.
+# See TODO.md "E7 corpus deadlock" (closed on this basis).
 
 
 def load_profile(profile_id: str = PROFILE_ID):
+    """Load the API key plus the endpoint.
+
+    Two sources, in this order:
+      1. environment variables: VS_API_KEY (or DEEPSEEK_API_KEY), optionally
+         VS_BASE_URL and VS_MODEL. A public checkout has nothing else.
+      2. the local profile store of the original private web app
+         (src/webapp/profiles/<id>.key, encrypted with .fernet_key). Not shipped.
+    """
+    env_key = os.environ.get("VS_API_KEY") or os.environ.get("DEEPSEEK_API_KEY")
+    if env_key:
+        return env_key, {
+            "base_url": os.environ.get("VS_BASE_URL", "https://api.deepseek.com/v1"),
+            "model_id": MODEL_OVERRIDE or os.environ.get("VS_MODEL", "deepseek-chat"),
+        }
     prof_dir = WEBAPP_DIR / "profiles"
+    if not (prof_dir / ".fernet_key").exists():
+        raise SystemExit(
+            "No API key found. Set VS_API_KEY (or DEEPSEEK_API_KEY); optionally VS_BASE_URL and "
+            f"VS_MODEL. There is also no local profile store at {prof_dir}."
+        )
     fernet = Fernet((prof_dir / ".fernet_key").read_bytes())
     api_key = fernet.decrypt((prof_dir / f"{profile_id}.key").read_bytes()).decode()
     meta = json.loads((prof_dir / f"{profile_id}.json").read_text(encoding="utf-8"))
     if MODEL_OVERRIDE:
-        # 2026-10-12：只覆盖本次运行的模型名，**不改 profile 文件**（webapp 仍在用原值）。
+        # 2026-10-12: override only this run's model name, **do not touch the profile file** (the web app keeps the original value).
         meta["model_id"] = MODEL_OVERRIDE
     return api_key, meta
 
@@ -154,11 +174,11 @@ def call_llm(api_key, meta, system, user, max_tokens=48000):
     data = resp.json()
     content = data["choices"][0]["message"]["content"]
     usage = data.get("usage", {})
-    # 空正文 / 空对象守卫（2026-10-08 bug 1）：开了 response_format=json_object，
-    # 模型实在没东西写（reasoning 预算耗尽 / 退化）时会吐最小合法 JSON `{}`。
-    # 这类「空但合法」的返回必须在此拦下抛错，让 call_step 的重试接管；
-    # 否则 `{}` 会被当正常结果一路写盘，后续步失去冻结网络参照，模型瞎编节点，
-    # 引爆一串悬空引用错误（computer 空树 11 个错的根因）。
+    # Empty-body / empty-object guard (2026-10-08 bug 1): with response_format=json_object enabled,
+    # when the model genuinely has nothing to write (reasoning budget exhausted / degenerate) it emits the minimal legal JSON `{}`.
+    # Such "empty but legal" returns must be caught here and raised, letting call_step's retry take over;
+    # otherwise `{}` is written to disk as a normal result, later steps lose the frozen network reference, the model invents nodes,
+    # and a chain of dangling-reference errors detonates (the root cause of the 11 errors in the empty computer tree).
     stripped = (content or "").strip()
     if not stripped:
         raise RuntimeError("empty content from API (reasoning budget likely exhausted)")
@@ -178,7 +198,7 @@ def extract_json(text):
         if start != -1 and end != -1 and end > start:
             text = text[start:end + 1]
     obj = json.loads(text)
-    # 空对象/空数组 = 模型退化产物，不是合法结果（2026-10-08 bug 1）。
+    # Empty object / empty array = degenerate model output, not a legal result (2026-10-08 bug 1).
     if isinstance(obj, dict) and not obj:
         raise ValueError("extracted empty JSON object {} — degenerate model output")
     if isinstance(obj, list) and not obj:
@@ -202,7 +222,7 @@ def all_strings(obj, acc=None):
 
 
 def leaf_items(obj, prefix=""):
-    """(path, string) pairs — 与 all_strings 同源，但带路径，报错时能指到字段。"""
+    """(path, string) pairs — same source as all_strings, but carrying the path so errors point at the field."""
     out = []
     if isinstance(obj, str):
         if obj.strip():
@@ -216,18 +236,18 @@ def leaf_items(obj, prefix=""):
     return out
 
 
-# ── E2e：弱变化类别 vs 后缀记法（2026-11-06 加）───────────────
-# 为什么加：cleave_2 的 klibāną 三处写着「class II weak + *-āną」。评委给的两个选项
-# 是「class II + *-ōną」或「class III + *-ēną」，改稿只换了标签、后缀没跟 —— 半改。
-# 这一层是**内部一致性**：一个字都不用查外部文献，正则就能判，所以归 validator，
-# 不归收敛/置信度（收敛负责「到底 class II 还是 III」，那是事实分歧）。
+# ── E2e: weak-verb class vs suffix notation (added 2026-11-06)───────────
+# Why added: klibāną in cleave_2 says "class II weak + *-āną" in three places. The two options a reviewer gave
+# were "class II + *-ōną" or "class III + *-ēną"; the revision changed only the label, the suffix did not follow — a half fix.
+# This layer is **internal consistency**: not a single external reference needs consulting, a regex can judge it, so it belongs in the validator,
+# not in convergence/confidence (convergence handles "is it really class II or III", which is a factual disagreement).
 #
-# 记法口径（写死在这里，别散落到 prompt）：
-#   class I  *-janą   ｜ class II *-ōną   ｜ class IV *-naną
-#   class III 允许 *-āną 与 *-ēną 两种记法 —— 我们引的 *klibāną（1sg *klibō / 3sg *klibaiþi）
-#   用的就是 *-āną；部分手册把第三类后缀写作 *-ēną。所以「III + *-āną」不报错，
-#   但「II + *-āną」一定报错：class II 的后缀只可能是 *-ōną。
-# ⚠️ 后缀必须带星号才算（`-on` 这种具体语言的词尾不参与判定）。
+# Notation convention (hard-coded here, do not scatter it into the prompt):
+#   class I  *-janą   | class II *-ōną   | class IV *-naną
+#   class III permits both *-āną and *-ēną — the *klibāną we cite (1sg *klibō / 3sg *klibaiþi)
+#   uses *-āną; some handbooks write the class III suffix as *-ēną. So "III + *-āną" is not an error,
+#   but "II + *-āną" definitely is: the class II suffix can only be *-ōną.
+# ⚠️ The suffix counts only if it carries an asterisk (concrete-language endings like `-on` do not take part).
 WEAK_CLASS_SUFFIXES = {
     "I": {"-janą"},
     "II": {"-ōną"},
@@ -241,11 +261,11 @@ _SUFFIX_RE = re.compile(r"\*[-‐]?(janą|ōną|āną|ēną|naną)")
 
 
 def weak_class_check(entry):
-    """同一字段里「类别号 + 后缀记法」必须自洽。返回 error 列表（不含 warnings）。
+    """Within one field, "class number + suffix notation" must be self-consistent. Returns a list of errors (no warnings).
 
-    距离分配：一个字段里可能同时提两类（"the class II suffix *-ōną replaced the class III
-    suffix *-ēną" 是**完全正确**的句子）。所以后缀按「离它最近的类别号」归属，不做
-    "第一个类别号代表全段" 这种粗判 —— 误报的代价是整棵树重跑（error 触发重跑）。
+    Distance assignment: one field may mention two classes at once ("the class II suffix *-ōną replaced the class III
+    suffix *-ēną" is a **perfectly correct** sentence). So each suffix is attributed to the nearest class number, rather than
+    the crude rule "the first class number stands for the whole passage" — the cost of a false positive is rerunning the whole tree (errors trigger a rerun).
     """
     errs = []
     for path, s in leaf_items(entry):
@@ -283,15 +303,15 @@ def has_key(obj, name):
 
 
 def connectivity(entry):
-    """网络连通性体检 —— 纯确定性、零 API、不依赖第三方图库（2026-11-05 加）。
+    """Network connectivity health check — fully deterministic, zero API, no third-party graph library (added 2026-11-05).
 
-    返回 dict：
+    Returns a dict:
         n_nodes / n_edges / n_components
-        components   [[id, …], …] 每个连通分量里的节点 id（按大小从大到小）
-        isolated     [id, …] 一条边都没有的节点
-        labels       {id: label} 只含分量里最小的那些（报错时点名用，别刷屏）
-        stranded     [{id, label, comp_size}] 掉在小子图里的节点（不是孤岛、但离主干很远）
-    没有节点时返回 n_nodes=0。
+        components   [[id, …], …] node ids in each connected component (largest first)
+        isolated     [id, …] nodes with not a single edge
+        labels       {id: label} contains only those in the smallest components (named in errors, to avoid flooding the output)
+        stranded     [{id, label, comp_size}] nodes stuck in small subgraphs (not islands, but far from the trunk)
+    Returns n_nodes=0 when there are no nodes.
     """
     net = entry.get("network") or {}
     nodes = net.get("nodes") or []
@@ -324,7 +344,7 @@ def connectivity(entry):
     isolated = [i for i in ids if not adj[i]]
     stranded = []
     if len(comps) > 1:
-        for comp in comps[1:]:                      # 除最大分量外，其余都是「掉队」的
+        for comp in comps[1:]:                      # apart from the largest component, all the rest are "stragglers"
             for i in comp:
                 stranded.append({"id": i, "label": labels.get(i, ""), "comp_size": len(comp)})
     return {
@@ -337,7 +357,7 @@ def connectivity(entry):
 
 
 def _describe_comps(c):
-    """把连通分量写成人能读的一句：2 个分量 [N1,N2…](25 节点) | [N18](1 节点)。"""
+    """Render the connected components as one human-readable sentence: 2 components [N1,N2…](25 nodes) | [N18](1 node)."""
     parts = []
     for comp in c["components"]:
         head = ",".join(comp[:3]) + ("…" if len(comp) > 3 else "")
@@ -347,9 +367,9 @@ def _describe_comps(c):
 
 
 def validate(entry, observations=None):
-    """返回 (errors, warnings)。observations 若传入 list，会追加「观察项」字符串
-    （如 nodes 数量）——这些**不参与判定**，仅供打印查看。保持 2 元组返回值不变，
-    以免破坏既有调用方（smoke_e3_ab.py / test_validator_alignment.py / run_pipeline.py）。"""
+    """Returns (errors, warnings). If observations is passed a list, "observation" strings are appended
+    (e.g. node counts) — these **take no part in the verdict**, they are for printing only. The 2-tuple return value is kept unchanged
+    so existing callers do not break (smoke_e3_ab.py / test_validator_alignment.py / run_pipeline.py)."""
     errors, warnings = [], []
 
     # top-level fields
@@ -357,12 +377,12 @@ def validate(entry, observations=None):
         if f not in entry:
             errors.append(f"missing top-level field: {f}")
 
-    # 多余顶层字段（多半是用错 prompt 或手改过 JSON）
+    # Extra top-level fields (most likely the wrong prompt was used, or the JSON was hand-edited)
     unknown = [k for k in entry if k not in TOP_FIELDS]
     if unknown:
         warnings.append(f"unexpected top-level field(s): {unknown}")
 
-    # 陈旧字段探测器（certainty_band / density_report 均于 2026-09-13 从 schema 删除）
+    # Stale-field detector (certainty_band / density_report were both removed from the schema on 2026-09-13)
     stale = [k for k in STALE_FIELDS if has_key(entry, k)]
     if stale:
         warnings.append(
@@ -376,8 +396,8 @@ def validate(entry, observations=None):
         if isinstance(obj, dict) and obj.get("present") is False and not obj.get("reason"):
             warnings.append(f"{f} present:false but no 'reason' given")
 
-    # hypotheses 形状（条数不设下限：contract §13「任意条数，0 条合法」；
-    # 原 4–8 下限已于 2026-09-13 删除——它会诱导模型多写假设凑数）
+    # hypotheses shape (no lower bound on count: contract §13 "any number of items, 0 is legal";
+    # the old 4–8 lower bound was removed on 2026-09-13 — it pushed the model to pad the list with hypotheses)
     hyps = entry.get("hypotheses")
     if not isinstance(hyps, list):
         errors.append("hypotheses is not a list")
@@ -433,8 +453,8 @@ def validate(entry, observations=None):
         for k in ("form", "gloss", "prose"):
             if not root.get(k):
                 errors.append(f"reconstruction.root missing '{k}'")
-        # root.falsification（2026-10-03 新增）：生成层写「条件本身」，随 root 一起冻结。
-        # 铁律 4：没有可证伪条件的假设 = 感觉（SPEC 骨架同款：假想的根不是根）。
+        # root.falsification (added 2026-10-03): the generation layer writes "the condition itself", frozen together with root.
+        # Iron rule 4: a hypothesis with no falsifiable condition = a feeling (same as the SPEC skeleton: a supposed root is not a root).
         fal = root.get("falsification")
         if not fal:
             errors.append("reconstruction.root missing 'falsification' (the condition itself; "
@@ -465,7 +485,7 @@ def validate(entry, observations=None):
     if isinstance(sf, dict) and sf.get("status") == "na" and not sf.get("reason"):
         errors.append("sentence_function status=na but no 'reason'")
 
-    # v0.3: stage.node_id 双射检查（E2 硬约束：轨迹↔网络一一对应）
+    # v0.3: stage.node_id bijection check (E2 hard constraint: trajectory ↔ network one-to-one)
     stages = st.get("stages", []) if isinstance(st.get("stages"), list) else []
     stage_refs = []
     for s in stages:
@@ -480,19 +500,19 @@ def validate(entry, observations=None):
     if dup_refs:
         errors.append(f"node_id referenced by multiple stages (breaks bijection): {sorted(dup_refs)}")
 
-    # A3 的低成本机械提示（2026-10-30）：站 label 里出现 "or" / "／" / "/" 往往就是
-    # 「两份职能挤在一站」的自我暴露——模型自己的写法："correction or contradiction"。
-    # 只报警告不进 error：合法用法存在（"actually / in fact" 只是并列同义标签），
-    # 但每一处都值得人工扫一眼。**这不是阶段数红线**，不看数量、只看标签的写法。
+    # Low-cost mechanical hint for A3 (2026-10-30): an "or" / "／" / "/" in a stage label usually self-exposes
+    # "two functions crammed into one station" — the model's own wording: "correction or contradiction".
+    # Warning only, never an error: legal uses exist ("actually / in fact" is just coordinate synonymous labelling),
+    # but every occurrence deserves a human glance. **This is not a stage-count red line**; it does not look at counts, only at how the label is worded.
     for s in stages:
         lab = s.get("label", "") or ""
         two = bool(re.search(r"\bor\b|／", lab, re.I))
         if not two and "/" in lab:
-            # 只看「最后一个冒号之后」那一段：冒号前是分类前缀，冒号后才是职能说法
+            # Look only at the part after the last colon: before the colon is a category prefix, after it is the function wording
             tail = lab.split(":")[-1].strip() if ":" in lab else lab
             if "/" in tail:
                 parts = [p.strip() for p in tail.split("/") if p.strip()]
-                # 紧挨 "/" 的两个词若字面高度相似 → 拼写变体（actualy/actually），不是两份职能
+                # Two words right next to "/" that are literally very similar → spelling variant (actualy/actually), not two functions
                 if len(parts) >= 2 and difflib.SequenceMatcher(
                         None, parts[0].lower()[:12], parts[1].lower()[:12]).ratio() < 0.8:
                     two = True
@@ -500,15 +520,15 @@ def validate(entry, observations=None):
             warnings.append(f"E1 stage {s.get('id','?')} label names more than one function: "
                             f"'{lab[:70]}' — one stage, one job (or state why they cannot be separated)")
 
-    # ── C1 硬断言（2026-10-30）────────────────────────────────
-    # 背景（notes/2026-10-30_缺口清单与补法.md §C1）：prompt 写了、validator 也查了，
-    # 但查出来的东西**不挡住任何东西**（E1 只进 observations，blocks 只数个数）。
-    # 这里只加「能被机械判」的那几条；判不了的（E1 粒度、E3 词形真假）老实留给人工。
+    # ── C1 hard assertions (2026-10-30)────────────────────────
+    # Background (notes/2026-10-30_缺口清单与补法.md §C1): the prompt stated it and the validator checked it,
+    # but what was checked **blocked nothing** (E1 only went into observations, blocks only got counted).
+    # Here we add only the ones that **can be judged mechanically**; what cannot (E1 granularity, whether E3 forms are real) is honestly left to humans.
     def _names_tradition(text: str) -> list:
         low = (text or "").lower()
         return [n for n in LANGUAGE_NAMES if re.search(rf"(?<![a-z]){re.escape(n)}(?![a-z])", low)]
 
-    # A1：跨学科站必须带「语言 + 词形 + 发生了什么」，不许只写「经阿拉伯中转」
+    # A1: a cross-disciplinary station must carry "language + form + what happened", not just "via Arabic transmission"
     cdx = entry.get("cross_disciplinary", {}) or {}
     cd_stations = cdx.get("stations")
     if cdx.get("present") is True:
@@ -526,14 +546,14 @@ def validate(entry, observations=None):
         blocks_cd = cdx.get("blocks") or []
         for b in blocks_cd:
             title = b.get("title", "") if isinstance(b, dict) else ""
-            # 2026-10-30：降为 warn。原打算当 error，但「点名传统」没有可靠词表——
-            # 'Roman administrative computation' / 'Common-law actual' 都是好标题，
-            # 却不在任何语言名表里。机械判得了「有没有写词形」（stations），
-            # 判不了「标题够不够具体」，后者交人工。
+            # 2026-10-30: downgraded to warn. Was meant to be an error, but there is no reliable word list for "names a tradition" —
+            # 'Roman administrative computation' / 'Common-law actual' are both good titles,
+            # yet they are not in any language-name list. A machine can judge "is the form written" (stations),
+            # but not "is the title specific enough"; the latter goes to humans.
             if not _names_tradition(title):
                 warnings.append(f"E3 block title names no listed language/tradition: '{title[:60]}' "
                                 f"(manual check — is the station locatable?)")
-        # A2：提到一个语域，就得给出该语域的实际搭配（warn，判真假留给人工）
+        # A2: if a register is mentioned, give that register's actual collocations (warn; truth is left to humans)
         for b in blocks_cd:
             if isinstance(b, dict) and len((b.get("prose") or "")) < 200:
                 warnings.append(f"E5 thin cross-disciplinary block '{str(b.get('title'))[:40]}' "
@@ -545,12 +565,12 @@ def validate(entry, observations=None):
                 if stn["language"].split()[0].lower() not in langs_in_blocks:
                     warnings.append(f"station language '{stn['language']}' never discussed in any block")
     elif cdx.get("present") is False:
-        # A1 阴性结论也必须带范围：点不出 2 个传统 = 没做排除，只是没写
+        # A1 negative conclusions must also carry scope: naming fewer than 2 traditions = no exclusion was done, just not written
         if len(_names_tradition(cdx.get("reason", ""))) < 2:
             warnings.append("cross_disciplinary.present=false with an unbounded reason — "
                             "a negative conclusion must name the traditions it rules out (A1)")
 
-    # A4：四项语用功能，缺哪项报哪项（缺一项 = 那一项没写）
+    # A4: four pragmatic functions, report each missing one (missing item = that item was not written)
     if isinstance(sf, dict) and sf.get("status") == "write":
         prose_low = (sf.get("prose") or "").lower()
         missing = [name for name, pat in SENTENCE_FUNCTION_MARKERS.items()
@@ -560,7 +580,7 @@ def validate(entry, observations=None):
                           f"four items are mandatory (mitigation/face, self-repair/postposed, "
                           f"negation/interrogation, turn-initial); say 'no instance' if true")
 
-    # E2 阶段↔节点：声明为语义阶段的节点必须被某一站引用（否则轨迹与网络不一致）
+    # E2 stage↔node: a node declared a semantic stage must be referenced by some stage (otherwise trajectory and network disagree)
     for n in nodes:
         t = str(n.get("type", "")).lower().replace("-", " ").replace("_", " ")
         if "semantic" in t and n.get("id") not in stage_refs:
@@ -569,17 +589,17 @@ def validate(entry, observations=None):
     # numeric confidence scan (iron rule 1)
     strings = all_strings(entry)
     joined = "\n".join(strings)
-    # 先把节点/边/阶段这类标识符（N15、E3、s1 …）掩掉，再扫数字置信度。
-    # 否则 light（「轻、不重」）这种词的正文里出现 "weight (N15)" 会被误判成
-    # 「weight + 数字 = 数字置信度」——2026-10-08 bug 2，纯误报。
+    # First mask identifiers such as nodes/edges/stages (N15, E3, s1 …), then scan for numeric confidence.
+    # Otherwise "weight (N15)" in the prose of a word like light ("light, not heavy") is misjudged as
+    # "weight + number = numeric confidence" — 2026-10-08 bug 2, a pure false positive.
     masked = re.sub(r"\b[A-Za-z]+\d+\b", "IDREF", joined)
-    # 2026-10-30 bug 3：**列表编号当置信度**。actually 里 "…cannot be established with
-    # certainty from the surviving record. (1) Anglo-Norman actual…" ——那个 "(1)" 是
-    # 枚举序号，被 `certainty … \d` 抓成 error。这条 error 的代价从 10-30 起变大：
-    # C2 规定 error 必须重跑，一个误报 = 白烧一棵树 + 最后整棵标 FAIL。
-    # 所以两处收紧：① 掩掉枚举序号 ② 数字必须是小数/百分比形态，纯整数一律不算。
-    masked = re.sub(r"\(\s*\d{1,3}\s*\)", "ENUMREF", masked)       # (1) (2) (iii 不在此列)
-    masked = re.sub(r"(?m)^\s*\d{1,3}[.)]\s", "ENUMREF ", masked)   # 行首 "1. " 编号
+    # 2026-10-30 bug 3: **list numbering taken as confidence**. In actually, "…cannot be established with
+    # certainty from the surviving record. (1) Anglo-Norman actual…" — that "(1)" is an
+    # enumeration index, caught by `certainty … \d` as an error. The cost of this error grew from 10-30 on:
+    # C2 requires errors to be rerun, so one false positive = burning a whole tree + marking it FAIL at the end.
+    # So two tightenings: ① mask enumeration indices ② the number must be decimal/percentage form, plain integers never count.
+    masked = re.sub(r"\(\s*\d{1,3}\s*\)", "ENUMREF", masked)       # (1) (2) (iii not included here)
+    masked = re.sub(r"(?m)^\s*\d{1,3}[.)]\s", "ENUMREF ", masked)   # line-initial "1. " numbering
     num_conf = re.findall(
         r"(?i)(?:confidence|certainty|probability|likelihood|weight|score)"
         r"[^\n]{0,25}?(?<![\w.])(?:\d+\.\d+|\d{1,3}\s*%)", masked)
@@ -594,26 +614,26 @@ def validate(entry, observations=None):
     #  keyword scan only produced false positives on ordinary English like
     #  "degree of certainty". See notes on 2026-09-01.)
 
-    # 字数预算已删除（2026-09-13）：contract §7「不设字数硬指标」——
-    # 硬预算诱导模型优先满足可机械核对的字数、牺牲无法机械核对的真实性。
-    # 渲染词数仅在 main() 里作为信息打印，不参与判定。
+    # The word-count budget has been removed (2026-09-13): contract §7 "no hard word-count target" —
+    # a hard budget pushes the model to satisfy the mechanically checkable word count first and sacrifice the truth that cannot be mechanically checked.
+    # The rendered word count is printed for information only in main() and takes no part in the verdict.
 
-    # E1–E8 穷尽性阈值（warn-only，黄灯交人工复核；绝不在 prompt 里，LESSONS #32）
-    # E1 stages：2026-10-12 由 项目负责人 拍板**降为观察项**（与 E2 nodes 同病同治）。
+    # E1–E8 exhaustiveness thresholds (warn-only, yellow light → manual review; never in the prompt, LESSONS #32)
+    # E1 stages: on 2026-10-12 the project owner ruled **downgrade to an observation item** (same disease, same cure as E2 nodes).
     if observations is not None and len(stages) < THRESHOLD_OBSERVE["stages"]:
         observations.append(
-            f"E1 semantic stages={len(stages)} (< 参考线 {THRESHOLD_OBSERVE['stages']}；观察项，不判定)")
-    # E2 nodes：2026-10-11 由 项目负责人 拍板**降为观察项**（不计 warnings / 不影响 PASS-FAIL）。
+            f"E1 semantic stages={len(stages)} (< reference line {THRESHOLD_OBSERVE['stages']}; observation item, not decisive)")
+    # E2 nodes: on 2026-10-11 the project owner ruled **downgrade to an observation item** (not in warnings / no effect on PASS-FAIL).
     if observations is not None and len(nodes) < THRESHOLD_OBSERVE["nodes"]:
         observations.append(
-            f"E2 network nodes={len(nodes)} (< 参考线 {THRESHOLD_OBSERVE['nodes']}；观察项，不判定)")
+            f"E2 network nodes={len(nodes)} (< reference line {THRESHOLD_OBSERVE['nodes']}; observation item, not decisive)")
     if len(edges) < THRESHOLD_WARN["edges"]:
         warnings.append(f"E2b network edges={len(edges)} (< warn {THRESHOLD_WARN['edges']}; fail < 14)")
 
-    # E2c/E2d 连通性（2026-11-05 加）。
-    # 为什么加：cleave_2 的形式链 N1→N11 与语义链 N12→N14 之间**一条边都没有**，
-    # N18（biblical marriage covenant）连一条边都不挂 —— 一个「列出了但没接进历史」的节点，
-    # 等于没解释它为什么在那儿。原来的 validator 一处连通性检查都没有。
+    # E2c/E2d connectivity (added 2026-11-05).
+    # Why added: in cleave_2 the formal chain N1→N11 and the semantic chain N12→N14 have **not a single edge** between them,
+    # and N18 (biblical marriage covenant) has no edge at all — a node that is "listed but never wired into the history"
+    # has not been explained: why is it there. The old validator had no connectivity check at all.
     cn = connectivity(entry)
     if cn["n_nodes"] > 1 and cn["n_components"] > 1:
         msg = (f"E2c network is split into {cn['n_components']} disconnected components: "
@@ -624,12 +644,12 @@ def validate(entry, observations=None):
         (errors if CONNECTIVITY_LEVEL == "error" else warnings).append(msg)
     if cn["isolated"]:
         names = "; ".join(f"{i} ('{(cn['labels'].get(i) or '')[:40]}')" for i in cn["isolated"][:6])
-        more = f" …共 {len(cn['isolated'])} 个" if len(cn["isolated"]) > 6 else ""
+        more = f" …{len(cn['isolated'])} in total" if len(cn["isolated"]) > 6 else ""
         msg = (f"E2d isolated node(s) with no edge at all: {names}{more} — a listed form or "
                f"system that no edge touches is not part of the reconstruction")
         (errors if CONNECTIVITY_LEVEL == "error" else warnings).append(msg)
 
-    # E2e 弱变化类别 ↔ 后缀记法（2026-11-06 加，零成本纯正则，见 weak_class_check 上方注释）
+    # E2e weak-verb class ↔ suffix notation (added 2026-11-06, zero-cost pure regex, see the comment above weak_class_check)
     errors.extend(weak_class_check(entry))
 
     cd = entry.get("cross_disciplinary", {})
@@ -638,8 +658,8 @@ def validate(entry, observations=None):
         if len(blocks) < THRESHOLD_WARN["blocks"]:
             warnings.append(f"E3 cross-disciplinary blocks={len(blocks)} (< warn {THRESHOLD_WARN['blocks']}; fail < 2)")
 
-    # E4/E5 存在性下界（从 prompt 移出；warn-only；正则代理，宁可多亮黄灯交人工）
-    # 注：E7（点名语料库）不在此实现——见文件顶部 THRESHOLD_WARN 下方的说明。
+    # E4/E5 existence lower bounds (moved out of the prompt; warn-only; regex proxies, better too many yellow lights for humans)
+    # Note: E7 (naming a corpus) is not implemented here — see the note below THRESHOLD_WARN at the top of the file.
     ph = entry.get("phonology_orthography") or {}
     if ph.get("present"):
         ipa_variants = re.findall(r"/[^/\s][^/]*/", ph.get("prose", ""))
@@ -651,8 +671,8 @@ def validate(entry, observations=None):
             " ".join(all_strings(entry)), re.I))
         if len(reg_markers) < 2:
             warnings.append(f"E5 register markers={len(reg_markers)} (warn < 2)")
-    # 遗留启发式（原标 E7，实为已删除的 deep_schema 的代理指标）：结论里的抽象层词。
-    # 仅黄灯，不判定；E7 现已改指「点名语料库」（当前不实施）。
+    # Legacy heuristic (originally labelled E7, actually a proxy for the removed deep_schema): abstraction-level words in the conclusion.
+    # Yellow light only, not decisive; E7 now means "naming a corpus" (currently not implemented).
     concl = entry.get("conclusion", "")
     level_words = set(re.findall(
         r"\b(?:root|etymological|technical|ordinary|discourse|lexical|grammatical|level|schema|opposition|abstraction|invariant)\b",
@@ -685,7 +705,7 @@ def render_md(entry):
         if root.get("gloss"):
             L.append(f"*({root.get('gloss')})*\n")
         L.append(root.get("prose", ""))
-        # Falsified-by（SCHEMA-v0.3 §4 渲染映射：§3 = form/gloss + prose + Falsified-by）
+        # Falsified-by (SCHEMA-v0.3 §4 render mapping: §3 = form/gloss + prose + Falsified-by)
         if root.get("falsification"):
             L.append(f"\n**Falsified by:** {root['falsification']}\n")
     L.append("\n## §4–8 Derivational & transmission chain\n")
@@ -732,8 +752,8 @@ def render_md(entry):
         L.append(f"| {n.get('id')} | {n.get('label')} | {n.get('type')} | {n.get('definition')} |")
     L.append("\n### §11.2 Edge types used\n")
     L.append(", ".join(net.get("edge_types_used", [])))
-    # 边类型定义表（修订 2026-09-04：此前只列缩写不列全称，造成"R 没定义"的表象。
-    # 根因在渲染层缺定义文字，不在 JSON 层用了未定义类型。此处补上，与 contract §2 对齐。）
+    # Edge-type definition table (revision 2026-09-04: previously only abbreviations were listed, not full names, which created the appearance that "R is undefined".
+    # The root cause was missing definition text in the render layer, not undefined types in the JSON layer. Added here, aligned with contract §2.)
     EDGE_DEFS = {
         "G": ("Genetic inheritance", "regular sound-change descent (PIE → Latin)"),
         "M": ("Morphological derivation", "affixation/compounding (actus + -ālis → actualis)"),
@@ -756,8 +776,8 @@ def render_md(entry):
     L.append("|---|---|---|---|---|---|")
     for ed in net.get("edges", []):
         L.append(f"| {ed.get('id')} | {ed.get('source')} | {ed.get('target')} | {ed.get('type')} | {ed.get('mechanism','')} | {ed.get('interpretation','')} |")
-    # §11.4 / §11.5（2026-10-30）：prompt 从 v0.3 起就写着「由脚本从你的 edge list 算」，
-    # 而脚本一直不存在 → 这两节被静默丢掉。现在补上：零 token、确定性、可复算。
+    # §11.4 / §11.5 (2026-10-30): the prompt has said since v0.3 "computed by script from your edge list",
+    # but the script never existed → these two sections were silently dropped. Now added: zero tokens, deterministic, recomputable.
     try:
         import sys as _sys
         from pathlib import Path as _Path
@@ -765,7 +785,7 @@ def render_md(entry):
         import network_metrics as _nm
         L.append("\n" + _nm.render_graph_block(net.get("nodes", []), net.get("edges", [])))
         L.append("\n" + _nm.render_metrics_block(net.get("nodes", []), net.get("edges", [])))
-    except Exception as exc:                      # noqa: BLE001 —— 指标算不出不许挡住渲染
+    except Exception as exc:                      # noqa: BLE001 — metrics failure must not block rendering
         L.append(f"\n_(§11.4 / §11.5 unavailable: {exc})_")
     cf = entry.get("collateral_family", {})
     if cf.get("present"):
@@ -815,7 +835,7 @@ def main():
     obs = []
     errors, warnings = validate(entry, observations=obs)
     md = render_md(entry)
-    # 词数仅作信息打印：contract §7「不设字数硬指标」（原 ≥3000 警告已于 2026-09-13 删除）。
+    # Word count for information only: contract §7 "no hard word-count target" (the old ≥3000 warning was removed on 2026-09-13).
     wc = word_count(md)
 
     SMOKE_DIR.mkdir(parents=True, exist_ok=True)
@@ -834,7 +854,7 @@ def main():
     print(f"warnings:     {len(warnings)}")
     for w in warnings:
         print(f"  ⚠️  {w}")
-    print(f"observations: {len(obs)}  (参考项，不判定)")
+    print(f"observations: {len(obs)}  (reference items, not decisive)")
     for o in obs:
         print(f"  👁  {o}")
     print(f"\nJSON: {json_path}")

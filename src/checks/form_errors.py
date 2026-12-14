@@ -157,12 +157,12 @@ def check_chain(tree: dict) -> list[dict]:
         if i and stage != chain[i - 1].get("stage", i) + 1:
             hits.append({
                 "check": "stage_number", "severity": "error", "stage": stage,
-                "detail": f"阶段号不连续：{chain[i-1].get('stage')} → {stage}",
+                "detail": f"stage numbers are not consecutive: {chain[i-1].get('stage')} → {stage}",
             })
         form = (st.get("form") or "").strip()
         if not form:
             hits.append({"check": "empty_form", "severity": "error", "stage": stage,
-                         "detail": "这一站没有形式"})
+                         "detail": "this stage has no form"})
         mech = (st.get("mechanism") or "").lower()
         not_chronological = bool(re.search(
             r"translat|calque|loan[ -]?translation|borrow|render|gloss|"
@@ -183,7 +183,7 @@ def check_chain(tree: dict) -> list[dict]:
             if continues and r0 is not None and r1 is not None and r1 + 2 <= r0:
                 hits.append({
                     "check": "date_inversion", "severity": "error", "stage": stage,
-                    "detail": f"「{prev.get('to')}」→「{st.get('to')}」像是往回走",
+                    "detail": f"'{prev.get('to')}' → '{st.get('to')}' looks like it walks backwards",
                 })
             # -- form continuity
             # A purely formal comparison cannot judge reconstructed material
@@ -214,12 +214,12 @@ def check_chain(tree: dict) -> list[dict]:
                 if best < 2:
                     hits.append({
                         "check": "form_break", "severity": "error", "stage": stage,
-                        "detail": f"「{prev.get('form')}」→「{form}」拼不上（共同部分只有 {best} 个字母）",
+                        "detail": f"'{prev.get('form')}' → '{form}' do not join up (only {best} letter(s) in common)",
                     })
                 elif best < 3:
                     hits.append({
                         "check": "form_weak_link", "severity": "observe", "stage": stage,
-                        "detail": f"「{best_pair[0]}」→「{best_pair[1]}」只剩 {best} 个字母相同",
+                        "detail": f"'{best_pair[0]}' → '{best_pair[1]}' share only {best} letter(s)",
                     })
         prev = st
     return hits
@@ -236,7 +236,7 @@ def check_network(tree: dict) -> tuple[list[dict], dict]:
             if e.get(end) not in nodes:
                 hits.append({
                     "check": "broken_edge", "severity": "error", "edge": e.get("id"),
-                    "detail": f"边 {e.get('id')} 指向不存在的节点 {e.get(end)!r}",
+                    "detail": f"edge {e.get('id')} points at a node that does not exist {e.get(end)!r}",
                 })
         if e.get("type") == "G":
             g_nodes.add(e.get("source"))
@@ -264,7 +264,7 @@ def check_network(tree: dict) -> tuple[list[dict], dict]:
         stray = [x for g in groups[1:] for x in g]
         hits.append({
             "check": "disconnected", "severity": "error",
-            "detail": f"图断成 {len(groups)} 块（{sizes}），没接进历史的节点：{', '.join(stray[:8])}",
+            "detail": f"graph split into {len(groups)} piece(s) ({sizes}); nodes not wired into the history: {', '.join(stray[:8])}",
         })
     return hits, {"nodes": nodes, "edges": edges, "g_nodes": g_nodes}
 
@@ -289,7 +289,7 @@ def check_text_vs_graph(tree: dict, net: dict) -> list[dict]:
                     if nid in net["g_nodes"]:
                         hits.append({
                             "check": "text_vs_graph", "severity": "observe", "node": nid,
-                            "detail": f"这句话说「没有关系」，但节点 {lab} 在图上连着 G（同源）边：{sent[:160]}",
+                            "detail": f"this sentence says 'no relation', but node {lab} is wired to G (genetic) edges in the graph: {sent[:160]}",
                         })
                     break
     return hits
@@ -346,11 +346,11 @@ def main(argv=None) -> int:
 
     total_e = sum(len(r["errors"]) for r in reports)
     total_o = sum(len(r["observations"]) for r in reports)
-    print(f"\n合计：{len(reports)} 棵树 / errors={total_e} / observe={total_o}")
+    print(f"\ntotal: {len(reports)} trees / errors={total_e} / observe={total_o}")
 
     if args.json:
         Path(args.json).write_text(json.dumps(reports, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"报告写到 {args.json}")
+        print(f"report written to {args.json}")
     return 0
 
 

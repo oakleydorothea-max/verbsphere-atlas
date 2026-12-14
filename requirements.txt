@@ -1,5 +1,4 @@
-markdown
-requests
-cryptography
-fastapi
-uvicorn
+# Everything is stdlib except these three.
+markdown      # paper-style HTML rendering (src/display/paper.py)
+requests      # HTTP calls to the model endpoint (src/generator/smoke_v03.py)
+cryptography  # decrypting the locally stored API key (src/generator/smoke_v03.py)

@@ -65,6 +65,10 @@ demo/pipeline_window.html end-to-end visualisation (input and output of every st
 
 The HTML in `demo/` is **self-contained**: double-click and it opens, no network needed.
 
+**Left out on purpose.** An earlier design (schema 6.2, a web app, a separate story-engine prompt, sample words generated back then) is not in this repository: it no longer matches what runs, and its sample data was written in Chinese. The two oldest article-prompt documents are kept for provenance under `spec/archive/`.
+
+**Where Chinese still appears.** The prompts inside `src/evalfix/` and `src/condeval/` — what was actually sent to the judge / fixer / evidence models — are Chinese, and the code that parses their answers matches Chinese punctuation. They are kept verbatim rather than translated, because translating them would silently change an untested code path. Everything a reader is meant to read — README, comments, log output, the optional generation prompt, the rendering layer, the demo pages — is English.
+
 ## How to run
 
 ```bash
@@ -81,7 +85,7 @@ python3 src/run_pipeline.py --words window             # a real run
 1. **Single-model blind spot**: when generation and evaluation use the same model, it cannot find its own mistakes. A cheaper judge was tested at ≈¥0.14 per word; the quality comparison has not been done.
 2. **No verifier**: math and code tasks can be checked by a compiler. Etymology has nothing of the kind — that, not the prompt, is the root reason costs cannot be pushed down.
 3. **Output drifts**: the same prompt, run at different times, yields different section counts and levels of detail (one observed case: "stage count went from 10 to 4").
-4. **Typesetting**: the display layer is English paper style and the terminology has no Chinese counterpart.
+4. **Typesetting**: the display layer imitates an English-language paper (running head, section numbering, hanging indents). It is a look, not a journal template — it follows no particular style guide.
 
 ## Licence
 

@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""scorer.py — 纯代码：证据 → 档位。
+"""scorer.py — pure code: evidence → tier.
 
-输入是 run_evidence.py 落盘的证据清单（LLM 只交了 verdict / source_type /
-what / quote，没有交任何分数）。输出是四档之一 + 一句话理由 + 原证据数组。
+Input is the evidence list written to disk by run_evidence.py (the LLM handed
+over verdict / source_type / what / quote only, no scores). Output is one of the
+four tiers + a one-line reason + the original evidence array.
 
-铁律：
-- 这里**不调用模型**。
-- 这里**不产生小数点分数**。只有 未知 / 弱 / 较稳 / 稳。
-- 每条档位都必须能顺着 evidence[] 回到具体说法与引文。
+Hard rules:
+- **no model calls** here.
+- **no decimal scores** here. Only the four tier labels:
+  未知 (unknown) / 弱 (weak) / 较稳 (fairly solid) / 稳 (solid).
+- every tier must be traceable through evidence[] back to a concrete statement
+  and quote.
 """
 from __future__ import annotations
 
@@ -17,27 +20,27 @@ from typing import Iterable
 import config as C
 
 
-# ── 单条 evidence 的清洗 ─────────────────────────────────────
+# ── cleaning a single evidence record ────────────────────────
 FORBIDDEN_KEYS = {"score", "confidence", "probability", "weight", "rating", "tier"}
 
 
 def audit_record(rec: dict) -> list[str]:
-    """检查 LLM 有没有越界（自己报分数/档位）。越界不采用，但留痕。"""
+    """Check whether the LLM stepped out of bounds (reporting its own score/tier). Out-of-bounds values are not used, but are logged."""
     bad = []
     for k in rec:
         if str(k).lower() in FORBIDDEN_KEYS:
-            bad.append(f"越界字段 {k}")
+            bad.append(f"out-of-bounds field {k}")
     v = str(rec.get("verdict") or "").lower()
     if v not in C.VERDICTS:
-        bad.append(f"verdict 非法：{v or '空'}")
+        bad.append(f"invalid verdict: {v or 'empty'}")
     st = str(rec.get("source_type") or "").lower()
     if st not in C.SOURCE_STRENGTH:
-        bad.append(f"source_type 非法：{st or '空'}")
+        bad.append(f"invalid source_type: {st or 'empty'}")
     return bad
 
 
 def clean_record(rec: dict) -> dict:
-    """只保留允许的五个字段，其他一律丢掉（包括模型偷偷给的分数）。"""
+    """Keep only the five allowed fields; drop everything else (including scores the model sneaked in)."""
     return {
         "id": rec.get("id"),
         "verdict": str(rec.get("verdict") or "silent").lower(),
@@ -47,7 +50,7 @@ def clean_record(rec: dict) -> dict:
     }
 
 
-# ── 核心：一条 claim → 档位 ──────────────────────────────────
+# ── core: one claim → tier ──────────────────────────────────
 def score_claim(claim_id: str, evs: Iterable[dict]) -> dict:
     evs = [clean_record(e) for e in evs]
     supports = [e for e in evs if e["verdict"] == "supports"]
@@ -71,20 +74,20 @@ def score_claim(claim_id: str, evs: Iterable[dict]) -> dict:
 
     tier = C.TIERS[base]
 
-    # ── 一句话理由（只用证据说事，不吹）──────────────────────
+    # ── one-line reason (evidence only, no inflation)──────────
     if not supports and not contradicts:
-        reason = f"{len(evs)} 条取证全部没拿到可回溯证据（silent/none）→ 未知"
+        reason = f"{len(evs)} evidence records produced nothing traceable (silent/none) → 未知"
     elif not supports and contradicts:
-        reason = (f"有 {len(contradicts)} 条反证、无支持证据"
-                  f"（{contradicts[0]['source_type']}）→ {tier}")
+        reason = (f"only refuting evidence: {len(contradicts)} contradicting records, no support"
+                  f" ({contradicts[0]['source_type']}) → {tier}")
     else:
         best = max(supports, key=lambda e: C.SOURCE_STRENGTH.get(e["source_type"], 0))
-        reason = (f"最强证据为 {best['source_type']}"
-                  f"（{best['what'][:40] or '未说明'}）")
+        reason = (f"strongest evidence is {best['source_type']}"
+                  f"({best['what'][:40] or 'unspecified'})")
         if corroborated:
-            reason += f"，另有 {len(strong_types) - 1} 类强证据互证"
+            reason += f", plus {len(strong_types) - 1} more strong types corroborating"
         if had_contradiction:
-            reason += f"，但有 {len(contradicts)} 条反证（{contradicts[0]['source_type']}）降一档"
+            reason += f", but {len(contradicts)} contradicting records ({contradicts[0]['source_type']}) drop it one tier"
         reason += f" → {tier}"
 
     return {
@@ -100,7 +103,8 @@ def score_claim(claim_id: str, evs: Iterable[dict]) -> dict:
     }
 
 
-# ── 整棵树：分 scope 汇总 ────────────────────────────────────
+# ── whole tree: aggregate per scope ─────────────────────────
+# tier labels stay in the project's working language: they appear in saved reports
 def _min_tier(rows: list[dict], extra_penalty: bool = False) -> str:
     if not rows:
         return "未知"

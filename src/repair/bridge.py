@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""接骨 bridge.py — 把断成两块的关系网接回去，顺便补跨学科站（2026-11-14）
+"""bridge.py — reconnect a relation network torn in two, and top up cross-disciplinary stations on the way (2026-11-14)
 
-为什么有这个东西
-----------------
-validator 的 E2c 要求「每个节点都能沿边走到别的节点」。多义词（run / bank / set / spring）
-分支一多，模型常在两条链之间漏画一根线 → 两块各自成网 → error → 按规则重跑（默认 2 次），
-第二次照样在同一处漏 → 整棵 FAIL、不写成品。run 两轮都这么死的（¥1.92 白跑，无成品）。
+Why this exists
+---------------
+The validator's E2c requires "every node can reach another node along edges". Once a polysemous word (run / bank / set / spring)
+splits into more branches, the model often misses one line between two chains → two separate networks → error → rerun by the rules (2 times by default),
+the second pass misses the same place again → the whole tree FAILs, no artifact written. run died that way twice (¥1.92 burnt, no artifact).
 
-这不是内容编错，是「图漏了一根线」——恰好是能机械看见、也能定点补的一种错。
-所以不重跑整棵树（6 步，约 ¥0.5–1.9），只问一次：
-  「这块该接在哪个已有节点上、什么关系、一句话机制」。
-run 那次另一条 error（跨学科 present=true 却没有 stations）同一性质：写了这一层，漏了必填的站。
-一次调用里一起补。
+That is not a content mistake, it is "the graph missed one line" — exactly the kind of error that can be seen mechanically and patched in place.
+So the whole tree is not rerun (6 steps, about ¥0.5–1.9); one question is asked instead:
+  "which existing node should this attach to, what relation, one-line mechanism".
+The other error in that run (cross-disciplinary present=true but no stations) is the same in nature: the layer was written, the mandatory station was missed.
+Both get patched in one call.
 
-用法
-----
+Usage
+-----
   python3 src/repair/bridge.py --file spec/smoke/batch/run_batch.FAIL.json --dry-run
   python3 src/repair/bridge.py --file spec/smoke/batch/run_batch.FAIL.json --out fixed.json
-  python3 src/repair/bridge.py --file <batch.json> --write      # 就地修（先存 .bak-<时间戳>）
+  python3 src/repair/bridge.py --file <batch.json> --write      # patch in place (saves .bak-<timestamp> first)
 
-红线
-----
-1. 只加边、只补站，**不改任何已有字段**；改完重跑完整 validator，不是只查连通性。
-2. 补进去的边**另存一份记录**（bridge report），不往 edge 对象里塞 + 自定义字段（怕 schema 不认识）。
-3. 拿不到合法边就老实报失败，不硬凑一条假的。
+Red lines
+---------
+1. Only add edges, only add stations, **never change an existing field**; after patching, rerun the full validator, not just connectivity.
+2. Edges that were added **get their own record** (bridge report); no extra + custom fields stuffed into the edge object (the schema might not accept them).
+3. If no valid edge can be had, report the failure honestly; do not force a fake one.
 """
 import argparse
 import json
@@ -86,13 +86,13 @@ TPL_STATIONS_OUT = ', "stations": [{"language": "...", "term": "...", "event": "
 
 
 def load_entry(path: Path):
-    """兼容三种落盘形状：{entry, errors…}（FAIL 文件）/ {entry}/ 裸 entry。"""
+    """Tolerate three on-disk shapes: {entry, errors…} (FAIL file) / {entry} / bare entry."""
     d = json.loads(path.read_text(encoding="utf-8"))
     if isinstance(d, dict) and isinstance(d.get("entry"), dict):
         return d["entry"], d, True
     if isinstance(d, dict) and "network" in d:
         return d, {"entry": d}, False
-    raise SystemExit(f"看不懂这个文件的结构：{path}")
+    raise SystemExit(f"cannot make sense of this file's structure: {path}")
 
 
 def node_line(n: dict) -> str:
@@ -126,7 +126,7 @@ def build_prompt(entry: dict, word: str, comps, main_i: int, island_i: int,
     return p
 
 
-# ── 应用补丁 ─────────────────────────────────────────────
+# ── applying the patch ───────────────────────────────────
 def next_edge_id(edges) -> int:
     mx = 0
     for e in edges:
@@ -137,7 +137,7 @@ def next_edge_id(edges) -> int:
 
 
 def apply_edges(entry: dict, edges: list) -> tuple[list, list]:
-    """只加边。返回 (加进去的, 被拒的+理由)。"""
+    """Add edges only. Returns (added, rejected + reason)."""
     net = entry["network"]
     ids = {n["id"] for n in net["nodes"]}
     have = {(e.get("source"), e.get("target")) for e in net["edges"]}
@@ -145,23 +145,23 @@ def apply_edges(entry: dict, edges: list) -> tuple[list, list]:
     added, rejected = [], []
     for e in edges or []:
         if not isinstance(e, dict):
-            rejected.append((e, "不是对象")); continue
+            rejected.append((e, "not an object")); continue
         s, t, ty = e.get("source"), e.get("target"), e.get("type")
         mech, interp = (e.get("mechanism") or "").strip(), (e.get("interpretation") or "").strip()
         if s not in ids or t not in ids:
-            rejected.append((e, f"节点不存在：{s} → {t}")); continue
+            rejected.append((e, f"node does not exist: {s} → {t}")); continue
         if s == t:
-            rejected.append((e, "自己指自己")); continue
+            rejected.append((e, "points at itself")); continue
         if ty not in EDGE_GLOSS:
-            rejected.append((e, f"边类型不在 7 种里：{ty}")); continue
+            rejected.append((e, f"edge type not among the 7: {ty}")); continue
         if not mech or not interp:
-            rejected.append((e, "mechanism / interpretation 空")); continue
+            rejected.append((e, "mechanism / interpretation empty")); continue
         if (s, t) in have:
-            rejected.append((e, "这条边已经存在")); continue
+            rejected.append((e, "this edge already exists")); continue
         new = {"id": f"E{nid}", "source": s, "target": t, "type": ty,
                "mechanism": mech, "interpretation": interp}
         if e.get("low_confidence"):
-            new["_bridge_low_confidence"] = True     # 只做记录，渲染层不认就当没有
+            new["_bridge_low_confidence"] = True     # record only; if the renderer ignores it, treat it as absent
         net["edges"].append(new)
         have.add((s, t))
         added.append(new)
@@ -172,15 +172,15 @@ def apply_edges(entry: dict, edges: list) -> tuple[list, list]:
 def apply_stations(entry: dict, stations: list) -> tuple[list, list]:
     cdx = entry.get("cross_disciplinary") or {}
     if cdx.get("present") is not True:
-        return [], [(s, "cross_disciplinary.present 不是 true") for s in (stations or [])]
+        return [], [(s, "cross_disciplinary.present is not true") for s in (stations or [])]
     if isinstance(cdx.get("stations"), list) and cdx["stations"]:
-        return [], [(s, "已经有 stations，不覆盖") for s in (stations or [])]
+        return [], [(s, "stations already present, not overwriting") for s in (stations or [])]
     added, rejected = [], []
     for s in stations or []:
         if not isinstance(s, dict):
-            rejected.append((s, "不是对象")); continue
+            rejected.append((s, "not an object")); continue
         if not all((s.get(k) or "").strip() for k in ("language", "term", "event")):
-            rejected.append((s, "language / term / event 缺")); continue
+            rejected.append((s, "language / term / event missing")); continue
         added.append({"language": s["language"].strip(), "term": s["term"].strip(),
                       "event": s["event"].strip()})
     if added:
@@ -198,7 +198,7 @@ def validate_now(entry) -> dict:
             "isolated": cn["isolated"], "pass": not errs}
 
 
-# ── 第二道：让另一个模型看「刚接的那根线站不站得住」（2026-11-14）───────
+# ── second pass: have another model check whether the line just added holds up (2026-11-14) ───────
 REVIEW_SYS = """You are a second reader checking edges that were just added to an etymology network.
 You do not rewrite anything. You judge one thing only: does each added edge hold as a historical step?
 You may use only the node list given to you. If the dates, forms or languages make the edge impossible
@@ -232,12 +232,12 @@ def _node_brief(entry) -> str:
 
 
 def review_added(entry, added, word, api_key, meta, max_tokens=3000):
-    """对刚加的边做一次独立判断。**只记录，不改树**（删了边图又断了）。
+    """Run one independent judgement on the edges just added. **Record only, do not touch the tree** (deleting an edge breaks the graph again).
 
-    返回 {"verdicts": [...], "usage": {...}, "note": str}；失败返回 {"error": ...}。
+    Returns {"verdicts": [...], "usage": {...}, "note": str}; on failure returns {"error": ...}.
     """
     if not added:
-        return {"verdicts": [], "note": "没有新增边，跳过"}
+        return {"verdicts": [], "note": "no new edges, skipping"}
     lines = []
     for e in added:
         lines.append(f'  {e["id"]}: {e["source"]} → {e["target"]} [{e["type"]}] '
@@ -258,16 +258,16 @@ def review_added(entry, added, word, api_key, meta, max_tokens=3000):
                        for k in ("holds", "unsure", "false")}}
 
 
-# ── 主流程 ───────────────────────────────────────────────
+# ── main flow ────────────────────────────────────────────
 def repair_entry(entry, word, model="deepseek-v4-flash", max_tokens=6000,
                  check=True, dry_run=False, out=print):
-    """就地接骨，返回 repairs 报告。**给流水线直接调用**（不落盘、不读文件）。
+    """Bridge in place and return the repairs report. **Called straight from the pipeline** (no disk writes, no file reads).
 
-    与 CLI 的区别：这里只动传进来的 dict，文件读写留给调用方。
+    Difference from the CLI: only the dict handed in is touched here; file I/O is left to the caller.
     """
     before = validate_now(entry)
-    out(f"[{word}] 修前：{before['n_nodes']} 节点 / {before['n_edges']} 边 / "
-        f"{before['n_components']} 块 / errors {len(before['errors'])}")
+    out(f"[{word}] before: {before['n_nodes']} nodes / {before['n_edges']} edges / "
+        f"{before['n_components']} component(s) / errors {len(before['errors'])}")
     for e in before["errors"]:
         out("   ✗ " + str(e)[:160])
 
@@ -277,7 +277,7 @@ def repair_entry(entry, word, model="deepseek-v4-flash", max_tokens=6000,
                "before": {k: before[k] for k in ("n_nodes", "n_edges", "n_components", "pass")},
                "steps": []}
     if before["pass"] and not need_stations:
-        out("没活干：已经连通、站点也在。")
+        out("nothing to do: already connected and the stations are there.")
         repairs["noop"] = True
         repairs["after"] = dict(repairs["before"])
         return repairs
@@ -311,46 +311,46 @@ def repair_entry(entry, word, model="deepseek-v4-flash", max_tokens=6000,
             "stations_added": st_add, "stations_rejected": st_rej,
             "raw_edges": (data or {}).get("edges"),
         })
-        out(f"  {tag}: 加边 {len(added)} 条 / 拒 {len(rej)} 条 · 补站 {len(st_add)} 个 "
+        out(f"  {tag}: {len(added)} edges added / {len(rej)} rejected · {len(st_add)} stations added "
             f"· {round(time.time() - t0, 1)}s")
 
     if check and added_all:
-        # 第二道：同一个便宜的模型换个角色，只看「这线站不站得住」
+        # second pass: the same cheap model in a different role, looking only at "does this line hold up"
         rev = review_added(entry, added_all, word, api_key, meta)
         repairs["review"] = rev
         c = rev.get("counts") or {}
         if rev.get("error"):
-            out(f"  独立复查：调不通（{rev['error'][:80]}）→ 只当没查过")
+            out(f"  independent review: call failed ({rev['error'][:80]}) → treated as not checked")
         else:
-            out(f"  独立复查：站得住 {c.get('holds',0)} / 拿不准 {c.get('unsure',0)} / "
-                f"站不住 {c.get('false',0)}")
+            out(f"  independent review: holds {c.get('holds',0)} / unsure {c.get('unsure',0)} / "
+                f"does not hold {c.get('false',0)}")
             for v in rev.get("verdicts") or []:
                 if v.get("verdict") != "holds":
-                    out(f"     · {v.get('id')} {v.get('verdict')}：{v.get('why','')[:120]}")
+                    out(f"     · {v.get('id')} {v.get('verdict')}: {v.get('why','')[:120]}")
 
     after = validate_now(entry)
     repairs["after"] = {k: after[k] for k in ("n_nodes", "n_edges", "n_components", "pass")}
     repairs["after_errors"] = after["errors"]
-    out(f"[{word}] 修后：{after['n_nodes']} 节点 / {after['n_edges']} 边 / "
-        f"{after['n_components']} 块 / errors {len(after['errors'])}")
+    out(f"[{word}] after: {after['n_nodes']} nodes / {after['n_edges']} edges / "
+        f"{after['n_components']} component(s) / errors {len(after['errors'])}")
     for e in after["errors"]:
         out("   ✗ " + str(e)[:160])
     return repairs
 
 
 def main():
-    ap = argparse.ArgumentParser(description="接骨：连通性 / 跨学科站的定点补写")
-    ap.add_argument("--file", required=True, help="batch.json 或 *_batch.FAIL.json")
-    ap.add_argument("--word", default="", help="词（默认从 $meta 读）")
+    ap = argparse.ArgumentParser(description="bridge repair: targeted patching of connectivity / cross-disciplinary stations")
+    ap.add_argument("--file", required=True, help="batch.json or *_batch.FAIL.json")
+    ap.add_argument("--word", default="", help="word (read from $meta by default)")
     ap.add_argument("--model", default="deepseek-v4-flash")
     ap.add_argument("--max-tokens", type=int, default=6000)
-    ap.add_argument("--out", default="", help="写到新文件（默认只打印，不落盘）")
-    ap.add_argument("--write", action="store_true", help="就地修（先存 .bak-<时间戳>）")
-    ap.add_argument("--dry-run", action="store_true", help="只组装提示词，不调 API")
+    ap.add_argument("--out", default="", help="write to a new file (default: print only, nothing on disk)")
+    ap.add_argument("--write", action="store_true", help="patch in place (saves .bak-<timestamp> first)")
+    ap.add_argument("--dry-run", action="store_true", help="assemble the prompt only, do not call the API")
     ap.add_argument("--no-check", action="store_true",
-                    help="跳过第二道独立复查（省一分钱；默认会查）")
+                    help="skip the second independent review (saves a cent; it runs by default)")
     ap.add_argument("--whole", action="store_true",
-                    help="把全部小节拼进一次调用（输出也会很短）；默认逐块接")
+                    help="join all sub-blocks into one call (the output will be short too); default is per block")
     a = ap.parse_args()
 
     path = Path(a.file)
@@ -360,20 +360,20 @@ def main():
     if a.dry_run:
         before = validate_now(entry)
         comps = before["components"]
-        print(f"[{word}] 修前：{before['n_nodes']} 节点 / {before['n_edges']} 边 / "
-              f"{before['n_components']} 块 / errors {len(before['errors'])}")
+        print(f"[{word}] before: {before['n_nodes']} nodes / {before['n_edges']} edges / "
+              f"{before['n_components']} component(s) / errors {len(before['errors'])}")
         prompt = build_prompt(entry, word, comps, 0, 1 if len(comps) > 1 else 0,
                               want_stations=False)
-        print(f"\n===== 提示词（{len(prompt)} 字符 ≈ {len(prompt)//3} tokens）=====")
-        print(prompt[:1600] + ("\n…（截断）" if len(prompt) > 1600 else ""))
+        print(f"\n===== prompt ({len(prompt)} chars ≈ {len(prompt)//3} tokens) =====")
+        print(prompt[:1600] + ("\n…(truncated)" if len(prompt) > 1600 else ""))
         return 0
 
     repairs = repair_entry(entry, word, model=a.model, max_tokens=a.max_tokens,
                            check=not a.no_check)
     repairs["file"] = str(path)
     ok = (repairs.get("after") or {}).get("pass")
-    print("   结论：", "✅ PASS（可以进评估改稿 / 出网页）" if ok
-          else "❌ 仍不过 —— 别硬发，把这份报告交给人看")
+    print("   verdict:", "✅ PASS (ready for the evaluation rewrite / web page)" if ok
+          else "❌ still failing — do not force a release; hand this report to a human")
 
     if a.write or a.out:
         payload = dict(wrapper) if is_fail else entry
@@ -383,17 +383,17 @@ def main():
         if a.write:
             bak = path.with_suffix(path.suffix + f".bak-{time.strftime('%Y%m%d-%H%M%S')}")
             shutil.copy2(path, bak)
-            print("   备份：", bak)
+            print("   backup:", bak)
             path.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
-            print("   已就地写回：", path)
+            print("   written back in place:", path)
         else:
             out = Path(a.out)
             out.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
             out.with_suffix(".bridge-report.json").write_text(
                 json.dumps(repairs, ensure_ascii=False, indent=1), encoding="utf-8")
-            print("   已写出：", out, "＋", out.with_suffix(".bridge-report.json"))
+            print("   written out:", out, "+", out.with_suffix(".bridge-report.json"))
     else:
-        print("   （没落盘；要保存加 --write 或 --out）")
+        print("   (nothing on disk; add --write or --out to save)")
     return 0 if ok else 1
 
 

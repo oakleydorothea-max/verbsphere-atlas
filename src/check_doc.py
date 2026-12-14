@@ -1,42 +1,42 @@
 #!/usr/bin/env python3
-"""check_doc.py — 零成本文档自洽检查（2026-11-01）
+"""check_doc.py — zero-cost document self-consistency check (2026-11-01)
 
-为什么有这只脚本
-================
-2026-11-01 审计出「图里没有 actu- 这个节点，散文却说 is built on the stem actu-」——
-这类错不是模型说错了一个事实，而是**同一份文档里两个地方互相矛盾**。
-互相矛盾的东西机器能查，不需要花一分钱、不需要第三个模型。
+Why this script exists
+======================
+A 2026-11-01 audit found "the graph has no actu- node, yet the prose says is built on the stem actu-" —
+that class of error is not the model getting a fact wrong, it is **two places in one document contradicting each other**.
+Contradictions are machine-checkable: no money spent, no third model needed.
 
-所以这里只做一件事：**把 JSON 与渲染后的 Markdown 逐项对齐**。
-它查不出「说错了」（那要靠评估模型），但它能查出「自己跟自己不一样」。
+So this file does exactly one thing: **align the JSON and the rendered Markdown item by item**.
+It cannot catch "said it wrong" (that needs an evaluation model), but it can catch "not consistent with itself".
 
-查什么（全部确定性、可复算）
-============================
-  N1 节点三处一致    §11.1 清单 / §11.3+边表两端 / §11.4 图 / JSON
-  E1 边表一致        §11.3 的每一行 == JSON 的每条边
-  E2 图上一致        §11.4 的每条箭头 == JSON 的每条边，且挂在正确的目标节点下
-  E3 无悬空边        没有端点不在节点表里的边（会被静默丢掉）
-  G1 连通性          实算连通分量数 == §11.5 写的数
-  G2 割点            实算割点集合 == §11.5 列的集合（且承重/末梢分组合计等于全部）
-  G3 度数/介数        §11.5 里的每个 degree / 介数 == 重算值（介数容差 1e-4）
-  G4 最长路           §11.5 的节点链 ↔ 边 id 链 逐环对齐、方向一致、首尾与重算一致
-  G5 计数自述         §11.4 脚注的 "N nodes / M edges" == 实算
-  R1 引用完整性       正文里出现的每个 N#/E# 都真实存在（重编号后最易失效）
-  R2 音系一致         单个词的 IPA（>5 字符）必须也在 §11.1 节点里出现过
-  R3 版本号自述       §11.4/§11.5 由脚本产出的声明存在
+What it checks (all deterministic, recomputable)
+===============================================
+  N1 nodes three ways   §11.1 inventory / §11.3+edge-table endpoints / §11.4 graph / JSON
+  E1 edge table         every row of §11.3 == every edge in the JSON
+  E2 graph agrees       every arrow of §11.4 == every edge in the JSON, hung under the right target node
+  E3 no dangling edges  no edge whose endpoint is absent from the node table (would be dropped silently)
+  G1 connectivity       computed component count == the number stated in §11.5
+  G2 cut vertices       computed cut-vertex set == the set listed in §11.5 (and load-bearing/terminal groups sum to all)
+  G3 degree/betweenness every degree / betweenness in §11.5 == recomputed value (betweenness tolerance 1e-4)
+  G4 longest path       §11.5 node chain ↔ edge-id chain aligned hop by hop, same direction, ends match recomputation
+  G5 count self-report  the "N nodes / M edges" footnote of §11.4 == computed
+  R1 reference integrity every N#/E# appearing in the body really exists (most fragile after renumbering)
+  R2 phonology          the IPA of a single word (>5 chars) must also appear among the §11.1 nodes
+  R3 version self-report the claim that §11.4/§11.5 are script-produced is present
 
-用法
-====
+Usage
+=====
     python3 src/check_doc.py spec/smoke/batch_noleak_flash/actually_batch.json \
                              spec/smoke/batch_noleak_flash/actually_batch_rendered.md
-    # 批量：同目录下 *.json + *_rendered.md 自动配对
+    # batch: auto-pair *.json + *_rendered.md in the same directory
     python3 src/check_doc.py --dir spec/smoke/batch_noleak_flash
 
-退出码：0 全过 / 1 有 FAIL / 2 用错
+Exit code: 0 all pass / 1 some FAIL / 2 misuse
 
-⚠️ 边界（写清楚，免得以后有人拿它当「质量合格证」）
-  · 它不判断内容对不对、证据够不够、置信度合不合理。
-  · 它只保证「文档内部不打架」。一处错误如果前后一致，它一个字也不会说。
+⚠️ Boundaries (stated plainly so nobody treats this as a quality certificate)
+  · It does not judge whether the content is right, the evidence sufficient, or the confidence sensible.
+  · It only guarantees "the document does not fight itself". An error that is consistent throughout gets not one word.
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ WORD_IPA_RE = re.compile(r"/([^/\s]{6,30})/")
 
 
 def section(md: str, tag: str, nxt: list[str]) -> str:
-    """取 `### §tag` 到下一个给定标题之间的正文。"""
+    """Return the body between `### §tag` and the next given heading."""
     start = md.find(f"### §{tag}")
     if start < 0:
         return ""
@@ -90,7 +90,7 @@ def parse_edge_table(sec: str):
 
 
 def parse_graph(sec: str):
-    """返回 (节点 id 顺序, 箭头列表[(边id, 源, 挂在谁下面)])"""
+    """Return (node id order, arrow list [(edge id, source, hung under which node)])"""
     nodes, arrows, cur = [], [], None
     for line in sec.splitlines():
         m = GRAPH_NODE_RE.match(line)
@@ -121,8 +121,8 @@ class Report:
             print(f"{mark} {r['tag']:<10} {r['detail']}")
         n_ok = sum(1 for r in self.rows if r["ok"])
         n_warn = sum(1 for r in self.rows if not r["ok"] and r["warn"])
-        tail = f"（另有 {n_warn} 项待人工看一眼）" if n_warn else ""
-        print(f"—— {n_ok}/{len(self.rows)} 通过{tail}")
+        tail = f" ({n_warn} more item(s) for a human to look at)" if n_warn else ""
+        print(f"—— {n_ok}/{len(self.rows)} passed{tail}")
         return not self.fails()
 
 
@@ -144,32 +144,32 @@ def check(word_json: dict, md: str) -> Report:
     gnodes, garrows = parse_graph(s_graph)
     m = nm.compute(jnodes, jedges)
 
-    # ── N1 节点三处一致 ────────────────────────────────────
+    # ── N1 nodes agree in three places ─────────────────────
     problems = []
     if set(inv) != set(jids):
-        problems.append(f"§11.1 与 JSON 不同：多 {sorted(set(inv) - set(jids))} 少 {sorted(set(jids) - set(inv))}")
+        problems.append(f"§11.1 differs from JSON: extra {sorted(set(inv) - set(jids))} missing {sorted(set(jids) - set(inv))}")
     if set(gnodes) != set(jids):
-        problems.append(f"§11.4 与 JSON 不同：多 {sorted(set(gnodes) - set(jids))} 少 {sorted(set(jids) - set(gnodes))}")
+        problems.append(f"§11.4 differs from JSON: extra {sorted(set(gnodes) - set(jids))} missing {sorted(set(jids) - set(gnodes))}")
     if len(gnodes) != len(set(gnodes)):
-        problems.append("§11.4 有节点重复出现")
+        problems.append("§11.4 repeats a node")
     ends = {e.get("source") for e in jedges} | {e.get("target") for e in jedges}
     if not ends <= set(jids):
-        problems.append(f"边表端点不在节点表：{sorted(ends - set(jids))}")
+        problems.append(f"edge-table endpoints not in the node table: {sorted(ends - set(jids))}")
     for nid, row in inv.items():
         if nid in jlabels and row["label"] and row["label"] != jlabels[nid]:
-            problems.append(f"{nid} 标签 §11.1 与 JSON 不一致")
-    rep.add("N1 节点", not problems, f"{len(jids)} 节点三处一致" if not problems else "；".join(problems[:4]))
+            problems.append(f"{nid} label differs between §11.1 and JSON")
+    rep.add("N1 nodes", not problems, f"{len(jids)} nodes agree in three places" if not problems else "; ".join(problems[:4]))
 
-    # ── E1 边表一致 ───────────────────────────────────────
+    # ── E1 edge table agrees ───────────────────────────────
     jkey = sorted((e.get("id"), e.get("source"), e.get("target")) for e in jedges)
     tkey = sorted((e["id"], e["source"], e["target"]) for e in trows)
     ok = jkey == tkey
-    rep.add("E1 边表", ok,
-            f"{len(trows)} 行 == {len(jedges)} 条" if ok
-            else f"§11.3 {len(trows)} 行 / JSON {len(jedges)} 条，差异 "
+    rep.add("E1 edge table", ok,
+            f"{len(trows)} rows == {len(jedges)} edges" if ok
+            else f"§11.3 {len(trows)} rows / JSON {len(jedges)} edges, difference "
                  f"{sorted(set(jkey) ^ set(tkey))[:3]}")
 
-    # ── E2 图上一致 ───────────────────────────────────────
+    # ── E2 graph agrees ────────────────────────────────────
     etgt = {e.get("id"): e.get("target") for e in jedges}
     esrc = {e.get("id"): e.get("source") for e in jedges}
     bad = []
@@ -177,31 +177,31 @@ def check(word_json: dict, md: str) -> Report:
     for eid, src, under in garrows:
         seen.append(eid)
         if eid not in etgt:
-            bad.append(f"{eid} 图上有、边表没有")
+            bad.append(f"{eid} is in the graph but not in the edge table")
         elif (src, under) != (esrc[eid], etgt[eid]):
-            bad.append(f"{eid} 画成 {src}→{under}，边表是 {esrc[eid]}→{etgt[eid]}")
+            bad.append(f"{eid} drawn as {src}→{under}, edge table says {esrc[eid]}→{etgt[eid]}")
     if len(seen) != len(set(seen)):
         dup = sorted({x for x in seen if seen.count(x) > 1})
-        bad.append(f"重复画：{dup[:3]}")
+        bad.append(f"drawn twice: {dup[:3]}")
     missing = set(etgt) - set(seen)
     if missing:
-        bad.append(f"边表有、图上没画：{sorted(missing)[:4]}")
-    rep.add("E2 边图", not bad,
-            f"{len(garrows)} 条箭头逐条对齐" if not bad else "；".join(bad[:4]))
+        bad.append(f"in the edge table but not drawn: {sorted(missing)[:4]}")
+    rep.add("E2 edge graph", not bad,
+            f"{len(garrows)} arrows aligned one by one" if not bad else "; ".join(bad[:4]))
 
-    # ── E3 无悬空边 ───────────────────────────────────────
+    # ── E3 no dangling edges ───────────────────────────────
     sk = m["skipped_edges"]
-    rep.add("E3 悬空边", not sk,
-            "无" if not sk else f"{len(sk)} 条端点缺失：{[s['edge'] for s in sk][:4]}")
+    rep.add("E3 dangling edges", not sk,
+            "none" if not sk else f"{len(sk)} with a missing endpoint: {[s['edge'] for s in sk][:4]}")
 
-    # ── G1 连通性 ─────────────────────────────────────────
+    # ── G1 connectivity ────────────────────────────────────
     line = next((l for l in s_met.splitlines() if l.startswith("- **Connectivity")), "")
     stated = re.search(r"\*\*Connectivity\.\*\*\s*(\d+)\s*connected", line)
     ok = bool(stated) and int(stated.group(1)) == m["components"]
-    rep.add("G1 连通", ok,
-            f"实算 {m['components']} 个连通块，文中 {stated.group(1) if stated else '未声明'}")
+    rep.add("G1 connectivity", ok,
+            f"computed {m['components']} component(s), text says {stated.group(1) if stated else 'nothing'}")
 
-    # ── G2 割点 ───────────────────────────────────────────
+    # ── G2 cut vertices ────────────────────────────────────
     aps = set(m["articulation_points"])
     stated_n = re.search(r"\*\*Cut vertices\.\*\*\s*(\d+) of (\d+)", s_met)
     load_leaf = set()
@@ -213,80 +213,80 @@ def check(word_json: dict, md: str) -> Report:
             load_leaf |= set(re.findall(r"\b(N\d+)\b", tail))
     bad = []
     if stated_n and int(stated_n.group(1)) != len(aps):
-        bad.append(f"说 {stated_n.group(1)} 个，实算 {len(aps)}")
+        bad.append(f"states {stated_n.group(1)}, computed {len(aps)}")
     if load_leaf and load_leaf != aps:
-        bad.append(f"列出的与实算不同：实算-列出 {sorted(aps - load_leaf)} 列出-实算 {sorted(load_leaf - aps)}")
+        bad.append(f"listed set differs from computed: computed-listed {sorted(aps - load_leaf)} listed-computed {sorted(load_leaf - aps)}")
     if not stated_n:
-        bad.append("§11.5 没有割点结论行")
-    rep.add("G2 割点", not bad,
-            f"{len(aps)} 个，与实算一致" if not bad else "；".join(bad[:3]))
+        bad.append("§11.5 has no cut-vertex conclusion line")
+    rep.add("G2 cut vertices", not bad,
+            f"{len(aps)}, matches the computation" if not bad else "; ".join(bad[:3]))
 
-    # ── G3 度数 / 介数 ────────────────────────────────────
+    # ── G3 degree / betweenness ────────────────────────────
     bad = []
     bc_exp = {d["id"]: d["score"] for d in m["betweenness"]}
     for nid, val in re.findall(r"(N\d+) \([^;]*?;\s*(0\.\d+)\)", s_met):
         if nid in bc_exp and abs(bc_exp[nid] - float(val)) > 1e-4:
-            bad.append(f"{nid} 介数 写 {val} 算 {bc_exp[nid]}")
+            bad.append(f"{nid} betweenness states {val}, computed {bc_exp[nid]}")
     for nid, val in re.findall(r"(N\d+) \([^;]*?;\s*degree (\d+)\)", s_met):
         if nid in m["degree"] and m["degree"][nid] != int(val):
-            bad.append(f"{nid} 度数 写 {val} 算 {m['degree'][nid]}")
-    rep.add("G3 度/介数", not bad, "逐值一致" if not bad else "；".join(bad[:4]))
+            bad.append(f"{nid} degree states {val}, computed {m['degree'][nid]}")
+    rep.add("G3 degree/betweenness", not bad, "every value matches" if not bad else "; ".join(bad[:4]))
 
-    # ── G4 最长路 ─────────────────────────────────────────
+    # ── G4 longest path ────────────────────────────────────
     lp = m["longest_path"]
     taken = re.search(r"(N\d+(?:\s*→\s*N\d+)+)\s*\((\d+) edges, edge ids ([^)]+)\)", s_met)
     bad = []
     if not taken:
-        bad.append("§11.5 没有最长路结论")
+        bad.append("§11.5 has no longest-path conclusion")
     else:
         chain = [x.strip() for x in taken.group(1).split("→")]
         eids = [x.strip() for x in taken.group(3).split(",")]
         if int(taken.group(2)) != len(eids):
-            bad.append(f"说 {taken.group(2)} 条边，列了 {len(eids)} 个 id")
+            bad.append(f"states {taken.group(2)} edges, listed {len(eids)} id(s)")
         if len(eids) != len(chain) - 1:
-            bad.append(f"{len(chain)} 个节点 vs {len(eids)} 条边")
+            bad.append(f"{len(chain)} nodes vs {len(eids)} edges")
         for i, eid in enumerate(eids):
             if eid not in esrc:
-                bad.append(f"{eid} 不存在")
+                bad.append(f"{eid} does not exist")
             elif (esrc[eid], etgt[eid]) != (chain[i], chain[i + 1]):
-                bad.append(f"{eid} 是 {esrc[eid]}→{etgt[eid]}，链条走 {chain[i]}→{chain[i + 1]}")
+                bad.append(f"{eid} is {esrc[eid]}→{etgt[eid]}, the chain walks {chain[i]}→{chain[i + 1]}")
         if chain != lp["nodes"]:
-            bad.append("与脚本重算的最长路不同")
-    rep.add("G4 最长路", not bad,
-            f"{lp['edge_count']} 条边，逐环对齐" if not bad else "；".join(bad[:4]))
+            bad.append("differs from the longest path the script recomputes")
+    rep.add("G4 longest path", not bad,
+            f"{lp['edge_count']} edges, aligned hop by hop" if not bad else "; ".join(bad[:4]))
 
-    # ── G5 计数自述 ───────────────────────────────────────
+    # ── G5 count self-report ───────────────────────────────
     foot = re.search(r"_(\d+) nodes / (\d+) edges", s_graph)
     ok = bool(foot) and (int(foot.group(1)), int(foot.group(2))) == (m["node_count"], m["used_edge_count"])
-    rep.add("G5 计数", ok,
-            f"{m['node_count']} 节点 / {m['used_edge_count']} 边，自述一致" if ok else "§11.4 脚注数字与实算不符")
+    rep.add("G5 counts", ok,
+            f"{m['node_count']} nodes / {m['used_edge_count']} edges, self-report matches" if ok else "§11.4 footnote numbers do not match the computation")
 
-    # ── R1 引用完整性 ─────────────────────────────────────
+    # ── R1 reference integrity ─────────────────────────────
     refN = set(re.findall(r"\bN\d+\b", md))
     refE = set(re.findall(r"\bE\d+\b", md))
     eids_all = {e.get("id") for e in jedges}
     bad = []
     if refN - set(jids):
-        bad.append(f"引用了不存在的节点 {sorted(refN - set(jids))[:5]}")
+        bad.append(f"references nonexistent nodes {sorted(refN - set(jids))[:5]}")
     if refE - eids_all:
-        bad.append(f"引用了不存在的边 {sorted(refE - eids_all)[:5]}")
-    rep.add("R1 引用", not bad, f"{len(refN)} 个节点引用 / {len(refE)} 个边引用全部存在"
-            if not bad else "；".join(bad))
+        bad.append(f"references nonexistent edges {sorted(refE - eids_all)[:5]}")
+    rep.add("R1 references", not bad, f"{len(refN)} node references / {len(refE)} edge references all exist"
+            if not bad else "; ".join(bad))
 
-    # ── R2 音系一致 ───────────────────────────────────────
+    # ── R2 phonology ───────────────────────────────────────
     in_labels = set()
     for lab in jlabels.values():
         in_labels |= set(WORD_IPA_RE.findall(lab or ""))
     used = set(WORD_IPA_RE.findall(md))
     orphan = {u for u in used if u not in in_labels}
-    rep.add("R2 音系", not orphan,
-            f"{len(used)} 个整词转写全部见于节点表" if not orphan
-            else f"正文有、节点表没有：{sorted(orphan)[:6]} —— 看它们是同一词的递减阶段"
-                 f"（合法的中间态）还是与图上节点说法不一致", warn=True)
+    rep.add("R2 phonology", not orphan,
+            f"{len(used)} whole-word transcriptions all appear in the node table" if not orphan
+            else f"in the prose but not in the node table: {sorted(orphan)[:6]} — check whether they are earlier stages of the same word "
+                 f"(a legitimate intermediate state) or disagree with the graph nodes", warn=True)
 
-    # ── R3 声明存在 ───────────────────────────────────────
+    # ── R3 claim present ───────────────────────────────────
     decl = "computed from the edge list — no model participation" in s_graph
-    rep.add("R3 声明", decl, "§11.4/§11.5 标注了「脚本算的」" if decl else "缺「脚本算出」声明")
+    rep.add("R3 claim", decl, "§11.4/§11.5 are marked as script-computed" if decl else "the 'script-computed' statement is missing")
     return rep
 
 
@@ -301,7 +301,7 @@ def main(argv):
             if md.exists():
                 pairs.append((j, md))
         if not pairs:
-            print("没找到可配对的 json + rendered.md")
+            print("no matchable json + rendered.md pair found")
             return 2
     elif len(argv) == 3:
         pairs = [(Path(argv[1]), Path(argv[2]))]
